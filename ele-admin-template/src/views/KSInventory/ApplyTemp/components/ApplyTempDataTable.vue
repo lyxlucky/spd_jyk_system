@@ -1,10 +1,6 @@
 <template>
   <div class="apply-temp-data-table">
-    <!-- 数据表格 -->
-    <!-- 自定义指令实现当pageSizes改变时触发 -->
-    <!-- :pageSize="pageSize" :pageSizes="pageSizes" -->
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">品种查询</div>
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <ApplyTempDataSearch
         ref="Apply"
         @search="reload"
@@ -20,10 +16,6 @@
     </div>
 
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head spd-panel__head--split">
-        <span>模板品种列表</span>
-        <span class="spd-panel__head-meta">已勾选: <el-tag size="mini" effect="plain">{{ selection?.length || 0 }}</el-tag></span>
-      </div>
       <div class="spd-table-panel__wrap">
         <ele-pro-table
           ref="table"
@@ -40,6 +32,8 @@
           :rowClickCheckedIntelligent="false"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next, sizes"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -126,11 +120,18 @@
     DeleteTempletDeta,
     addDPET_ZDY_INFO
   } from '@/api/KSInventory/ApplyTemp';
+  import paneTableHeight from '../paneTableHeight';
+
   export default {
     name: 'ApplyTempDataTable',
-    props: ['ApplyTempTableData', 'IntroduceUserDefinedTempSearch'],
+    mixins: [paneTableHeight],
+    props: {
+      ApplyTempTableData: { default: null },
+      IntroduceUserDefinedTempSearch: { default: null },
+      hideSearch: { type: Boolean, default: false }
+    },
     components: {
-      ApplyTempDataSearch: ApplyTempDataSearch
+      ApplyTempDataSearch
     },
     data() {
       return {
@@ -329,20 +330,14 @@
           }
         ],
         pageSize: 9999999,
-        pagerCount: 2,
-        pageSizes: [10, 20, 50, 100, 9999999],
-        // 表格选中数据
+        pagerCount: 5,
+        pageSizes: [20, 50, 100, 9999999],
         selection: [],
-        // 当前编辑数据
         current: null,
-        // 是否显示编辑弹窗
         showEdit: false,
-        // 是否显示导入弹窗
         showImport: false,
-        // datasource: [],
         data: [],
-        isHideDeptSup: true,
-        tableHeight: '70vh'
+        isHideDeptSup: true
       };
     },
     methods: {
@@ -599,6 +594,40 @@
 </script>
 
 <style scoped lang="scss">
+.apply-temp-data-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-data-table >>> .spd-panel--search {
+  flex: none;
+}
+
+.apply-temp-data-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.apply-temp-data-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-data-table >>> .ele-pro-table {
+  height: 100%;
+}
+
 .apply-temp-data-table >>> .el-table th .cell {
   white-space: nowrap;
 }
@@ -612,20 +641,8 @@
 }
 
 .apply-temp-data-table >>> .action-col .cell {
-  line-height: 23px;
+  line-height: 18px;
   padding-top: 0;
   padding-bottom: 0;
-}
-
-:deep(.el-table--mini .el-table__cell) {
-  padding: 1px 0px !important;
-}
-
-:deep(.el-table th.el-table__cell > .cell) {
-  padding-left: 1px !important;
-  padding-right: 1px !important;
-}
-:deep(.el-table__row .el-table__cell) {
-  padding: 1px 0px !important;
 }
 </style>

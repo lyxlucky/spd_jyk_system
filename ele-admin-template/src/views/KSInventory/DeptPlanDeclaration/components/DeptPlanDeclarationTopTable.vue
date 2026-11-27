@@ -1,7 +1,6 @@
 <template>
   <div class="dept-plan-declaration-top">
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">查询与操作</div>
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <DeptPlanDeclarationTopTableSearch
         ref="child"
         @submitItem="submitDeptPlanFormItems"
@@ -13,11 +12,7 @@
     </div>
 
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head">科室计划申报列表</div>
       <div class="spd-table-panel__wrap">
-        <!-- 数据表格 -->
-        <!-- @current-change="onCurrentChange" -->
-        <!-- :toolkit="[]"  -->
         <ele-pro-table
           :key="key"
           highlight-current-row
@@ -33,6 +28,8 @@
           :rowClickChecked="true"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -77,15 +74,20 @@ import {
   submitDeptPlanTableDataItem,
 } from '@/api/KSInventory/DeptPlanDeclaration';
 import Vue from 'vue';
+import paneTableHeight from '../paneTableHeight';
+
 export default {
   name: 'DeptPlanDeclarationTopTable',
-  props: ['IsReload'],
+  mixins: [paneTableHeight],
+  props: {
+    IsReload: { default: false },
+    hideSearch: { type: Boolean, default: false }
+  },
   components: {
     DeptPlanDeclarationTopTableSearch
   },
   data() {
     return {
-      // 表格列配置
       columns: [
         {
           columnKey: 'selection',
@@ -154,20 +156,14 @@ export default {
           minWidth: 110
         }
       ],
-      tableHeight: 'calc((100vh - 420px) / 2)',
       toolbar: false,
       pageSize: 10,
-      pagerCount: 2,
-      pageSizes: [10, 20, 50, 100, 9999999],
-      // 表格选中数据
+      pagerCount: 5,
+      pageSizes: [10, 20, 50, 100],
       selection: [],
-      // 当前编辑数据
       current: null,
-      // 是否显示编辑弹窗
       showEdit: false,
-      // 是否显示导入弹窗
       showImport: false,
-      // datasource: [],
       data: [],
       key: 0,
       localBus: new Vue()
@@ -193,7 +189,10 @@ export default {
       addDeptPlanTableDataItem(data.createDeptPlanForm).then((res) => {
         if (res.code == 200) {
           this.$message.success(res.msg);
-          this.$refs.child.where.createDeptPlandialogVisible = false;
+          if (this.$refs.child && this.$refs.child.where) {
+            this.$refs.child.where.createDeptPlandialogVisible = false;
+          }
+          this.$emit('createSuccess');
           this.reload();
         } else {
           this.$message.error(res.msg);
@@ -273,3 +272,39 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.dept-plan-declaration-top {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dept-plan-declaration-top >>> .spd-panel--search {
+  flex: none;
+}
+
+.dept-plan-declaration-top >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dept-plan-declaration-top >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.dept-plan-declaration-top >>> .ele-pro-table {
+  height: 100%;
+}
+</style>

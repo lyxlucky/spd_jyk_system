@@ -1,29 +1,24 @@
-<!-- 搜索表单 -->
+<!-- 搜索工具栏：全部横排 -->
 <template>
-  <div class="spd-panel__body">
-    <el-form
-      size="mini"
-      :inline="true"
-      @keyup.enter.native="search"
-      @submit.native.prevent
+  <div class="spd-panel__body stocktaking-data-search">
+    <div
+      class="stocktaking-data-toolbar"
+      @keyup.enter="search"
     >
-      <el-form-item label="生成日期">
-        <el-date-picker
-          v-model="where.GENERATE_DATE"
-          type="date"
-          style="width: 140px"
-          value-format="yyyy-MM-dd"
-          placeholder="申领开始日期"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-        <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
-        <el-button type="primary" icon="el-icon-paperclip" @click="syncData()">同步PDA盘点数据</el-button>
-        <!-- 生成盘点数据 -->
-        <el-button type="primary" icon="el-icon-refresh" @click="generateData()">生成盘点数据</el-button>
-      </el-form-item>
-    </el-form>
+      <span class="stocktaking-data-toolbar__label">生成日期</span>
+      <el-date-picker
+        v-model="where.GENERATE_DATE"
+        type="date"
+        size="mini"
+        style="width: 140px"
+        value-format="yyyy-MM-dd"
+        placeholder="申领开始日期"
+      />
+      <el-button size="mini" type="primary" icon="el-icon-search" @click="search">查询</el-button>
+      <el-button size="mini" icon="el-icon-refresh" @click="reset">重置</el-button>
+      <el-button size="mini" type="primary" icon="el-icon-paperclip" @click="syncData()">同步PDA盘点数据</el-button>
+      <el-button size="mini" type="primary" icon="el-icon-refresh" @click="generateData()">生成盘点数据</el-button>
+    </div>
   </div>
 </template>
 
@@ -46,17 +41,14 @@ export default {
     };
   },
   computed: {
-    // 是否开启响应式布局
     styleResponsive() {
       return this.$store.state.theme.styleResponsive;
     }
   },
   methods: {
-    /* 搜索 */
     search() {
       this.$emit('search', this.where);
     },
-    /*  重置 */
     reset() {
       this.where = defaultWhere();
       this.search();
@@ -78,7 +70,6 @@ export default {
           this.$message.error(err?.message || err);
         });
     },
-    //生成盘点数据
     generateData() {
       const deptCode =
         this.$store.state.user.info?.DeptNow?.Dept_Two_Code || '';
@@ -116,8 +107,44 @@ export default {
         })
         .catch(() => {});
     }
-  },
-
-  created() {}
+  }
 };
 </script>
+
+<style scoped>
+.stocktaking-data-search {
+  padding: 2px 8px !important;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
+
+.stocktaking-data-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.stocktaking-data-toolbar__label {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #606266;
+  line-height: 28px;
+}
+
+.stocktaking-data-toolbar >>> .el-button {
+  flex-shrink: 0;
+  margin: 0 !important;
+}
+
+.stocktaking-data-toolbar >>> .el-date-editor {
+  flex-shrink: 0;
+}
+</style>

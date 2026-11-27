@@ -1,74 +1,53 @@
 <template>
   <div class="ele-body spd-page ks-inventory-record-page">
-    <el-card shadow="never" class="ks-inventory-record-card">
-      <div class="spd-panel spd-panel--search">
-        <div class="spd-panel__head">查询条件</div>
-        <KSDepartmentalPlanDetails-search
-          @exportData="exportData"
-          @search="reload"
-          :KSDepartmentalPlanDataSearch="KSDepartmentalPlanDataSearch"
-          :selection="selection"
-          @showEditReoad="showEditReoad"
-          :datasourceList="datasourceList"
-        />
+    <div class="ks-inventory-record-layout">
+      <div class="ks-inventory-record-top">
+        <div class="spd-panel spd-panel--search">
+          <div class="spd-panel__head">查询条件</div>
+          <KSDepartmentalPlanDetails-search
+            @exportData="exportData"
+            @search="reload"
+            :KSDepartmentalPlanDataSearch="KSDepartmentalPlanDataSearch"
+            :selection="selection"
+            @showEditReoad="showEditReoad"
+            :datasourceList="datasourceList"
+          />
+        </div>
       </div>
 
-      <!-- <el-button type="danger" size="small" @click="aaa">aaa</el-button> -->
-      <!-- 数据表格 -->
-      <div class="spd-panel spd-table-panel">
-        <div class="spd-panel__head spd-panel__head--split">
-          <span>库存流水列表</span>
-          <span class="ks-inventory-record-meta">
-            <span class="spd-panel__head-meta">入库数: <b>{{ SumCount1 }}</b></span>
-            <span class="spd-panel__head-meta">入库金额: <b>{{ RKSumAmount }}</b></span>
-            <span class="spd-panel__head-meta">出库数: <b>{{ SumCount2 * -1 }}</b></span>
-            <span class="spd-panel__head-meta">出库金额: <b>{{ CKSumAmount * -1 }}</b></span>
-            <span class="spd-panel__head-meta">入库数-出库数: <b>{{ netExport }}</b></span>
-            <span class="spd-panel__head-meta">入库金额-出库金额: <b>{{ SumAmount }}</b></span>
-          </span>
-        </div>
-        <div class="spd-table-panel__wrap">
-          <!-- 表头工具栏 -->
-          <!-- 右表头 -->
-          <!-- <template v-slot:toolkit>
-        <el-button size="small" type="danger" icon="el-icon-delete" class="ele-btn-icon" @click="removebatch">
-          删除
-        </el-button>
-      </template> -->
-          <!-- 左表头 -->
-          <!-- 搜索表单 -->
-          <!-- <el-button size="small" type="danger" icon="el-icon-delete" class="ele-btn-icon" @click="removebatch">
-          删除
-        </el-button> -->
-          <!-- <template v-slot:toolbar>
-          <label>
-            <span style="padding-right: 8px;">入库数: <b>{{ SumCount1 }}</b></span>
-            <span style="padding-right: 8px;">入库金额: <b>{{ RKSumAmount }}</b></span>
-            <span style="padding-right: 8px;">出库数:<b>{{ SumCount2 * -1 }}</b></span>
-            <span style="padding-right: 8px;">出库金额:<b>{{ CKSumAmount * -1 }}</b></span>
-            <span style="padding-right: 8px;">入库数-出库数:<b>{{ netExport }}</b></span>
-            <span style="padding-right: 8px;">入库金额-出库金额:<b>{{ SumAmount }}</b></span>
-          </label>
-        </template> -->
-          <ele-pro-table
-            ref="table"
-            class="data-table"
-            size="mini"
-            border
-            stripe
-            highlight-current-row
-            :rowClickChecked="true"
-            :toolbar="false"
-            :header-overflow-hidden="false"
-            :height="tableHeight"
-            :pageSize="pageSize"
-            :pageSizes="pageSizes"
-            :columns="columns"
-            :datasource="datasource"
-            :selection.sync="selection"
-            cache-key="KSInventoryRecordTable"
-            @selection-change="onSelectionChange"
-          >
+      <div class="ks-inventory-record-pane__body">
+        <div class="spd-panel spd-table-panel">
+          <div class="spd-panel__head spd-panel__head--split">
+            <span>库存流水列表</span>
+            <span class="ks-inventory-record-meta">
+              <span class="spd-panel__head-meta">入库数: <b>{{ SumCount1 }}</b></span>
+              <span class="spd-panel__head-meta">入库金额: <b>{{ RKSumAmount }}</b></span>
+              <span class="spd-panel__head-meta">出库数: <b>{{ SumCount2 * -1 }}</b></span>
+              <span class="spd-panel__head-meta">出库金额: <b>{{ CKSumAmount * -1 }}</b></span>
+              <span class="spd-panel__head-meta">入库数-出库数: <b>{{ netExport }}</b></span>
+              <span class="spd-panel__head-meta">入库金额-出库金额: <b>{{ SumAmount }}</b></span>
+            </span>
+          </div>
+          <div class="spd-table-panel__wrap">
+            <ele-pro-table
+              ref="table"
+              class="data-table"
+              size="mini"
+              border
+              stripe
+              highlight-current-row
+              :rowClickChecked="true"
+              :toolbar="false"
+              :header-overflow-hidden="false"
+              :height="tableHeight"
+              :pageSize="pageSize"
+              :pageSizes="pageSizes"
+              :columns="columns"
+              :datasource="datasource"
+              :selection.sync="selection"
+              cache-key="KSInventoryRecordTable"
+              @selection-change="onSelectionChange"
+            >
             <template v-slot:PlanQty="{ row }">
               <el-input-number v-model="row.PlanQty" :min="0" :max="9999" :step="1" size="mini" />
               <!-- <el-input-number v-model="row.PlanQty" controls-position="right" @change="handleChange" :min="0" :max="9999" size="mini"></el-input-number> -->
@@ -120,10 +99,11 @@
             </template>
           </el-popconfirm>
         </template>
-          </ele-pro-table>
+            </ele-pro-table>
+          </div>
         </div>
       </div>
-    </el-card>
+    </div>
   </div>
 </template>
 
@@ -135,8 +115,10 @@ import {
   GetJykDetailShelfNew
 } from '@/api/KSInventory/KSInventoryQuery';
 import { utils, writeFile } from 'xlsx';
+import paneTableHeight from './paneTableHeight';
 export default {
-  name: 'KSDepartmentalPlanTable',
+  name: 'KSInventoryRecord',
+  mixins: [paneTableHeight],
   props: ['KSDepartmentalPlanData'],
   // inject: ['reload'],
   components: {
@@ -417,7 +399,6 @@ export default {
 
       ],
       toolbar: false,
-      tableHeight: 'calc(100vh - 330px)',
       pageSize: 20,
       pagerCount: 2,
       pageSizes: [10, 20, 30, 50, 100, 9999999],
@@ -658,30 +639,187 @@ export default {
 };
 </script>
 
-<style scoped>
-.ks-inventory-record-card :deep(.el-card__body) {
+<style lang="scss" scoped>
+$line: #e6e8eb;
+$head-bg: #f5f7fa;
+$title: #303133;
+$muted: #606266;
+
+.ks-inventory-record-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: $title;
+}
+
+.ks-inventory-record-layout {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid $line;
+}
+
+.ks-inventory-record-top {
+  flex: none;
+  min-width: 0;
+}
+
+.ks-inventory-record-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ks-inventory-record-page >>> .spd-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ks-inventory-record-page >>> .spd-panel--search {
+  border-bottom: 1px solid $line;
+}
+
+.ks-inventory-record-page >>> .spd-panel__head {
+  padding: 4px 10px;
+  background: $head-bg;
+  border-bottom: 1px solid $line;
+}
+
+.ks-inventory-record-page >>> .spd-panel__body {
+  padding: 4px 8px 2px;
+}
+
+.ks-inventory-record-pane__body > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-inventory-record-page >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ks-inventory-record-page >>> .ele-pro-table {
+  height: 100%;
+}
+
+.ks-inventory-record-page >>> .el-button--mini {
+  padding: 5px 8px;
+}
+
+.ks-inventory-record-page >>> .el-table th.el-table__cell,
+.ks-inventory-record-page >>> .el-table td.el-table__cell {
+  padding: 1px 0;
+}
+
+.ks-inventory-record-page >>> .el-table th .cell,
+.ks-inventory-record-page >>> .el-table td .cell {
+  line-height: 18px;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.ks-inventory-record-page >>> .el-table th {
+  background: #fafbfc;
+  color: $muted;
+  font-weight: 600;
+}
+
+.ks-inventory-record-page >>> .ele-pro-table .el-pagination {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 18px;
+  white-space: nowrap;
+  height: 18px;
+  min-height: 18px;
+  overflow: hidden;
+}
+
+.ks-inventory-record-page >>> .ele-pro-table .el-pagination > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  vertical-align: middle;
+}
+
+.ks-inventory-record-page >>> .el-pagination button,
+.ks-inventory-record-page >>> .el-pagination span:not([class*='suffix']),
+.ks-inventory-record-page >>> .el-pagination .el-pager li {
+  height: 18px;
+  min-width: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-inventory-record-page >>> .el-pagination .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-inventory-record-page >>> .el-pagination .el-select .el-input {
+  width: 78px;
+  margin: 0 2px;
+}
+
+.ks-inventory-record-page >>> .el-pagination .el-select .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-inventory-record-page >>> .el-pagination .el-pagination__sizes,
+.ks-inventory-record-page >>> .el-pagination .el-pagination__jump {
+  margin: 0 2px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.ks-inventory-record-page >>> .ele-pro-table .el-table,
+.ks-inventory-record-page >>> .data-table .el-table {
+  width: 100% !important;
+  min-width: 100%;
 }
 
 .ks-inventory-record-meta {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 10px;
   font-weight: normal;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 .ks-inventory-record-meta .spd-panel__head-meta {
-  font-size: 16px;
+  font-size: 12px;
 }
 
-.ks-inventory-record-page >>> .el-table th .cell {
-  white-space: nowrap;
-}
-
-/* 多选框 */
 ::v-deep span.el-checkbox__inner {
   height: 20px;
   width: 20px;

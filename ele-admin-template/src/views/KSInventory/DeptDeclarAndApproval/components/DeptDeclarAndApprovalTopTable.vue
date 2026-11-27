@@ -1,51 +1,73 @@
-yourFunctionName()
-
 <template>
-  <div class="ele-body">
-    <!-- 数据表格 -->
-    <!-- @current-change="onCurrentChange" -->
-    <ele-pro-table :paginationStyle=paginationStyle :key="key" highlight-current-row ref="table" @current-change="onCurrentChange" height="30vh" :rowClickChecked="true" :stripe="true" :pageSize="pageSize" :pageSizes="pageSizes" :columns="columns" :datasource="datasource" :selection.sync="selection" cache-key="DeptDeclarAndApprovalTopTable">
-      <!-- 表头工具栏 -->
-      <template v-slot:toolbar>
-        <!-- 搜索表单 -->
-        <DeptDeclarAndApprovalTopTableSearch ref="child" @reload="reload" :selection="selection" style="margin-bottom: 0px;" />
-      </template>
+  <div class="dept-approval-top-table">
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
+      <DeptDeclarAndApprovalTopTableSearch
+        ref="child"
+        :selection="selection"
+        @reload="reload"
+      />
+    </div>
+    <div class="spd-panel spd-table-panel">
+      <div class="spd-table-panel__wrap">
+        <ele-pro-table
+          :key="key"
+          ref="table"
+          class="data-table"
+          size="mini"
+          border
+          stripe
+          highlight-current-row
+          :toolbar="false"
+          :header-overflow-hidden="false"
+          :height="tableHeight"
+          :rowClickChecked="true"
+          :pageSize="pageSize"
+          :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next"
+          :columns="columns"
+          :datasource="datasource"
+          :selection.sync="selection"
+          cache-key="DeptDeclarAndApprovalTopTable"
+          @current-change="onCurrentChange"
+        >
+          <template v-slot:APPROVE_STATE="{ row }">
+            <el-tag v-if="row.APPROVE_STATE == 0" type="primary" size="mini">新增</el-tag>
+            <el-tag v-else-if="row.APPROVE_STATE == 1" type="success" size="mini">已提交</el-tag>
+            <el-tag v-else-if="row.APPROVE_STATE == 2" type="primary" size="mini">已审核</el-tag>
+            <el-tag v-else-if="row.APPROVE_STATE == 3" type="primary" size="mini">已审批</el-tag>
+            <el-tag v-else-if="row.APPROVE_STATE == 4" type="warning" size="mini">审核不通过</el-tag>
+            <el-tag v-else-if="row.APPROVE_STATE == 5" type="warning" size="mini">审批不通过</el-tag>
+          </template>
 
-      <!-- 审批状态 -->
-      <template v-slot:APPROVE_STATE="{ row }">
-        <el-tag v-if="row.APPROVE_STATE == 0" type="primary">新增</el-tag>
-        <el-tag v-else-if="row.APPROVE_STATE == 1" type="success">已提交</el-tag>
-        <el-tag v-else-if="row.APPROVE_STATE == 2" type="primary">已审核</el-tag>
-        <el-tag v-else-if="row.APPROVE_STATE == 3" type="primary">已审批</el-tag>
-        <el-tag v-else-if="row.APPROVE_STATE == 4" type="warning">审核不通过</el-tag>
-        <el-tag v-else-if="row.APPROVE_STATE == 5" type="warning">审批不通过</el-tag>
-      </template>
-
-      <!-- 类型 -->
-      <template v-slot:TYPE="{ row }">
-        <el-tag v-if="row.TYPE == 1" type="info">正常申报</el-tag>
-        <el-tag v-else-if="row.TYPE == 2" type="info">补充申报</el-tag>
-        <el-tag v-else type="info">未申报</el-tag>
-      </template>
-    </ele-pro-table>
+          <template v-slot:TYPE="{ row }">
+            <el-tag v-if="row.TYPE == 1" type="info" size="mini">正常申报</el-tag>
+            <el-tag v-else-if="row.TYPE == 2" type="info" size="mini">补充申报</el-tag>
+            <el-tag v-else type="info" size="mini">未申报</el-tag>
+          </template>
+        </ele-pro-table>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import DeptDeclarAndApprovalTopTableSearch from '@/views/KSInventory/DeptDeclarAndApproval/components/DeptDeclarAndApprovalTopTableSearch';
-import {
-  getDeptPlanDecList,
-  getDeptPlanDecListInArray
-} from '@/api/KSInventory/DeptDeclarAndApproval';
+import DeptDeclarAndApprovalTopTableSearch from './DeptDeclarAndApprovalTopTableSearch.vue';
+import { getDeptPlanDecListInArray } from '@/api/KSInventory/DeptDeclarAndApproval';
+import paneTableHeight from '../paneTableHeight';
+
 export default {
   name: 'DeptDeclarAndApprovalTopTable',
-  props: ['IsReload'],
+  mixins: [paneTableHeight],
+  props: {
+    IsReload: { default: false },
+    hideSearch: { type: Boolean, default: false }
+  },
   components: {
     DeptDeclarAndApprovalTopTableSearch
   },
   data() {
     return {
-      // 表格列配置
       columns: [
         {
           columnKey: 'selection',
@@ -57,7 +79,7 @@ export default {
         {
           prop: 'DEPT_TWO_NAME',
           label: '科室名称',
-          minWidth: 192,
+          minWidth: 160,
           align: 'center',
           showOverflowTooltip: true
         },
@@ -66,37 +88,32 @@ export default {
           label: '计划月份',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 70,
-          formatter(row, column, cellValue, index) {
-            if (cellValue != null) {
-              return cellValue.substring(0, 7);
-            } else {
-              return '';
-            }
+          width: 90,
+          formatter(row, column, cellValue) {
+            return cellValue != null ? String(cellValue).substring(0, 7) : '';
           }
         },
         {
           prop: 'CREATE_MAN',
           label: '创建人',
           align: 'center',
-          showOverflowTooltip: true
+          showOverflowTooltip: true,
+          width: 80
         },
-        // todo
         {
           prop: 'APPROVE_STATE',
           label: '审批状态',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 60,
+          width: 96,
           slot: 'APPROVE_STATE'
         },
-        //todo
         {
           prop: 'TYPE',
           label: '申报类型',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 80,
+          width: 88,
           slot: 'TYPE'
         },
         {
@@ -104,65 +121,43 @@ export default {
           label: '创建时间',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 80
+          minWidth: 140
         },
         {
           prop: 'REMARK',
           label: '备注',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 110
+          minWidth: 100
         },
         {
           prop: 'ID',
           label: '计划单号',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 70
+          minWidth: 100
         }
-        // {
-        //   prop: 'Dept_One_Code',
-        //   label: '计划单号',
-        //   align: 'center',
-        //   showOverflowTooltip: true,
-        //   minWidth: 70
-        // }
       ],
-      paginationStyle: {
-        height: '18px',
-        padding: '0px 0px 5px 0px',
-        'margin-top': '-5px'
-      },
-      toolbar: false,
-      pageSize: 9999999,
-      pagerCount: 2,
-      pageSizes: [10, 20, 50, 100, 9999999],
-      // 表格选中数据
+      pageSize: 50,
+      pagerCount: 5,
+      pageSizes: [20, 50, 100],
       selection: [],
-      // 当前编辑数据
       current: null,
       data: [],
       key: 0
     };
   },
   methods: {
-    /* 表格数据源 */
     datasource({ page, limit, where, order }) {
-      let data = getDeptPlanDecListInArray({ page, limit, where, order }).then(
-        (res) => {
-          var tData = {
-            count: res.total,
-            list: res.result
-          };
-          return tData;
-        }
-      );
-      return data;
+      return getDeptPlanDecListInArray({ page, limit, where, order }).then((res) => ({
+        count: res.total,
+        list: res.result
+      }));
     },
-    /* 刷新表格 */
     reload(where) {
-      console.log(where);
-      this.$refs.table.reload({ page: 1, where: where });
+      if (this.$refs.table) {
+        this.$refs.table.reload({ page: 1, where: where });
+      }
     },
     onCurrentChange(current) {
       this.current = current;
@@ -172,7 +167,7 @@ export default {
   watch: {
     IsReload() {
       if (this.IsReload == true) {
-        this.reload(); // 调用刷新表格的方法
+        this.reload();
       }
     },
     selection() {
@@ -180,30 +175,54 @@ export default {
     }
   },
   mounted() {
-    this.$bus.$on('submitDeptPlanTableDataItem', (data) => {
+    this.$bus.$on('submitDeptPlanTableDataItem', () => {
       this.reload();
     });
   },
   beforeDestroy() {
     this.$bus.$off('submitDeptPlanTableDataItem');
-  },
-
-  created() {}
+  }
 };
 </script>
 
-
 <style scoped>
-.ele-body {
-  padding: 0px;
+.dept-approval-top-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
-::v-deep .ele-table-tool-default {
-  padding: 3px 0px 0px 5px;
+.dept-approval-top-table >>> .spd-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
-::v-deep .ele-table-tool .ele-table-tool-title{
-  margin-bottom: 0;
-  margin-top: 0;
+.dept-approval-top-table >>> .spd-panel--search {
+  flex: none;
+}
+
+.dept-approval-top-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dept-approval-top-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.dept-approval-top-table >>> .ele-pro-table {
+  height: 100%;
 }
 </style>

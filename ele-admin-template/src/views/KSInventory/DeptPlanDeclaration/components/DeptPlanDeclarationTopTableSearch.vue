@@ -40,8 +40,8 @@
           v-model="where.startTime"
           value-format="yyyy-MM-dd"
           type="date"
-          style="width: 135px"
-          placeholder="开始日期"
+          class="dept-plan-date"
+          placeholder="开始"
         />
       </el-form-item>
       <el-form-item label="-">
@@ -49,13 +49,13 @@
           v-model="where.endTime"
           value-format="yyyy-MM-dd"
           type="date"
-          style="width: 135px"
-          placeholder="结束日期"
+          class="dept-plan-date"
+          placeholder="结束"
         />
       </el-form-item>
 
       <el-form-item label="状态">
-        <el-select style="width: 120px" v-model="where.status" @change="search()">
+        <el-select class="dept-plan-status" v-model="where.status" @change="search()">
           <el-option label="全部" value="" />
           <el-option label="新增" value="0" />
           <el-option label="已提交" value="1" />
@@ -67,29 +67,11 @@
         </el-select>
       </el-form-item>
 
-      <!-- 请勿删除此行代码 -->
-      <!-- <el-col v-bind="styleResponsive ? { lg: 3, md: 4 } : { span: 4 }" style="padding-left: 150px;">
-        <div class="ele-form-actions">
-        </div>
-      </el-col> -->
-      <!-- <el-col v-bind="styleResponsive ? { lg: 2, md: 4 } : { span: 4 }" style="padding-left: 150px;">
-        <div class="ele-form-actions">
-        </div>
-      </el-col> -->
-
       <el-form-item class="ele-form-actions">
-        <el-button type="primary" icon="el-icon-search" class="ele-btn-icon" @click="search">
-          查询
-        </el-button>
-        <el-button type="primary" icon="el-icon-plus" class="ele-btn-icon" @click="createItem">
-          创建
-        </el-button>
-        <el-button type="danger" icon="el-icon-delete" @click="deleteItem" :disabled="isDisable" class="ele-btn-icon">
-          剔除
-        </el-button>
-        <el-button type="primary" icon="el-icon-finished" @click="submitItem" :disabled="isDisable" class="ele-btn-icon">
-          提交
-        </el-button>
+        <el-button type="primary" @click="search">查询</el-button>
+        <el-button type="primary" @click="createItem">创建</el-button>
+        <el-button type="danger" plain @click="deleteItem" :disabled="isDisable">剔除</el-button>
+        <el-button type="primary" plain @click="submitItem" :disabled="isDisable">提交</el-button>
       </el-form-item>
     </el-form>
 
@@ -97,6 +79,7 @@
     <el-dialog
       title="科室申报"
       center
+      append-to-body
       :visible.sync="where.createDeptPlandialogVisible"
       width="20%"
       :before-close="where.createDeptPlanHandleClose"
@@ -216,19 +199,60 @@ export default {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-form-item) {
-  margin-bottom: 0;
+.ele-form-search {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.ele-form-search :deep(.el-form-item) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  flex-shrink: 0;
+}
+
+.ele-form-search :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  line-height: 28px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.ele-form-search :deep(.el-form-item__content) {
+  line-height: 28px;
+}
+
+.dept-plan-date {
+  width: 118px;
+}
+
+.dept-plan-date :deep(.el-input__inner) {
+  padding-left: 28px;
+  padding-right: 8px;
+}
+
+.dept-plan-status {
+  width: 100px;
 }
 
 .ele-form-actions :deep(.el-form-item__content) {
   max-width: none !important;
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ele-form-actions :deep(.el-button) {
   margin: 0;
+  padding: 5px 8px;
+}
+
+.spd-panel__body {
+  padding: 0;
 }
 </style>

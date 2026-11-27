@@ -8,6 +8,7 @@
           class="data-table"
           size="mini"
           border
+          stripe
           :toolbar="false"
           :header-overflow-hidden="false"
           :height="tableHeight"
@@ -16,6 +17,8 @@
           @current-change="onCurrentChange"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next, sizes"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -45,17 +48,15 @@
 </template>
 
 <script>
-import DefNoPkgDataSearch from './DefNoPkgDataSearch.vue';
 import { GetDistributeDetail } from '@/api/KSInventory/KSScanCodeRecGood';
+import paneTableHeight from '../paneTableHeight';
+
 export default {
-  name: 'DefNoPkgDataTable',
+  name: 'DistributeDetailTable',
+  mixins: [paneTableHeight],
   props: ['ReplenishGoodData'],
-  components: {
-    DefNoPkgDataSearch
-  },
   data() {
     return {
-      // 表格列配置
       columns: [
         // {
         //   columnKey: 'selection',
@@ -109,53 +110,50 @@ export default {
           label: '厂家',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 220
+          minWidth: 160
         },
         {
           prop: 'APPROVAL_NUMBER',
           label: '注册证号',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 180,
+          minWidth: 140
         },
         {
           prop: 'Unit',
           label: '单位',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 60,
+          width: 52
         },
         {
           prop: 'PRICE',
           label: '价格',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 90,
-          formatter: (row, column, cellValue) => {
-            return Number(row.PRICE).toFixed(2);
-          },
+          width: 72,
+          formatter: (row) => Number(row.PRICE).toFixed(2)
         },
-         {
+        {
           prop: 'KC_COUNT',
-          label: '剩余库存数量',
+          label: '剩余库存',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 120,
+          width: 80
         },
-         {
+        {
           prop: 'replenish_quantity',
-          label: '收货数量',
+          label: '收货数',
           align: 'center',
           showOverflowTooltip: true,
-          width: 88,
+          width: 72,
           fixed: 'right'
-        },
+        }
       ],
       toolbar: false,
-      tableHeight: 'calc(100vh - 160px)',
       pageSize: 20,
-      pagerCount: 2,
-      pageSizes: [10, 20, 50, 100, 9999999],
+      pagerCount: 5,
+      pageSizes: [20, 50, 100],
       // 表格选中数据
       selection: [],
       // 当前编辑数据
@@ -215,3 +213,35 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.ks-scan-distribute-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ks-scan-distribute-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-scan-distribute-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ks-scan-distribute-table >>> .ele-pro-table {
+  height: 100%;
+}
+</style>

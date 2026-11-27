@@ -1,51 +1,51 @@
-<!-- 搜索表单 -->
+<!-- 搜索表单：单行紧凑，避免窄列里乱折行覆盖 -->
 <template>
-  <div class="spd-panel__body">
-    <el-form
-      size="mini"
-      :inline="true"
-      class="ele-form-search"
-      @keyup.enter.native="search"
-      @submit.native.prevent
-    >
-      <el-form-item label="补货单号">
-        <el-input
-          style="width: 200px"
-          clearable
-          v-model="where.stock_out_distribute_number"
-          placeholder="补货单号"
-        />
-      </el-form-item>
-      <el-form-item label="日期">
-        <el-date-picker
-          v-model="where.delivery_start_date"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="开始"
-          style="width: 140px"
-        />
-      </el-form-item>
-      <el-form-item label="-">
-        <el-date-picker
-          v-model="where.delivery_end_date"
-          type="date"
-          value-format="yyyy-MM-dd"
-          placeholder="结束"
-          style="width: 140px"
-        />
-      </el-form-item>
-      <el-form-item class="ele-form-actions">
-        <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-        <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
-        <el-button type="primary" @click="openScanDialog">扫码入库</el-button>
-      </el-form-item>
-    </el-form>
+  <el-form
+    size="mini"
+    :inline="true"
+    class="ks-scan-toolbar-form"
+    @keyup.enter.native="search"
+    @submit.native.prevent
+  >
+    <el-form-item label="单号">
+      <el-input
+        clearable
+        class="ks-scan-input-no"
+        v-model="where.stock_out_distribute_number"
+        placeholder="补货单号"
+      />
+    </el-form-item>
+    <el-form-item label="日期">
+      <el-date-picker
+        v-model="where.delivery_start_date"
+        type="date"
+        class="ks-scan-date"
+        value-format="yyyy-MM-dd"
+        placeholder="开始"
+        :clearable="false"
+      />
+    </el-form-item>
+    <el-form-item label="-">
+      <el-date-picker
+        v-model="where.delivery_end_date"
+        type="date"
+        class="ks-scan-date"
+        value-format="yyyy-MM-dd"
+        placeholder="结束"
+        :clearable="false"
+      />
+    </el-form-item>
+    <el-form-item class="ks-scan-toolbar-actions">
+      <el-button type="primary" @click="search">查询</el-button>
+      <el-button @click="reset">重置</el-button>
+      <el-button type="primary" plain @click="openScanDialog">扫码入库</el-button>
+    </el-form-item>
 
-    <!-- 扫码对话框 -->
     <el-dialog
       title="扫码入库"
       :visible.sync="scanDialogVisible"
       width="400px"
+      append-to-body
       @close="closeScanDialog"
     >
       <el-form size="mini" :model="scanForm" label-width="80px">
@@ -72,7 +72,7 @@
               :key="region.value"
               :label="region.label"
               :value="region.value"
-            ></el-option>
+            />
           </el-select>
         </el-form-item>
       </el-form>
@@ -81,7 +81,7 @@
         <el-button size="mini" type="primary" @click="confirmScan">确定</el-button>
       </div>
     </el-dialog>
-  </div>
+  </el-form>
 </template>
 
 <script>
@@ -101,57 +101,37 @@
     return [formatDate(startDate), formatDate(today)];
   };
 
-  const defaultWhere = () => {
-    const defaultDateRange = getDefaultDateRange();
-    return {
-      stock_out_distribute_number: '',
-      delivery_start_date: defaultDateRange[0],
-      delivery_end_date: defaultDateRange[1]
-    };
-  };
-
   export default {
     data() {
+      const range = getDefaultDateRange();
       return {
-        // 表单数据
-        where: defaultWhere(),
+        where: {
+          stock_out_distribute_number: '',
+          delivery_start_date: range[0],
+          delivery_end_date: range[1]
+        },
         DistributeNumber: null,
         scanDialogVisible: false,
-        // 扫码表单数据
         scanForm: {
           region: ''
         },
-        // 库区相关数据
         regions: [],
-        regionLoading: false,
-        rules: {
-          // TempletName: [
-          //   {
-          //     required: true,
-          //     trigger: 'blur',
-          //     message: '请输入模板名称'
-          //   }
-          // ]
-        }
+        regionLoading: false
       };
     },
-    computed: {
-      // 是否开启响应式布局
-      styleResponsive() {
-        return this.$store.state.theme.styleResponsive;
-      }
-    },
     methods: {
-      /* 搜索 */
       search() {
-        this.$emit('search', this.where);
+        this.$emit('search', { ...this.where });
       },
-      /*  重置 */
       reset() {
-        this.where = defaultWhere();
+        const range = getDefaultDateRange();
+        this.where = {
+          stock_out_distribute_number: '',
+          delivery_start_date: range[0],
+          delivery_end_date: range[1]
+        };
         this.search();
       },
-      /* 获取库区数据 */
       async fetchRegions() {
         this.regionLoading = true;
         try {
@@ -173,21 +153,18 @@
           this.regionLoading = false;
         }
       },
-      /* 打开扫码对话框 */
       openScanDialog() {
         this.scanDialogVisible = true;
-        this.fetchRegions(); // 打开对话框时获取库区数据
+        this.fetchRegions();
         this.$nextTick(() => {
-          this.$refs.scanInput.focus();
+          if (this.$refs.scanInput) this.$refs.scanInput.focus();
         });
       },
-      /* 关闭扫码对话框 */
       closeScanDialog() {
         this.scanDialogVisible = false;
         this.DistributeNumber = '';
-        this.scanForm.region = ''; // 重置库区选择
+        this.scanForm.region = '';
       },
-      /* 确认扫码 */
       confirmScan() {
         if (!this.DistributeNumber) {
           this.$message.warning('请输入扫码内容');
@@ -199,60 +176,82 @@
         const loading = this.$messageLoading('正在处理中...');
         var data = {
           DistributeNumber: this.DistributeNumber,
-          REGION_CODE: this.scanForm.region || '' // 添加库区信息
+          REGION_CODE: this.scanForm.region || ''
         };
         DeptReceivingScanOrder(data)
           .then((res) => {
             loading.close();
             this.scanDialogVisible = false;
-            this.$emit('search', this.where);
-            // this.$message.success(res.msg);
+            this.$emit('search', { ...this.where });
             this.$alert(res.msg, '提示', {
               confirmButtonText: '确定',
-              type: 'success',
-              callback: (action) => {
-                // this.$message({
-                //   type: 'info',
-                //   message: `action: ${action}`
-                // });
-              }
+              type: 'success'
             });
             this.DistributeNumber = '';
           })
           .catch((err) => {
             loading.close();
-            // this.$message.error(err);
             this.$alert(err, '提示', {
               confirmButtonText: '确定',
-              type: 'error',
-              callback: (action) => {
-                // this.$message({
-                //   type: 'error',
-                //   message: `action: ${action}`
-                // });
-              }
+              type: 'error'
             });
             this.DistributeNumber = '';
           });
       }
-    },
-    created() {}
+    }
   };
 </script>
+
 <style scoped lang="scss">
-:deep(.el-form-item) {
-  margin-bottom: 0;
-}
-
-.ele-form-actions :deep(.el-form-item__content) {
-  max-width: none !important;
-  display: inline-flex;
-  flex-wrap: wrap;
+.ks-scan-toolbar-form {
+  display: flex !important;
+  flex-wrap: nowrap !important;
   align-items: center;
-  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
 }
 
-.ele-form-actions :deep(.el-button) {
+.ks-scan-toolbar-form :deep(.el-form-item) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  flex-shrink: 0;
+}
+
+.ks-scan-toolbar-form :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  line-height: 28px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.ks-scan-toolbar-form :deep(.el-form-item__content) {
+  line-height: 28px;
+}
+
+.ks-scan-input-no {
+  width: 100px;
+}
+
+.ks-scan-date {
+  width: 118px;
+}
+
+.ks-scan-date :deep(.el-input__inner) {
+  padding-left: 28px;
+  padding-right: 8px;
+}
+
+.ks-scan-toolbar-actions :deep(.el-form-item__content) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ks-scan-toolbar-actions :deep(.el-button) {
   margin: 0;
+  padding: 5px 8px;
 }
 </style>

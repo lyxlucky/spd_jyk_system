@@ -23,8 +23,9 @@
           :datasource="datasource"
           :selection.sync="selection"
           :height="tableHeight"
-          full-height="calc(100vh - 100px)"
+          :full-height="fsHeight"
           cache-key="KSDepartmentalPlanDetailTable_v7"
+          @fullscreen-change="onTableFullscreen"
           :row-class-name="detailRowClassName"
           @selection-change="onSelectionChange"
         >
@@ -340,8 +341,11 @@
   import { filterPlanDetailByVariety } from '../utils';
   import { utils, writeFile } from 'xlsx';
   import { HOME_HP } from '@/config/setting';
+  import tableFullscreen from '@/mixins/table-fullscreen';
+  import paneTableHeight from '../paneTableHeight';
   export default {
     name: 'KSDepartmentalPlanTable',
+    mixins: [tableFullscreen, paneTableHeight],
     props: ['KSDepartmentalPlanData'],
     // inject: ['reload'],
     components: {
@@ -391,7 +395,7 @@
             columnKey: 'PlanQty',
             slot: 'PlanQty',
             label: '申领数量',
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             width: 96,
             ...(HOME_HP !== 'stzyyy' ? { fixed: 'left' } : {})
@@ -407,7 +411,7 @@
             slot: 'QUANITY',
             prop: 'QUANITY',
             label: '收货数量',
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             width: 96
           },
@@ -416,7 +420,7 @@
             prop: 'VarCode',
             slot: 'VarCode',
             label: '品种编码',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 124
           },
@@ -430,7 +434,7 @@
           {
             prop: 'CHARGING_CODE',
             label: '收费编码',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 112
           },
@@ -465,7 +469,7 @@
           {
             prop: 'PKG_SPEC',
             label: '包装规格',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 200,
             formatter: (row) => this.formatPkgSpec(row)
@@ -473,14 +477,14 @@
           {
             prop: 'Day_Consume_Qty',
             label: '月均用量',
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             width: 96
           },
           {
             prop: 'StockQty',
             label: '中心库库存',
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             width: 120
           },
@@ -556,7 +560,7 @@
             prop: 'PAG_TYPE',
             slot: 'PAG_TYPE',
             label: '包装规格',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 110
           },
@@ -599,7 +603,7 @@
           {
             prop: 'ITEM_NAME',
             label: '科研费用名称',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 150
           },
@@ -608,14 +612,14 @@
             prop: 'REMARK',
             slot: 'REMARK',
             label: '备注',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 110
           },
           {
             prop: 'SPDBZ',
             label: 'SPD备注',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 110
           },
@@ -623,21 +627,19 @@
             columnKey: 'SKU',
             slot: 'SKU',
             label: 'SKU',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             width: 110,
             show: HOME_HP == 'bdrm'
           }
         ],
-        // 固定高度，不随窗口缩小重算（对齐「缩窗靠滚动、布局不变」）
-        tableHeight: 320,
         toolStyle: {
           display: 'flex',
           'flex-wrap': 'wrap',
           'align-items': 'flex-end'
         },
         pageSize: 9999999,
-        pagerCount: 2,
+        pagerCount: 5,
         pageSizes: [100, 9999999],
         // 表格选中数据
         selection: [],
@@ -666,6 +668,13 @@
       };
     },
     methods: {
+      calcTableHeight() {
+        this.schedulePaneTableHeight && this.schedulePaneTableHeight();
+      },
+      onWindowResize() {
+        clearTimeout(this._resizeTimer);
+        this._resizeTimer = setTimeout(this.calcTableHeight, 120);
+      },
       formatDate(date) {
         if (!date) return '-';
         return this.$moment(date).format('YYYY-MM-DD');
@@ -842,6 +851,7 @@
             );
             this.sumNumber = res.sumNumber;
             this.sumAount = Number(res.sumAount).toFixed(2);
+            this.$nextTick(this.calcTableHeight);
 
             return tData;
           }
@@ -1058,15 +1068,50 @@
     created() {
       localStorage.setItem('KSDepartmentalPlanDetailTableSize', JSON.stringify('mini'));
       // this.getdatasource();
+    },
+    mounted() {
+      this.calcTableHeight();
+      this.$nextTick(this.calcTableHeight);
+      window.addEventListener('resize', this.onWindowResize);
+    },
+    activated() {
+      this.$nextTick(this.calcTableHeight);
+    },
+    beforeDestroy() {
+      clearTimeout(this._resizeTimer);
+      window.removeEventListener('resize', this.onWindowResize);
     }
   };
 </script>
 
 <style scoped>
 .ks-dept-plan-detail {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ks-dept-plan-detail >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * ele-pro-table 会把 fullZIndex 写成常驻内联 z-index（非仅全屏）。
+ * 全屏层级改由 body > .ele-pro-table-fullscreen 的样式负责，这里保持 auto，
+ * 避免盖住右侧「整体风格设置」和分页 pageSize 下拉。
+ */
+.ks-dept-plan-detail >>> .ele-pro-table {
+  height: 100%;
+  z-index: auto !important;
 }
 
 .ks-dept-plan-detail >>> .spd-panel__body {
@@ -1074,38 +1119,26 @@
   max-width: 100%;
 }
 
-.ks-dept-plan-detail >>> .ele-form-search.el-form--inline {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center;
-  width: 100%;
-  max-width: 100%;
-}
-
-.ks-dept-plan-detail >>> .ele-form-search .el-form-item {
+.ks-dept-plan-detail >>> .ks-dept-plan-detail-filters {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
-  margin-bottom: 6px;
-}
-
-.ks-dept-plan-detail >>> .ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
-}
-
-.ks-dept-plan-detail >>> .ele-form-actions .el-form-item__content {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px;
-  width: 100% !important;
-  max-width: 100% !important;
+  overflow: visible !important;
+  border-bottom: 1px solid #e6e8eb;
+  background: #fff;
 }
 
 .ks-dept-plan-detail >>> .spd-table-panel__wrap {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ks-dept-plan-detail >>> .ele-pro-table > .el-pagination {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
 }
 
 .ks-dept-plan-detail >>> .el-table th.el-table__cell {
@@ -1149,11 +1182,11 @@
 .plan-qty-text {
   display: inline-block;
   width: 100%;
-  text-align: center;
+  text-align: right;
 }
 
 .plan-qty-input >>> .el-input__inner {
-  text-align: center;
+  text-align: right;
 }
 
 .var-code-text {

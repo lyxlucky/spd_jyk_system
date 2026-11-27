@@ -447,3 +447,29 @@ $spd-merge-hit: ':has(+ .ele-pro-table > .ele-table-tool .ele-tool-item):has(+ .
   right: 10px;
   bottom: calc(100% + 8px);
 }
+
+/* ---------- 表格全屏 ----------
+ * 全屏时节点被临时挂到 body 上（见 @/mixins/table-fullscreen），
+ * 挂在 body 后才能盖住顶栏、侧栏和同页其它面板，避免全屏后内容被遮住。
+ * 这里补齐定位、层级与内边距，其余高度由 mixin 计算后经 :full-height 传入。
+ */
+body > .ele-pro-table.ele-pro-table-fullscreen {
+  position: fixed;
+  z-index: 4000;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  background: #fff;
+  overflow: hidden;
+
+  > .el-table {
+    width: 100%;
+  }
+}

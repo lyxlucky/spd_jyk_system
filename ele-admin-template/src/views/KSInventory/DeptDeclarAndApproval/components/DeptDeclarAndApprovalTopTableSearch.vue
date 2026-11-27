@@ -1,49 +1,53 @@
-<!-- 搜索表单 -->
-
+<!-- 审批工具栏：单行紧凑 -->
 <template>
-  <el-form class="ele-form-search" @keyup.enter.native="search" @submit.native.prevent :inline="true">
-    <el-form-item>
-          <el-button size="mini " :disabled="isDisable" type="primary" class="ele-btn-icon" icon="el-icon-s-order" @click="approval">
-            审批通过
-          </el-button>
-          <el-button size="mini" :disabled="isDisable" type="danger" class="ele-btn-icon" icon="el-icon-s-order" @click="denyApproval">
-            审批不通过
-          </el-button>
-      </el-form-item>
-      <el-form-item label="审批状态">
-        <el-select v-model="where.APPROVE_STATE" placeholder="全部" clearable size="mini" style="width: 120px;" @change="onApproveStateChange">
-          <el-option label="全部" value="" />
-          <el-option label="未审批" :value="1" />
-          <el-option label="已审批" :value="3" />
-        </el-select>
-      </el-form-item>
+  <el-form
+    size="mini"
+    :inline="true"
+    class="dept-approval-toolbar-form"
+    @keyup.enter.native="search"
+    @submit.native.prevent
+  >
+    <el-form-item label="审批状态">
+      <el-select
+        class="dept-approval-state"
+        v-model="where.APPROVE_STATE"
+        placeholder="全部"
+        clearable
+        @change="onApproveStateChange"
+      >
+        <el-option label="全部" value="" />
+        <el-option label="未审批" :value="1" />
+        <el-option label="已审批" :value="3" />
+      </el-select>
+    </el-form-item>
+    <el-form-item class="dept-approval-toolbar-actions">
+      <el-button type="primary" :disabled="isDisable" @click="approval">审批通过</el-button>
+      <el-button type="danger" plain :disabled="isDisable" @click="denyApproval">审批不通过</el-button>
+    </el-form-item>
   </el-form>
 </template>
 
 <script>
-import { DeptDeclarApproval, DeptDeclarDeny } from "@/api/KSInventory/DeptDeclarAndApproval"
+import { DeptDeclarApproval, DeptDeclarDeny } from '@/api/KSInventory/DeptDeclarAndApproval';
+
 export default {
-  props: ["selection"],
+  props: ['selection'],
   data() {
-    // 默认表单数据
-    const defaultWhere = {
-      APPROVE_STATE: ""
-    };
     return {
-      // 表单数据
-      where: { ...defaultWhere },
+      where: {
+        APPROVE_STATE: ''
+      }
     };
   },
   computed: {
-    // 是否开启响应式布局
-    styleResponsive() {
-      return this.$store.state.theme.styleResponsive;
-    },
     isDisable() {
-      return this.selection.length === 0;
+      return !this.selection || this.selection.length === 0;
     }
   },
   methods: {
+    search() {
+      this.$emit('reload', { ...this.where });
+    },
     onApproveStateChange() {
       this.$emit('reload', { ...this.where });
     },
@@ -52,45 +56,86 @@ export default {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        DeptDeclarApproval(this.selection).then((res) => {
-          if (res.code == 200) {
-            this.$message({ type: 'success', message: '提交成功!' });
-          } else {
-            this.$message({ type: 'error', message: res.msg });
-          }
-          this.$emit("reload","")
+      })
+        .then(() => {
+          DeptDeclarApproval(this.selection).then((res) => {
+            if (res.code == 200) {
+              this.$message({ type: 'success', message: '提交成功!' });
+            } else {
+              this.$message({ type: 'error', message: res.msg });
+            }
+            this.$emit('reload', { ...this.where });
+          });
         })
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消提交'
+        .catch(() => {
+          this.$message({ type: 'info', message: '已取消提交' });
         });
-      });
     },
     denyApproval() {
       this.$confirm('确认要提交数据嘛？', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        DeptDeclarDeny(this.selection).then((res) => {
-          if (res.code == 200){ 
-            this.$message({type: 'success',message: '提交成功!'});
-          } else {
-            this.$message({type: 'error',message: res.msg});
-          }
-          this.$emit("reload","")
+      })
+        .then(() => {
+          DeptDeclarDeny(this.selection).then((res) => {
+            if (res.code == 200) {
+              this.$message({ type: 'success', message: '提交成功!' });
+            } else {
+              this.$message({ type: 'error', message: res.msg });
+            }
+            this.$emit('reload', { ...this.where });
+          });
         })
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消提交'
+        .catch(() => {
+          this.$message({ type: 'info', message: '已取消提交' });
         });
-      });
-    },
-  },
-  created() {
+    }
   }
 };
 </script>
+
+<style scoped lang="scss">
+.dept-approval-toolbar-form {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.dept-approval-toolbar-form :deep(.el-form-item) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  flex-shrink: 0;
+}
+
+.dept-approval-toolbar-form :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  line-height: 28px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.dept-approval-toolbar-form :deep(.el-form-item__content) {
+  line-height: 28px;
+}
+
+.dept-approval-state {
+  width: 100px;
+}
+
+.dept-approval-toolbar-actions :deep(.el-form-item__content) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.dept-approval-toolbar-actions :deep(.el-button) {
+  margin: 0;
+  padding: 5px 8px;
+}
+</style>

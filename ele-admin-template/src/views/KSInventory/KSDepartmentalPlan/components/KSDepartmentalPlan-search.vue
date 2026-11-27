@@ -274,17 +274,26 @@
 
 .ele-form-search.el-form--inline {
   display: flex !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   align-items: center;
   width: 100%;
   max-width: 100%;
+  overflow-x: auto;
 }
 
 .ele-form-search :deep(.el-form-item) {
   flex-shrink: 0;
+  margin: 0 6px 0 0;
+}
+
+.ele-form-search :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  font-size: 12px;
+  color: #606266;
 }
 
 .ele-form-search :deep(.el-button) {
   margin: 0;
+  padding: 5px 8px;
 }
 </style>
