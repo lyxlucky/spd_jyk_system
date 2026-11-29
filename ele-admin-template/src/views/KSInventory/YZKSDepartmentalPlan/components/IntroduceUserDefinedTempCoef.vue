@@ -13,7 +13,12 @@
     <div class="">
       <el-card shadow="never">
         <!-- 搜索表单 -->
-        <user-search @addKSKS="addKSKSDepartmentalPlanData" @search="reload" />
+        <user-search
+          search-placeholder="品种编码/名称/常用名/拼音首字母/型号规格/生产企业"
+          search-input-width="300px"
+          @addKSKS="addKSKSDepartmentalPlanData"
+          @search="reload"
+        />
         <!-- 数据表格 -->
         <ele-pro-table
           ref="table"
