@@ -133,6 +133,36 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.picking-management :deep(.picking-list-heading),
+.picking-management :deep(.picking-list-filters),
+.picking-management :deep(.picking-date-fields),
+.picking-management :deep(.picking-search-fields),
+.picking-management :deep(.picking-list-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.picking-management :deep(.picking-list-tip) {
+  color: #606266;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.picking-management :deep(.picking-list-filters) {
+  margin-bottom: 12px;
+}
+
+.picking-management :deep(.picking-list-filters .el-form-item),
+.picking-management :deep(.picking-list-actions .el-button) {
+  margin: 0;
+}
+
+.picking-management :deep(.picking-list-actions) {
+  margin-bottom: 8px;
+}
+
 .picking-management :deep(.el-card__header) {
   padding: 10px 15px;
   font-weight: 600;

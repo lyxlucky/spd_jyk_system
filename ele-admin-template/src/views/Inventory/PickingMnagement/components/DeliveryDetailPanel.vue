@@ -1,8 +1,8 @@
 <template>
   <el-card shadow="never">
-    <div slot="header">品种明细列表</div>
     <ele-pro-table
       ref="table"
+      title="品种明细列表"
       size="mini"
       height="360px"
       highlight-current-row

@@ -1,155 +1,135 @@
 <template>
   <el-card shadow="never">
     <div slot="header">定数包出库配送单列表</div>
-    <el-form :inline="true" size="mini" class="filter-row">
+    <el-form :inline="true" size="mini" class="picking-list-filters" @submit.native.prevent>
       <el-form-item label="补货状态">
-        <el-select v-model="form.replenish_state" style="width: 110px" @change="handleSearch">
+        <el-select v-model="form.replenish_state" style="width: 80px" @change="handleSearch">
           <el-option label="全部" :value="-1" />
           <el-option label="未补货" :value="0" />
           <el-option label="补货中" :value="1" />
           <el-option label="已收货" :value="2" />
         </el-select>
       </el-form-item>
-    </el-form>
-    <el-form :inline="true" size="mini" class="filter-row" @submit.native.prevent>
-      <el-form-item label="开始">
-        <el-date-picker
-          v-model="form.StateDate"
-          type="date"
-          placeholder="开始日期"
-          value-format="yyyy-MM-dd"
-          style="width: 135px"
-          @change="handleSearch"
-        />
-      </el-form-item>
-      <el-form-item label="-">
-        <el-date-picker
-          v-model="form.EndDate"
-          type="date"
-          placeholder="结束日期"
-          value-format="yyyy-MM-dd"
-          style="width: 135px"
-          @change="handleSearch"
-        />
-      </el-form-item>
+      <div class="picking-date-fields">
+        <el-form-item label="日期">
+          <el-date-picker
+            v-model="form.StateDate"
+            type="date"
+            placeholder="开始日期"
+            value-format="yyyy-MM-dd"
+            class="delivery-filter-date"
+            style="width: 108px"
+            @change="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item label="至">
+          <el-date-picker
+            v-model="form.EndDate"
+            type="date"
+            placeholder="结束日期"
+            value-format="yyyy-MM-dd"
+            class="delivery-filter-date"
+            style="width: 108px"
+            @change="handleSearch"
+          />
+        </el-form-item>
+      </div>
       <el-form-item>
         <el-input
           v-model="form.DeptCode"
           placeholder="科室编码/名称/库区"
           clearable
-          style="width: 160px"
+          style="width: 132px"
           @keyup.enter.native="handleSearch"
         />
       </el-form-item>
-      <el-form-item>
-        <el-input
-          v-model="form.StockNumber"
-          placeholder="配送单号"
-          clearable
-          style="width: 140px"
-          @keyup.enter.native="handleSearch"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-      </el-form-item>
+      <div class="picking-search-fields">
+        <el-form-item>
+          <el-input
+            v-model="form.StockNumber"
+            placeholder="配送单号"
+            clearable
+            style="width: 104px"
+            @keyup.enter.native="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+        </el-form-item>
+      </div>
     </el-form>
-    <div class="local-toolbar spd-toolbar">
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button
-            type="primary"
-            size="mini"
-            :disabled="!canSendDeliveryBtn"
-            @click="handleSendDelivery"
-          >
-            发送出库配送单
-          </el-button>
-          <el-button
-            type="primary"
-            size="mini"
-            :disabled="!canConfirmReceiptBtn"
-            @click="handleConfirmReceipt"
-          >
-            确认收货
-          </el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button size="mini" :disabled="!selectedRow" @click="handlePrintDelivery">
-            打印出库配送单
-          </el-button>
-          <el-button
-            v-if="!hp.hidePrintDetail2"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="handlePrintDelivery2"
-          >
-            打印出库单详情
-          </el-button>
-          <el-button
-            v-if="hp.showConsignmentPrint"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="handlePrintConsignment"
-          >
-            打印出库寄售单
-          </el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button
-            v-if="hp.isSe2 && hp.showEpcSend"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="openEpcSend"
-          >
-            制标发送
-          </el-button>
-          <el-button
-            v-if="hp.isSe2 && hp.showProcessUp"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="openProCkOrder"
-          >
-            智能库上架
-          </el-button>
-          <el-button
-            v-if="!hp.isSe2"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="handleSendDefHNCK"
-          >
-            补发送智能柜
-          </el-button>
-          <el-button
-            v-if="hp.isLhLike"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="handleSendYsy"
-          >
-            补发送至医商云
-          </el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button size="mini" @click="handleExport">导出</el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button type="danger" size="mini" :disabled="!selectedRow" @click="handleCloseDistribute">
-            取消出库
-          </el-button>
-        </div>
-      </div>
+    <div class="picking-list-actions">
+      <el-button
+        type="primary"
+        size="mini"
+        :disabled="!canSendDeliveryBtn"
+        @click="handleSendDelivery"
+      >
+        发送出库配送单
+      </el-button>
+      <el-button
+        type="primary"
+        size="mini"
+        :disabled="!canConfirmReceiptBtn"
+        @click="handleConfirmReceipt"
+      >
+        确认收货
+      </el-button>
+      <el-button size="mini" :disabled="!selectedRow" @click="handlePrintDelivery">
+        打印出库配送单
+      </el-button>
+      <el-button
+        v-if="!hp.hidePrintDetail2"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="handlePrintDelivery2"
+      >
+        打印出库单详情
+      </el-button>
+      <el-button
+        v-if="hp.showConsignmentPrint"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="handlePrintConsignment"
+      >
+        打印出库寄售单
+      </el-button>
+      <el-button
+        v-if="hp.isSe2 && hp.showEpcSend"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="openEpcSend"
+      >
+        制标发送
+      </el-button>
+      <el-button
+        v-if="hp.isSe2 && hp.showProcessUp"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="openProCkOrder"
+      >
+        智能库上架
+      </el-button>
+      <el-button
+        v-if="!hp.isSe2"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="handleSendDefHNCK"
+      >
+        补发送智能柜
+      </el-button>
+      <el-button
+        v-if="hp.isLhLike"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="handleSendYsy"
+      >
+        补发送至医商云
+      </el-button>
+      <el-button size="mini" @click="handleExport">导出</el-button>
+      <el-button type="danger" size="mini" :disabled="!selectedRow" @click="handleCloseDistribute">
+        取消出库
+      </el-button>
     </div>
     <ele-pro-table
       ref="table"
@@ -639,23 +619,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 8px;
-  gap: 4px;
+.delivery-filter-date :deep(.el-input__inner) {
+  padding-left: 25px;
+  padding-right: 20px;
 }
-.local-toolbar {
-  margin-bottom: 8px;
-}
-.local-toolbar.spd-toolbar {
-  padding: 0;
-}
-.local-toolbar .spd-toolbar__divider {
-  min-height: 24px;
-  margin: 0 8px;
-}
+
 :deep(.highlight-pack-row) {
   background-color: #f9d5d5 !important;
 }

@@ -1,8 +1,8 @@
 <template>
   <el-card shadow="never">
-    <div slot="header">定数包明细</div>
     <ele-pro-table
       ref="table"
+      title="定数包明细"
       size="mini"
       height="360px"
       :columns="columns"
