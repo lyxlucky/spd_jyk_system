@@ -256,6 +256,56 @@ export async function submitTransfer(params) {
   return unwrap(res, '移库失败');
 }
 
+// 新增手动增减时远程检索耗材（按计费编码/品种编码/名称/规格）。
+export async function queryAdjustMaterialOptions(keyword = '') {
+  const res = await postForm('/WarehouseAreaThreeInventory/QueryAdjustMaterialOptions', {
+    Token: token(),
+    keyword: keyword || ''
+  });
+  return unwrap(res, '查询耗材失败');
+}
+
+// 查询指定库房/库区下启用的SPD科室选项。
+export async function queryAdjustAreaDeptOptions(areaCode) {
+  const res = await postForm('/WarehouseAreaThreeInventory/QueryAdjustAreaDeptOptions', {
+    Token: token(),
+    AREA_CODE: areaCode || ''
+  });
+  return unwrap(res, '查询科室失败');
+}
+
+// 单条或列表预览手动增减库存结果。
+export async function previewStockAdjust(rows) {
+  const res = await postForm('/WarehouseAreaThreeInventory/PreviewStockAdjust', {
+    Token: token(),
+    ROWS: JSON.stringify(rows || [])
+  });
+  return unwrap(res, '增减库存预览失败');
+}
+
+// 上传批量增减库存Excel模板并预览结果。
+export async function previewStockAdjustUpload(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('Token', token());
+  const res = await request.post('/WarehouseAreaThreeInventory/PreviewStockAdjustUpload', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return unwrap(res, '批量模板预览失败');
+}
+
+// 确认提交手动增减库存。
+export async function submitStockAdjust(rows) {
+  if (!Array.isArray(rows) || !rows.length) {
+    throw new Error('缺少待提交的增减明细，请刷新页面后重新预览');
+  }
+  const res = await postForm('/WarehouseAreaThreeInventory/SubmitStockAdjust', {
+    Token: token(),
+    ROWS: JSON.stringify(rows)
+  });
+  return unwrap(res, '提交增减库存失败');
+}
+
 // 按明细主键软删除三级库库存流水。
 export async function deleteMaterialDetails(ids, where = {}) {
   const idList = (Array.isArray(ids) ? ids : [ids])

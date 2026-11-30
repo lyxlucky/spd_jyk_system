@@ -36,11 +36,12 @@ export function getWarehouseMaterialColumns() {
     { prop: 'STOCK_QTY', label: '库存数量', width: 110, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
     { prop: 'IN_QTY', label: '入库数量', width: 110, align: 'right', formatter: qtyFormatter('IN_QTY') },
     { prop: 'OUT_QTY', label: '出库数量', width: 110, align: 'right', formatter: qtyFormatter('OUT_QTY') },
+    { prop: 'MANUAL_ADJUST_QTY', label: '手动增减数量', width: 120, align: 'right', formatter: qtyFormatter('MANUAL_ADJUST_QTY') },
     { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 130, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
     { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 110, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') },
     { prop: 'SPD_DEPT_COUNT', label: '涉及SPD科室数', width: 130, align: 'right' },
     { prop: 'LAST_OPERATE_TIME', label: '最近使用时间', width: 170, align: 'center', formatter: timeFormatter('LAST_OPERATE_TIME') },
-    { columnKey: 'warehouseAction', label: '操作', width: 90, align: 'center', fixed: 'right', slot: 'warehouseAction', className: 'action-col' }
+    { columnKey: 'warehouseAction', label: '操作', width: 160, minWidth: 160, align: 'center', fixed: 'right', slot: 'warehouseAction', className: 'action-col' }
   ];
 }
 
@@ -113,6 +114,7 @@ export function getDeptMaterialColumns() {
     { prop: 'STOCK_QTY', label: '库存数量', width: 110, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
     { prop: 'IN_QTY', label: '入库数量', width: 110, align: 'right', formatter: qtyFormatter('IN_QTY') },
     { prop: 'OUT_QTY', label: '出库数量', width: 110, align: 'right', formatter: qtyFormatter('OUT_QTY') },
+    { prop: 'MANUAL_ADJUST_QTY', label: '手动增减数量', width: 120, align: 'right', formatter: qtyFormatter('MANUAL_ADJUST_QTY') },
     { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 130, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
     { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 110, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') },
     { prop: 'LAST_OPERATE_TIME', label: '最近使用时间', width: 170, align: 'center', formatter: timeFormatter('LAST_OPERATE_TIME') },

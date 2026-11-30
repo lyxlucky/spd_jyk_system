@@ -234,6 +234,11 @@
                   width="200"
                   align="center"
                 />
+                <vxe-column
+                  field="REMARK"
+                  title="手动增减备注"
+                  min-width="200"
+                />
                 <vxe-column field="IS_DELETE" title="删除状态" width="100" align="center">
                   <template #default="{ row }">{{ row.IS_DELETE === '0' ? '已删除' : '未删除' }}</template>
                 </vxe-column>

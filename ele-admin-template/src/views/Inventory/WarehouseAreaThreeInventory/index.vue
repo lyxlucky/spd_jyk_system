@@ -22,7 +22,29 @@
       <el-tabs v-else v-model="activeTab" class="inventory-tabs" @tab-click="onTabChange">
         <el-tab-pane label="库房维度" name="warehouse">
           <div class="spd-panel spd-table-panel">
-            <div class="spd-panel__head">库房/库区耗材汇总</div>
+            <div class="spd-panel__head spd-panel__head--split">
+              <span>库房/库区耗材汇总</span>
+              <div class="panel-head-actions">
+                <el-button
+                  size="mini"
+                  type="primary"
+                  plain
+                  icon="el-icon-edit-outline"
+                  @click="openNewAdjust"
+                >
+                  新增增减
+                </el-button>
+                <el-button
+                  size="mini"
+                  type="warning"
+                  plain
+                  icon="el-icon-upload2"
+                  @click="batchAdjustVisible = true"
+                >
+                  批量增减
+                </el-button>
+              </div>
+            </div>
             <div class="spd-table-panel__wrap" v-loading="warehouseJumpLoading">
               <ele-pro-table
                 ref="warehouseTable"
@@ -39,11 +61,15 @@
                 :where="lastWhere"
                 :page-size="30"
                 :page-sizes="[30, 50, 100, 150, 200, 300, 999999]"
-                cache-key="WarehouseAreaThreeInventoryWarehouseTable"
+                cache-key="WarehouseAreaThreeInventoryWarehouseTableV2"
                 @done="onWarehouseTableDone"
               >
                 <template v-slot:warehouseAction="{ row }">
-                  <el-link type="primary" :underline="false" @click="openDetail(row, 'warehouse')">明细</el-link>
+                  <div class="warehouse-action-links">
+                    <el-link type="primary" :underline="false" @click="openRowAdjust(row)">增减库存</el-link>
+                    <el-divider direction="vertical" />
+                    <el-link type="primary" :underline="false" @click="openDetail(row, 'warehouse')">明细</el-link>
+                  </div>
                 </template>
               </ele-pro-table>
             </div>
@@ -127,6 +153,18 @@
       :filters="detailFilters"
       @changed="onDetailChanged"
     />
+
+    <StockAdjustDialog
+      :visible.sync="adjustVisible"
+      :row="adjustRow"
+      :default-area-code="singleSelectedAreaCode"
+      @success="onStockAdjustSuccess"
+    />
+
+    <StockAdjustBatchDialog
+      :visible.sync="batchAdjustVisible"
+      @success="onStockAdjustSuccess"
+    />
   </div>
 </template>
 
@@ -136,6 +174,8 @@ import { utils, writeFile } from 'xlsx';
 import WarehouseAreaThreeInventorySearch from './components/WarehouseAreaThreeInventorySearch.vue';
 import MaterialLocationPanel from './components/MaterialLocationPanel.vue';
 import MaterialDetailDialog from './components/MaterialDetailDialog.vue';
+import StockAdjustDialog from './components/StockAdjustDialog.vue';
+import StockAdjustBatchDialog from './components/StockAdjustBatchDialog.vue';
 import {
   enabledName,
   flagName,
@@ -162,7 +202,13 @@ import {
 
 export default {
   name: 'WarehouseAreaThreeInventory',
-  components: { WarehouseAreaThreeInventorySearch, MaterialLocationPanel, MaterialDetailDialog },
+  components: {
+    WarehouseAreaThreeInventorySearch,
+    MaterialLocationPanel,
+    MaterialDetailDialog,
+    StockAdjustDialog,
+    StockAdjustBatchDialog
+  },
   data() {
     return {
       activeTab: 'warehouse',
@@ -179,10 +225,17 @@ export default {
       exporting: false,
       detailVisible: false,
       detailTitle: '',
-      detailFilters: {}
+      detailFilters: {},
+      adjustVisible: false,
+      adjustRow: null,
+      batchAdjustVisible: false
     };
   },
   computed: {
+    singleSelectedAreaCode() {
+      const codes = this.lastWhere?.AREA_CODES || [];
+      return codes.length === 1 ? String(codes[0]) : '';
+    },
     selectedDeptText() {
       if (!this.selectedDept?.DEPT_TWO_CODE) return '未选择SPD科室';
       return `${this.selectedDept.DEPT_TWO_CODE} ${this.selectedDept.DEPT_TWO_NAME || ''}`;
@@ -199,6 +252,22 @@ export default {
         return;
       }
       // 明细可能由库房或科室入口打开，两个维度同时刷新。
+      this.reloadWarehouse();
+      this.reloadDeptList();
+    },
+    openRowAdjust(row) {
+      if (!row?.AREA_CODE || !row?.CHARGE_CODE) {
+        Message.warning('缺少库房/库区或计费编码');
+        return;
+      }
+      this.adjustRow = row;
+      this.adjustVisible = true;
+    },
+    openNewAdjust() {
+      this.adjustRow = null;
+      this.adjustVisible = true;
+    },
+    onStockAdjustSuccess() {
       this.reloadWarehouse();
       this.reloadDeptList();
     },
@@ -492,12 +561,25 @@ export default {
   line-height: 23px;
   padding-top: 0;
   padding-bottom: 0;
+  white-space: nowrap;
 }
 
 .warehouse-area-three-inventory-page :deep(.action-col .el-link) {
   font-size: 12px;
   line-height: 23px;
   vertical-align: middle;
+}
+
+.warehouse-action-links {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.warehouse-action-links :deep(.el-divider--vertical) {
+  margin: 0 6px;
 }
 
 .dept-dimension {
@@ -512,6 +594,12 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .selected-text {

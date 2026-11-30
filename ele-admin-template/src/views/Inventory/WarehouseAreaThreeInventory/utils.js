@@ -93,6 +93,7 @@ export const WAREHOUSE_EXPORT_HEADERS = [
   '库存数量',
   '入库数量',
   '出库数量',
+  '手动增减数量',
   '实际扣费数量',
   '预扣数量',
   '涉及SPD科室数',
@@ -129,6 +130,7 @@ export const DEPT_MATERIAL_EXPORT_HEADERS = [
   '库存数量',
   '入库数量',
   '出库数量',
+  '手动增减数量',
   '实际扣费数量',
   '预扣数量',
   '最近使用时间'
@@ -159,7 +161,8 @@ export const MATERIAL_DETAIL_EXPORT_HEADERS = [
   '创建时间',
   '删除状态',
   '删除来源',
-  '删除备注'
+  '删除备注',
+  '手动增减备注'
 ];
 
 // 耗材汇总导出行转换。
@@ -196,6 +199,7 @@ export function warehouseRowToExportArray(row, index) {
     row.STOCK_QTY,
     row.IN_QTY,
     row.OUT_QTY,
+    row.MANUAL_ADJUST_QTY,
     row.REAL_DEDUCT_QTY,
     row.PRE_DEDUCT_QTY,
     row.SPD_DEPT_COUNT,
@@ -238,6 +242,7 @@ export function deptMaterialRowToExportArray(row, index) {
     row.STOCK_QTY,
     row.IN_QTY,
     row.OUT_QTY,
+    row.MANUAL_ADJUST_QTY,
     row.REAL_DEDUCT_QTY,
     row.PRE_DEDUCT_QTY,
     fmtDateTime(row.LAST_OPERATE_TIME)
@@ -271,6 +276,7 @@ export function materialDetailRowToExportArray(row, index) {
     fmtDateTime(row.CREATE_TIME),
     row.IS_DELETE === '0' ? '已删除' : '未删除',
     row.DELETE_SOURCE === 'FILTER_CONFIG' ? '计费编码过滤' : row.IS_DELETE === '0' ? '其他删除' : '',
-    row.DELETE_REMARK || ''
+    row.DELETE_REMARK || '',
+    row.REMARK || ''
   ];
 }
