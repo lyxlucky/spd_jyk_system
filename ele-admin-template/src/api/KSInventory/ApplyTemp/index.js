@@ -182,10 +182,15 @@ export async function UpdateCommon(data) {
   }
 }
 
-/* 取消常规模板 */
+/* 取消常规模板：只取消当前科室 */
 export async function UpdateCommon2(data) {
   var data2 = {};
   data2.ID = 0;
+  data2.DeptCode =
+    (data && data.DeptCode) ||
+    (store.state.user.info.DeptNow &&
+      store.state.user.info.DeptNow.Dept_Two_Code) ||
+    '';
   data2.Token = sessionStorage.getItem(TOKEN_STORE_NAME);
 
   var rep = formdataify(data2);
