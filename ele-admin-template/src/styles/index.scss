@@ -42,28 +42,12 @@ body.ele-body-limit-width {
   min-height: 0;
 }
 
-/*
- * SPD 主导航在左侧；顶栏横向菜单常为空，但 header-nav 本身是 flex:1 占位，
- * 用来隔开左侧院徽和右侧工具。不能 display:none，否则中间没间隔。
- * 只掏空内部滚动条内容，去掉横线，保留中间空白。
- */
+/* 顶栏导航占用剩余宽度，菜单内容由当前布局决定。 */
 .ele-admin-header .ele-admin-header-nav {
   flex: 1 1 auto !important;
   min-width: 0;
   overflow: hidden;
   align-self: stretch;
-
-  > .el-scrollbar {
-    height: 0 !important;
-    max-height: 0 !important;
-    overflow: hidden !important;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  > .el-scrollbar > .el-scrollbar__bar {
-    display: none !important;
-  }
 }
 
 /* 中间页签栏与顶栏一起收矮 */
