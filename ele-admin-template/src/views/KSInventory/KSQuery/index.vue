@@ -1,100 +1,102 @@
 <template>
   <div class="ele-body spd-page ks-query-page">
-    <el-card shadow="never" class="ks-query-card">
-      <!-- 主表查询 -->
-      <div class="spd-panel spd-panel--search">
-        <div class="spd-panel__head">科室库存查询</div>
-        <MainSearch
-          ref="mainSearch"
-          :exporting-inventory="exportingInventory"
-          :exporting-excel="exportingExcel"
-          @search="reloadMain"
-          @up-down="openUpDown"
-          @scan-inbound="scanVisible = true"
-          @export-inventory="onExportInventory"
-          @export-excel="onExportMainExcel"
-        />
-      </div>
-
-      <!-- 主表 -->
-      <div class="spd-panel spd-table-panel">
-        <div class="spd-panel__head">库存汇总</div>
-        <div class="spd-table-panel__wrap">
-          <ele-pro-table
-            ref="mainTable"
-            class="data-table"
-            size="mini"
-            border
-            stripe
-            highlight-current-row
-            :toolbar="false"
-            :height="tableHeight"
-            :columns="mainColumns"
-            :datasource="mainDatasource"
-            :page-size="10"
-            :page-sizes="[10, 30, 60, 90, 150, 300]"
-            :row-class-name="mainRowClassName"
-            cache-key="KSQueryMainTable"
-            @current-change="onMainRowChange"
-          >
-            <template v-slot:lower="{ row }">
-              <span :class="{ 'lower-warning': isLowerWarning(row) }">{{ row.Lower }}</span>
-            </template>
-          </ele-pro-table>
+    <div class="ks-query-layout">
+      <section class="ks-query-pane ks-query-pane--top">
+        <div class="ks-query-pane__body">
+          <div class="spd-panel spd-panel--search">
+            <div class="spd-panel__head">科室库存查询</div>
+            <MainSearch
+              ref="mainSearch"
+              :exporting-inventory="exportingInventory"
+              :exporting-excel="exportingExcel"
+              @search="reloadMain"
+              @up-down="openUpDown"
+              @scan-inbound="scanVisible = true"
+              @export-inventory="onExportInventory"
+              @export-excel="onExportMainExcel"
+            />
+          </div>
+          <div class="spd-panel spd-table-panel">
+            <div class="spd-panel__head">库存汇总</div>
+            <div class="spd-table-panel__wrap">
+              <ele-pro-table
+                ref="mainTable"
+                class="data-table"
+                size="mini"
+                border
+                stripe
+                highlight-current-row
+                :toolbar="false"
+                :height="mainTableHeight"
+                :columns="mainColumns"
+                :datasource="mainDatasource"
+                :page-size="10"
+                :page-sizes="[10, 30, 60, 90, 150, 300]"
+                :row-class-name="mainRowClassName"
+                cache-key="KSQueryMainTable"
+                @current-change="onMainRowChange"
+              >
+                <template v-slot:lower="{ row }">
+                  <span :class="{ 'lower-warning': isLowerWarning(row) }">{{ row.Lower }}</span>
+                </template>
+              </ele-pro-table>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- 明细查询 -->
-      <div class="spd-panel spd-panel--search">
-        <div class="spd-panel__head">定数码明细</div>
-        <DetailSearch
-          ref="detailSearch"
-          :exporting-selected="exportingSelected"
-          :exporting-all="exportingAll"
-          :exporting-batch="exportingBatch"
-          @search="reloadDetail"
-          @reset-all="resetDetailAll"
-          @export-selected="onExportSelected"
-          @export-all="onExportAllDetail"
-          @export-batch="onExportBatch"
-        />
-      </div>
-
-      <!-- 明细表 -->
-      <div class="spd-panel spd-table-panel">
-        <div class="spd-table-panel__wrap">
-          <ele-pro-table
-            ref="detailTable"
-            class="data-table"
-            size="mini"
-            border
-            stripe
-            :toolbar="false"
-            :height="tableHeight"
-            :columns="detailColumns"
-            :datasource="detailDatasource"
-            :page-size="10"
-            :page-sizes="[10, 30, 60, 90, 150, 300]"
-            cache-key="KSQueryDetailTable"
-          >
-            <template v-slot:batchProdDate="{ row }">
-              {{ fmtDate10(row.Batch_Production_Date) }}
-            </template>
-            <template v-slot:batchValidity="{ row }">
-              <span class="validity-tag" :style="validityPeriodStyle(row)">
-                {{ fmtDate10(row.Batch_Validity_Period) }}
-              </span>
-            </template>
-            <template v-slot:upShelfState="{ row }">
-              {{ fmtUpShelfState(row.Up_Shelf_State) }}
-            </template>
-            <template v-slot:settleState="{ row }">
-              {{ fmtSettleState(row) }}
-            </template>
-          </ele-pro-table>
+      <section class="ks-query-pane ks-query-pane--bottom">
+        <div class="ks-query-pane__body">
+          <div class="spd-panel spd-panel--search">
+            <div class="spd-panel__head">定数码明细</div>
+            <DetailSearch
+              ref="detailSearch"
+              :exporting-selected="exportingSelected"
+              :exporting-all="exportingAll"
+              :exporting-batch="exportingBatch"
+              @search="reloadDetail"
+              @reset-all="resetDetailAll"
+              @export-selected="onExportSelected"
+              @export-all="onExportAllDetail"
+              @export-batch="onExportBatch"
+            />
+          </div>
+          <div class="spd-panel spd-table-panel">
+            <div class="spd-table-panel__wrap">
+              <ele-pro-table
+                ref="detailTable"
+                class="data-table"
+                size="mini"
+                border
+                stripe
+                :toolbar="false"
+                :height="detailTableHeight"
+                :columns="detailColumns"
+                :datasource="detailDatasource"
+                :page-size="10"
+                :page-sizes="[10, 30, 60, 90, 150, 300]"
+                cache-key="KSQueryDetailTable"
+              >
+                <template v-slot:batchProdDate="{ row }">
+                  {{ fmtDate10(row.Batch_Production_Date) }}
+                </template>
+                <template v-slot:batchValidity="{ row }">
+                  <span class="validity-tag" :style="validityPeriodStyle(row)">
+                    {{ fmtDate10(row.Batch_Validity_Period) }}
+                  </span>
+                </template>
+                <template v-slot:upShelfState="{ row }">
+                  {{ fmtUpShelfState(row.Up_Shelf_State) }}
+                </template>
+                <template v-slot:settleState="{ row }">
+                  {{ fmtSettleState(row) }}
+                </template>
+              </ele-pro-table>
+            </div>
+          </div>
         </div>
-      </div>
-    </el-card>
+      </section>
+    </div>
 
     <UpDownDialog :visible.sync="upDownVisible" :row="selectedMainRow" @done="reloadMain()" />
     <ScanInboundDialog :visible.sync="scanVisible" />
@@ -125,9 +127,11 @@ import {
   importInventoryData,
   getDeptJson
 } from '@/api/KSInventory/KSQuery';
+import paneTableHeight from './paneTableHeight';
 
 export default {
   name: 'KSQuery',
+  mixins: [paneTableHeight],
   components: {
     MainSearch,
     DetailSearch,
@@ -136,7 +140,6 @@ export default {
   },
   data() {
     return {
-      tableHeight: 'calc((100vh - 420px) / 2)',
       mainColumns: getMainColumns(),
       selectedMainRow: null,
       mainWhere: {},
@@ -349,11 +352,186 @@ export default {
 };
 </script>
 
-<style scoped>
-.ks-query-card :deep(.el-card__body) {
+<style lang="scss" scoped>
+$line: #e6e8eb;
+$head-bg: #f5f7fa;
+$title: #303133;
+$muted: #606266;
+
+.ks-query-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: $title;
+}
+
+.ks-query-layout {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ks-query-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid $line;
+  overflow: hidden;
+}
+
+.ks-query-pane--top {
+  flex: 0 0 46%;
+  max-height: 50%;
+}
+
+.ks-query-pane--bottom {
+  flex: 1 1 54%;
+  border-top: none;
+}
+
+.ks-query-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ks-query-page >>> .spd-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ks-query-page >>> .spd-panel--search {
+  flex: none;
+  border-bottom: 1px solid $line;
+}
+
+.ks-query-page >>> .spd-panel__head {
+  padding: 4px 10px;
+  background: $head-bg;
+  border-bottom: 1px solid $line;
+}
+
+.ks-query-page >>> .spd-panel__body {
+  padding: 4px 8px 2px;
+}
+
+.ks-query-pane__body > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-query-page >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ks-query-page >>> .ele-pro-table {
+  height: 100%;
+}
+
+.ks-query-page >>> .el-button--mini {
+  padding: 5px 8px;
+}
+
+.ks-query-page >>> .el-table th.el-table__cell,
+.ks-query-page >>> .el-table td.el-table__cell {
+  padding: 1px 0;
+}
+
+.ks-query-page >>> .el-table th .cell,
+.ks-query-page >>> .el-table td .cell {
+  line-height: 18px;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.ks-query-page >>> .el-table th {
+  background: #fafbfc;
+  color: $muted;
+  font-weight: 600;
+}
+
+.ks-query-page >>> .ele-pro-table .el-pagination {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 18px;
+  white-space: nowrap;
+  height: 18px;
+  min-height: 18px;
+  overflow: hidden;
+}
+
+.ks-query-page >>> .ele-pro-table .el-pagination > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  vertical-align: middle;
+}
+
+.ks-query-page >>> .el-pagination button,
+.ks-query-page >>> .el-pagination span:not([class*='suffix']),
+.ks-query-page >>> .el-pagination .el-pager li {
+  height: 18px;
+  min-width: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-query-page >>> .el-pagination .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-query-page >>> .el-pagination .el-select .el-input {
+  width: 78px;
+  margin: 0 2px;
+}
+
+.ks-query-page >>> .el-pagination .el-select .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.ks-query-page >>> .el-pagination .el-pagination__sizes,
+.ks-query-page >>> .el-pagination .el-pagination__jump {
+  margin: 0 2px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.ks-query-page >>> .ele-pro-table .el-table,
+.ks-query-page >>> .data-table .el-table {
+  width: 100% !important;
+  min-width: 100%;
 }
 
 .lower-warning {
@@ -365,7 +543,7 @@ export default {
   display: inline-block;
   padding: 0 6px;
   border-radius: 2px;
-  line-height: 22px;
+  line-height: 18px;
 }
 
 ::v-deep .ks-query-row-lower > td {

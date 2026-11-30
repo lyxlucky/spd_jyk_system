@@ -150,8 +150,10 @@
     ReturnInitState
   } from '@/api/KSInventory/KSDepartmentalPlan';
   import { getBudgets, bindBudget } from '@/api/pekingApplication';
+  import paneTableHeight from '../paneTableHeight';
   export default {
     name: 'KSDepartmentalPlanTable',
+    mixins: [paneTableHeight],
     props: ['IsReload'],
     components: {
       KSDepartmentalPlanSearch,
@@ -159,13 +161,13 @@
     },
     data() {
       return {
-        tableHeight: 'calc((100vh - 420px) / 2)',
         // 表格列配置
         columns: [
           {
             columnKey: 'index',
             type: 'index',
-            width: 45,
+            label: '序',
+            width: 55,
             align: 'center',
             showOverflowTooltip: true
           },
@@ -183,7 +185,7 @@
             label: '类型',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 110,
+            width: 76,
             formatter: (row, column, cellValue) => {
               if (row?.SCIENTIFIC_ID && row.SCIENTIFIC_ID !== 'null') {
                 return '科研计划';
@@ -253,7 +255,7 @@
 
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 110
+            minWidth: 192
           },
           {
             prop: 'REGION_NAME',
@@ -268,7 +270,7 @@
             label: '申领时间',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 180,
+            width: 160,
             formatter: (row, column, cellValue) => {
               return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
             }
@@ -278,7 +280,7 @@
             label: '审批时间',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 180,
+            width: 160,
             formatter: (row, column, cellValue) => {
               return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
             }
@@ -296,14 +298,14 @@
             label: '申请总数',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 110
+            width: 88
           },
           {
             prop: 'QUANITY',
             label: '已收货总数',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 110
+            width: 110
           }
         ],
         toolbar: false,
@@ -611,6 +613,64 @@
 </script>
 
 <style scoped>
+.ks-dept-plan-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ks-dept-plan-main >>> .spd-panel--search {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ks-dept-plan-main >>> .spd-panel__body {
+  max-width: 100%;
+}
+
+.ks-dept-plan-main >>> .spd-panel__head--split {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.ks-dept-plan-main >>> .spd-panel__head-meta {
+  flex: 1 1 240px;
+  min-width: 0;
+  text-align: right;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.ks-dept-plan-main > .spd-panel--search {
+  flex: none;
+}
+
+.ks-dept-plan-main > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-dept-plan-main >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ks-dept-plan-main >>> .ele-pro-table {
+  height: 100%;
+}
+
 .ks-dept-plan-main >>> .el-table th .cell {
   white-space: nowrap;
 }

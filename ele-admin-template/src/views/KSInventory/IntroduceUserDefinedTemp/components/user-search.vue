@@ -8,12 +8,12 @@
     :inline="true"
     size="mini"
   >
-    <el-form-item label="" style="width: 240px;">
+    <el-form-item label="" :style="{ width: searchInputWidth }">
       <el-input
-        style="width: 240px;"
+        :style="{ width: searchInputWidth }"
         clearable
         v-model="where.SerachName"
-        placeholder="品种编码/名称/常用名/型号规格/生产企业"
+        :placeholder="searchPlaceholder"
       />
     </el-form-item>
     <el-form-item label="">
@@ -149,6 +149,16 @@
 <script>
   import { HOME_HP } from '@/config/setting';
   export default {
+    props: {
+      searchPlaceholder: {
+        type: String,
+        default: '品种编码/名称/常用名/型号规格/生产企业'
+      },
+      searchInputWidth: {
+        type: String,
+        default: '240px'
+      }
+    },
     data() {
       // 默认表单数据
       const defaultWhere = {

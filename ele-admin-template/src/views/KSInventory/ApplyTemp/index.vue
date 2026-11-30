@@ -1,119 +1,122 @@
 <template>
   <div class="ele-body spd-page apply-temp-page">
-    <!-- <el-card shadow="always"> -->
-    <!-- <el-container>
-      <el-aside width="600px" style="margin: 20px 0px 0px 20px;">
-        <el-card shadow="always">
-          <div slot="header" class="clearfix">
-            <span>申领模板列表</span>
-          </div>
-          <ApplyTempTable @getCurrent="getCurrent"></ApplyTempTable>
-        </el-card>
-      </el-aside>
-      <el-main>
-        <el-card shadow="always">
-          <div slot="header" class="clearfix">
-            <span>申领单详情</span>
-          </div>
-          <KSDepartmentalPlanDetailstable2 :KSDepartmentalPlanData="KSDepartmentalPlanData" v-if="isActive"></KSDepartmentalPlanDetailstable2>
-        </el-card>
-      </el-main>
-    </el-container> -->
-
-    <el-card shadow="never" class="apply-temp-card">
-      <!-- <el-container> -->
-      <div class="apply-temp-layout">
-        <!-- <el-aside> -->
-        <div class="apply-temp-aside">
-          <!-- <el-card shadow="always"> -->
-          <div class="spd-panel__head">申领模板列表</div>
-          <!-- <div slot="header" class="clearfix">
-            <span>申领模板列表</span>
-          </div> -->
-          <ApplyTempTable @getCurrent="getCurrent"></ApplyTempTable>
-          <!-- </el-card> -->
+    <div class="apply-temp-layout">
+      <!-- 上行：模板列表（列少） -->
+      <section class="apply-temp-pane apply-temp-pane--top">
+        <header class="apply-temp-pane__head">
+          <span class="apply-temp-pane__title">申领模板列表</span>
+          <ApplyTempSearch
+            class="apply-temp-pane__tools"
+            :rowData="currentRow"
+            @search="onTempSearch"
+          />
+        </header>
+        <div class="apply-temp-pane__body">
+          <ApplyTempTable
+            ref="tempTable"
+            :hide-search="true"
+            @getCurrent="getCurrent"
+          />
         </div>
-        <!-- </el-aside> -->
-        <!-- <el-container> -->
-        <div class="apply-temp-main">
-          <!-- <el-main width="1000px"> -->
-          <!-- <el-card shadow="always"> -->
-          <div class="spd-panel__head">申领模板列表品种</div>
-          <!-- <div slot="header" class="clearfix">
-            <span>申领模板列表品种</span>
-          </div> -->
-          <!-- <el-button type="primary" size="mini" @click="addTempVar" :style="{ display: IsDisabled==true?'none':'' }">确认申领</el-button> -->
+      </section>
 
+      <!-- 下行通栏：品种明细（列多） -->
+      <section class="apply-temp-pane apply-temp-pane--bottom">
+        <header class="apply-temp-pane__head">
+          <span class="apply-temp-pane__title">申领模板品种</span>
+          <span class="apply-temp-pane__meta">
+            已勾选
+            <el-tag size="mini" effect="plain">{{ selectedCount }}</el-tag>
+          </span>
+          <ApplyTempDataSearch
+            class="apply-temp-pane__tools"
+            ref="dataSearch"
+            :IntroduceUserDefinedTempSearch="IntroduceUserDefinedTempSearch"
+            :ApplyTempTableDataSearch="ApplyTempTableData"
+            :selection="ApplyTempDataSelData"
+            @search="onDataSearch"
+            @addTempVar="addTempVar"
+            @exportData="onExportData"
+            @showEditReoad="onShowEditReload"
+          />
+        </header>
+        <div class="apply-temp-pane__body">
           <ApplyTempDataTable
             ref="Apply"
-            @addTempVar="addTempVar"
+            :hide-search="true"
             :IntroduceUserDefinedTempSearch="IntroduceUserDefinedTempSearch"
             :ApplyTempTableData="ApplyTempTableData"
+            @addTempVar="addTempVar"
             @selectionData="selectionData"
-          ></ApplyTempDataTable>
-          <!-- </el-card> -->
-          <!-- </el-main> -->
-          <!-- <el-footer>
-            <el-button type="primary" @click="addTempVar" :style="{ display: IsDisabled==true?'none':'' }">确定</el-button>
-          </el-footer> -->
+          />
         </div>
-        <!-- </el-container> -->
-      </div>
-      <!-- </el-container> -->
-    </el-card>
-    <!-- </el-card> -->
+      </section>
+    </div>
 
-    <!-- <el-container>
-      <el-header height="300" >
-         <el-card shadow="always" >
-          <div slot="header" class="clearfix">
-            <span>申领模板列表</span>
-          </div>
-          <ApplyTempTable @getCurrent="getCurrent"></ApplyTempTable>
-        </el-card>
-      </el-header>
-      <el-main>
-        <el-card shadow="always">
-          <div slot="header" class="clearfix">
-            <span>申领模板列表品种</span>
-          </div>
-           <ApplyTempDataTable :ApplyTempTableData="ApplyTempTableData" @selectionData="selectionData"></ApplyTempDataTable>
-        </el-card>
-      </el-main>
-      <el-footer style="display: flex;justify-content: center;height:''">
-          <el-button type="primary" @click="addTempVar" :style="{ display: IsDisabled==true?'none':'' }">确定</el-button>
-        </el-footer>
-    </el-container> -->
+    <KeeptListErrorDialog
+      :visible.sync="errorDialogVisible"
+      :message="errorDialogMessage"
+    />
   </div>
 </template>
 
 <script>
 import ApplyTempTable from './components/ApplyTempTable.vue';
+import ApplyTempSearch from './components/ApplyTempSearch.vue';
 import ApplyTempDataTable from './components/ApplyTempDataTable';
+import ApplyTempDataSearch from './components/ApplyTempDataSearch.vue';
 import { KeeptListDeta } from '@/api/KSInventory/ApplyTemp';
+import KeeptListErrorDialog from '@/views/KSInventory/KSDepartmentalPlan/components/KeeptListErrorDialog.vue';
+
 export default {
   name: 'ApplyTemp',
   props: ['IntroduceUserDefinedTempSearch'],
   components: {
     ApplyTempTable,
-    ApplyTempDataTable
+    ApplyTempSearch,
+    ApplyTempDataTable,
+    ApplyTempDataSearch,
+    KeeptListErrorDialog
   },
   data() {
     return {
-      // 主表数据
       ApplyTempTableData: {},
-      // 详情表选择数据
-      ApplyTempDataSelData: []
+      ApplyTempDataSelData: [],
+      currentRow: null,
+      errorDialogVisible: false,
+      errorDialogMessage: ''
     };
   },
+  computed: {
+    IsDisabled() {
+      return this.IntroduceUserDefinedTempSearch == undefined;
+    },
+    selectedCount() {
+      return this.ApplyTempDataSelData?.length || 0;
+    }
+  },
   methods: {
-
+    onTempSearch(where) {
+      const table = this.$refs.tempTable;
+      if (table && table.reload) table.reload(where);
+    },
+    onDataSearch(where) {
+      const table = this.$refs.Apply;
+      if (table && table.reload) table.reload(where);
+    },
+    onExportData(where) {
+      const table = this.$refs.Apply;
+      if (table && table.exportData) table.exportData(where);
+    },
+    onShowEditReload() {
+      const table = this.$refs.Apply;
+      if (table && table.showEditReoad) table.showEditReoad(false);
+    },
     getCurrent(data) {
       this.ApplyTempTableData = data;
+      this.currentRow = data;
     },
     addTempVar() {
-      // console.log(this.IntroduceUserDefinedTempSearch);
-      // console.log(this.ApplyTempDataSelData)
       const loading = this.$messageLoading('添加中...');
       var json = [];
       this.ApplyTempDataSelData.forEach((element) => {
@@ -138,48 +141,208 @@ export default {
         })
         .catch((err) => {
           console.log(err);
-          this.$message.error(err);
           loading.close();
+          this.errorDialogMessage =
+            (err && typeof err === 'object' ? err.message : err) ||
+            '添加失败，请重试';
+          this.errorDialogVisible = true;
         });
       console.log(json);
     },
     selectionData(data) {
       this.ApplyTempDataSelData = data;
     }
-  },
-
-  computed: {
-    IsDisabled() {
-      return this.IntroduceUserDefinedTempSearch == undefined ? true : false;
-    }
   }
 };
 </script>
 
-<style scoped>
-.apply-temp-card :deep(.el-card__body) {
-  padding: 10px;
+<style scoped lang="scss">
+$line: #e6e8eb;
+$head-bg: #f5f7fa;
+$title: #303133;
+$muted: #606266;
+
+.apply-temp-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: $title;
 }
 
 .apply-temp-layout {
+  flex: 1 1 auto;
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.apply-temp-aside {
-  flex: 0 0 35%;
-  max-width: 500px;
+  flex-direction: column;
+  min-height: 0;
   min-width: 0;
   overflow: hidden;
 }
 
-.apply-temp-main {
-  flex: 1;
+.apply-temp-pane {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid $line;
+  overflow: hidden;
 }
 
-.apply-temp-page >>> .el-table th .cell {
+.apply-temp-pane--top {
+  flex: 0 0 38%;
+  max-height: 42%;
+}
+
+.apply-temp-pane--bottom {
+  flex: 1 1 62%;
+  border-top: none;
+}
+
+.apply-temp-pane__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  height: auto;
+  padding: 3px 8px;
+  box-sizing: border-box;
+  background: $head-bg;
+  border-bottom: 1px solid $line;
+}
+
+.apply-temp-pane__title {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  color: $title;
   white-space: nowrap;
+}
+
+.apply-temp-pane__meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: $muted;
+  white-space: nowrap;
+}
+
+.apply-temp-pane__tools {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.apply-temp-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.apply-temp-page >>> .el-table th.el-table__cell,
+.apply-temp-page >>> .el-table td.el-table__cell {
+  padding: 1px 0;
+}
+
+.apply-temp-page >>> .el-table th .cell,
+.apply-temp-page >>> .el-table td .cell {
+  line-height: 18px;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.apply-temp-page >>> .el-table th {
+  background: #fafbfc;
+  color: $muted;
+  font-weight: 600;
+}
+
+.apply-temp-page >>> .el-table--striped .el-table__body tr.el-table__row--striped td {
+  background: #fafbfc;
+}
+
+/* 常规模板高亮：浅绿底，避免深绿盖住操作文字 */
+.apply-temp-page >>> .el-table .success-row {
+  background: #e8f5e0 !important;
+}
+
+.apply-temp-page >>> .el-table .success-row td {
+  background: #e8f5e0 !important;
+}
+
+.apply-temp-page >>> .ele-pro-table .el-pagination {
+  margin: 0;
+  padding: 1px 4px 0;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 20px;
+  white-space: nowrap;
+  height: 22px;
+  overflow: hidden;
+}
+
+.apply-temp-page >>> .ele-pro-table .el-pagination > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.apply-temp-page >>> .el-pagination button,
+.apply-temp-page >>> .el-pagination span:not([class*='suffix']),
+.apply-temp-page >>> .el-pagination .el-pager li {
+  height: 20px;
+  min-width: 20px;
+  line-height: 20px;
+  font-size: 12px;
+}
+
+.apply-temp-page >>> .el-pagination .el-input__inner {
+  height: 20px;
+  line-height: 20px;
+}
+
+.apply-temp-page >>> .el-pagination .el-select .el-input {
+  width: 84px;
+  margin: 0 2px;
+}
+
+.apply-temp-page >>> .el-button--mini {
+  padding: 5px 8px;
+}
+
+.apply-temp-page >>> .spd-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.apply-temp-page >>> .spd-table-panel__wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.apply-temp-page >>> .ele-pro-table .el-table,
+.apply-temp-page >>> .data-table .el-table {
+  width: 100% !important;
+  min-width: 100%;
 }
 </style>

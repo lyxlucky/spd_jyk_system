@@ -1,15 +1,21 @@
-<!-- 搜索表单 -->
+<!-- 搜索表单：筛选一行 + 功能按钮一行 -->
 <template>
-  <div class="spd-panel__body">
+  <div class="spd-panel__body ks-dept-plan-detail-search">
     <el-form
       size="mini"
       :inline="true"
-      class="ele-form-search"
+      class="ele-form-search ks-dept-plan-detail-filter-row"
       @keyup.enter.native="search"
       @submit.native.prevent
     >
       <el-form-item label="品种筛选">
-        <el-select v-model="where.varietyFilter" style="width: 180px" @change="search">
+        <el-select
+          v-model="where.varietyFilter"
+          style="width: 180px"
+          :popper-append-to-body="true"
+          popper-class="ks-dept-plan-popper"
+          @change="search"
+        >
           <el-option label="显示所有申领品种" value="-1" />
           <el-option label="仅显示实际申领为空品种" value="0" />
           <el-option label="仅显示实际申领非空品种" value="1" />
@@ -22,6 +28,8 @@
           value-format="yyyy-MM-dd"
           placeholder="开始日期"
           style="width: 140px"
+          :append-to-body="true"
+          popper-class="ks-dept-plan-popper"
         />
       </el-form-item>
       <el-form-item label="至">
@@ -31,28 +39,33 @@
           value-format="yyyy-MM-dd"
           placeholder="结束日期"
           style="width: 140px"
+          :append-to-body="true"
+          popper-class="ks-dept-plan-popper"
         />
       </el-form-item>
-      <el-form-item label="品种">
-        <el-input
-          style="width: 200px"
-          v-model="where.SerachName"
-          placeholder="品名/常用名/编码/型号规格/生产企业搜索"
-          clearable
-        />
+      <el-form-item label="品种" class="ks-dept-plan-product-filter">
+        <div class="ks-dept-plan-product-controls">
+          <el-input
+            style="width: 270px"
+            v-model="where.SerachName"
+            placeholder="品名/常用名/编码/型号规格/生产企业搜索"
+            clearable
+          />
+          <el-button type="primary" icon="el-icon-search" @click="search" title="按条件查询明细">
+            查询
+          </el-button>
+          <el-button icon="el-icon-refresh" @click="reset" title="清空筛选条件">重置</el-button>
+        </div>
       </el-form-item>
-      <el-form-item class="ele-form-actions ks-dept-plan-detail-actions">
-        <el-button type="primary" icon="el-icon-search" @click="search" title="按条件查询明细">
-          查询
-        </el-button>
-        <el-button icon="el-icon-refresh" @click="reset" title="清空筛选条件">重置</el-button>
+    </el-form>
+    <div class="ks-dept-plan-detail-action-row">
         <el-tooltip :content="tipEditPlanDetail" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
-            <el-dropdown :disabled="!canEditPlanDetail">
-              <el-button type="success" icon="el-icon-plus" :disabled="!canEditPlanDetail">
+            <el-dropdown :disabled="!canEditPlanDetail" placement="bottom-start">
+              <el-button type="success" size="mini" icon="el-icon-plus" :disabled="!canEditPlanDetail">
                 新增<i class="el-icon-arrow-down el-icon--right"></i>
               </el-button>
-              <el-dropdown-menu slot="dropdown">
+              <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
                 <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipCustomAdd">
                   <el-button
                     type="text"
@@ -101,6 +114,7 @@
           <span class="btn-tip-wrap">
             <el-button
               type="success"
+              size="mini"
               icon="el-icon-s-check"
               @click="KeeptApplyDate"
               :disabled="!canEditPlanDetail"
@@ -113,6 +127,7 @@
           <span class="btn-tip-wrap">
             <el-button
               type="success"
+              size="mini"
               icon="el-icon-finished"
               @click="addPutInListDeta2"
               :disabled="!canSaveAndSubmit"
@@ -130,6 +145,7 @@
           <span class="btn-tip-wrap">
             <el-button
               type="success"
+              size="mini"
               icon="el-icon-s-order"
               @click="subToExamine"
               :disabled="!IsPutInListDeta"
@@ -147,6 +163,7 @@
           <span class="btn-tip-wrap">
             <el-button
               type="success"
+              size="mini"
               icon="el-icon-s-cooperation"
               @click="Approval"
               :disabled="!IsToExamine"
@@ -157,7 +174,7 @@
         </el-tooltip>
         <el-tooltip content="查看当前申领单的操作与流转详情" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-view" @click="ApplyOperateTipShow = true">
+            <el-button type="primary" size="mini" icon="el-icon-view" @click="ApplyOperateTipShow = true">
               查看订单详情
             </el-button>
           </span>
@@ -166,6 +183,7 @@
           <span class="btn-tip-wrap">
             <el-button
               type="primary"
+              size="mini"
               icon="el-icon-connection"
               :disabled="!KSDepartmentalPlanDataSearch?.PlanNum"
               @click="mergeOrderVisible = true"
@@ -176,11 +194,11 @@
         </el-tooltip>
         <el-tooltip content="查看中标/在用/科室目录" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
-            <el-dropdown>
-              <el-button type="primary" icon="el-icon-s-unfold">
+            <el-dropdown placement="bottom-start">
+              <el-button type="primary" size="mini" icon="el-icon-s-unfold">
                 目录<i class="el-icon-arrow-down el-icon--right"></i>
               </el-button>
-              <el-dropdown-menu slot="dropdown">
+              <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
                 <el-dropdown-item>
                   <el-button
                     type="text"
@@ -219,29 +237,29 @@
           :open-delay="300"
         >
           <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-question" @click="DownloadGuide">
+            <el-button type="primary" size="mini" icon="el-icon-question" @click="DownloadGuide">
               申领指引
             </el-button>
           </span>
         </el-tooltip>
-        <el-tooltip content="通过 Excel 模板批量导入明细" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-upload" @click="dialogTableVisible2 = true">
+        <el-dropdown trigger="click" placement="bottom-start">
+          <el-button type="primary" size="mini">
+            导入/导出<i class="el-icon-arrow-down el-icon--right"></i>
+          </el-button>
+          <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
+            <el-dropdown-item icon="el-icon-upload" @click.native="dialogTableVisible2 = true">
               导入模板
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip v-if="canExportDetail" content="导出当前明细数据" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-download" @click="exportData">
+            </el-dropdown-item>
+            <el-dropdown-item v-if="canExportDetail" icon="el-icon-download" @click.native="exportData">
               导出
-            </el-button>
-          </span>
-        </el-tooltip>
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
         <el-tooltip :content="tipBindBudget" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
             <el-button
               type="primary"
+              size="mini"
               icon="el-icon-s-grid"
               @click="handleBindBudget"
               :disabled="!selection || selection.length === 0"
@@ -260,6 +278,7 @@
               <el-button
                 slot="reference"
                 type="danger"
+                size="mini"
                 icon="el-icon-delete"
                 :disabled="!canEditPlanDetail"
               >
@@ -268,8 +287,7 @@
             </el-popconfirm>
           </span>
         </el-tooltip>
-      </el-form-item>
-    </el-form>
+    </div>
     <!-- <el-row :gutter="10">
       <div class="ele-form-actions">
         <el-button type="primary" size="small" @click="openIntroduceUserDefinedTemp" :disabled='!IsDisabled'>自定义新增</el-button>
@@ -454,40 +472,57 @@
   }
 }
 
+.ks-dept-plan-detail-search {
+  padding: 2px 8px 4px !important;
+}
+
 :deep(.el-form-item) {
   margin-bottom: 0;
 }
 
-.ele-form-search.el-form--inline {
+/* 第 1 行：筛选查询 */
+.ks-dept-plan-detail-filter-row.ele-form-search.el-form--inline {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center;
   width: 100%;
   max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ebeef5;
 }
 
-.ele-form-search :deep(.el-form-item) {
+.ks-dept-plan-detail-filter-row :deep(.el-form-item) {
   flex-shrink: 0;
+  margin: 0 8px 2px 0;
 }
 
-/* 操作按钮占满可用宽度，超出换多行 */
-.ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
+.ks-dept-plan-detail-filter-row .ks-dept-plan-product-filter ::v-deep .el-form-item__content {
+  max-width: none;
 }
 
-.ele-form-actions :deep(.el-form-item__content) {
-  max-width: 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
+.ks-dept-plan-product-controls {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 100% !important;
+  vertical-align: middle;
 }
 
-.ele-form-actions :deep(.el-button) {
+.ks-dept-plan-product-controls .el-button {
+  margin: 0;
+}
+
+/* 第 2 行：功能按钮，放不下继续换行 */
+.ks-dept-plan-detail-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.ks-dept-plan-detail-action-row :deep(.el-button) {
   margin: 0;
 }
 
@@ -501,6 +536,14 @@
 .btn-tip-wrap :deep(.el-button.is-disabled),
 .btn-tip-wrap :deep(.el-dropdown.is-disabled) {
   pointer-events: none;
+}
+</style>
+
+<!-- 下拉/日期挂到 body，scoped 盖不到，需单独抬 z-index，避免被按钮行和表格盖住 -->
+<style>
+.ks-dept-plan-dropdown-menu.el-dropdown-menu,
+.ks-dept-plan-popper {
+  z-index: 5000 !important;
 }
 </style>
 

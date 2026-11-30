@@ -1,17 +1,17 @@
 <template>
   <div class="ks-scan-def-pkg-table">
-    <div class="spd-panel spd-panel--search">
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <DefNoPkgDataSearch @search="reload" />
     </div>
     <div class="spd-panel spd-table-panel">
       <div class="spd-table-panel__wrap">
-        <!-- 数据表格 -->
         <ele-pro-table
           ref="table"
           v-if="IsRefDefNoPkgDataTable==false"
           class="data-table"
           size="mini"
           border
+          stripe
           :toolbar="false"
           :header-overflow-hidden="false"
           :height="tableHeight"
@@ -19,6 +19,8 @@
           :rowClickChecked="true"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -43,6 +45,7 @@
           class="data-table"
           size="mini"
           border
+          stripe
           :toolbar="false"
           :header-overflow-hidden="false"
           :height="tableHeight"
@@ -50,6 +53,8 @@
           :rowClickChecked="true"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next"
           :columns="columns"
           :datasource="datasource2"
           :selection.sync="selection"
@@ -93,15 +98,21 @@ import {
   GetDistributeDefDetailNum,
   GetDistributeDefDetail
 } from '@/api/KSInventory/KSScanCodeRecGood';
+import paneTableHeight from '../paneTableHeight';
+
 export default {
   name: 'DefNoPkgDataTable',
-  props: ['ReplenishGoodData', 'DefNoPkgDataData'],
+  mixins: [paneTableHeight],
+  props: {
+    ReplenishGoodData: { default: null },
+    DefNoPkgDataData: { default: null },
+    hideSearch: { type: Boolean, default: false }
+  },
   components: {
     DefNoPkgDataSearch
   },
   data() {
     return {
-      // 表格列配置
       columns: [
         // {
         //   columnKey: 'selection',
@@ -136,16 +147,14 @@ export default {
 
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 120
+          width: 72
         },
         {
-          // prop: 'KC_COUNT',
           prop: 'BATCH_VALIDITY_PERIOD',
           label: '效期',
-
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 110,
+          width: 96,
           formatter: (_row, _column, cellValue) => {
             return this.$util.toDateString(cellValue, 'yyyy-MM-dd');
           }
@@ -153,78 +162,36 @@ export default {
         {
           prop: 'def_no_pkg_code',
           label: '定数码',
-
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 140
+          minWidth: 120
         },
         {
           prop: 'batch',
           label: '生产批号',
-
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 100
+          minWidth: 90
         },
-        // {
-        //   prop: '',
-        //   label: '有效期',
-
-        //   align: 'center',
-        //   showOverflowTooltip: true,
-        //   minWidth: 60
-        // },
         {
           prop: 'coefficient',
           label: '系数',
-
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 60
+          width: 52
         },
-
-        // {
-        //   prop: 'pack_time',
-        //   label: '拣配时间',
-
-        //   align: 'center',
-        //   showOverflowTooltip: true,
-        //   minWidth: 120,
-        //   formatter(row, column, cellValue) {
-        //     return cellValue ? cellValue.replace('T', ' ') : '';
-        //   }
-        // },
-        // {
-        //   prop: 'packer',
-        //   label: '拣配人',
-
-        //   align: 'center',
-        //   showOverflowTooltip: true,
-        //   minWidth: 80
-        // },
-        // {
-        //   prop: 'PositionNum',
-        //   label: '货位号',
-
-        //   align: 'center',
-        //   showOverflowTooltip: true,
-        //   minWidth: 120
-        // },
-
         {
           prop: 'Supplier_Name',
-          label: '供应商名称',
-
+          label: '供应商',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 220
+          minWidth: 140
         }
       ],
       toolbar: false,
-      tableHeight: 'calc(100vh - 200px)',
       pageSize: 20,
-      pagerCount: 2,
-      pageSizes: [10, 20, 50, 100, 9999999],
+      pagerCount: 5,
+      pageSizes: [20, 50, 100],
       // 表格选中数据
       selection: [],
       // 当前编辑数据
@@ -353,3 +320,39 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.ks-scan-def-pkg-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ks-scan-def-pkg-table >>> .spd-panel--search {
+  flex: none;
+}
+
+.ks-scan-def-pkg-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-scan-def-pkg-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ks-scan-def-pkg-table >>> .ele-pro-table {
+  height: 100%;
+}
+</style>

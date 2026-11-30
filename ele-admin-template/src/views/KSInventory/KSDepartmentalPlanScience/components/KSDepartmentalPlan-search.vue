@@ -3,6 +3,7 @@
     <el-form
       size="mini"
       :inline="true"
+      class="ele-form-search"
       @keyup.enter.native="search"
       @submit.native.prevent
     >
@@ -72,8 +73,7 @@
           style="width: 150px"
         />
       </el-form-item>
-      <br />
-      <el-form-item>
+      <el-form-item class="ele-form-actions">
         <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
         <el-button
           type="primary"

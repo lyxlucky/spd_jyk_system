@@ -1,10 +1,11 @@
 <template>
   <div class="spd-panel spd-panel--search">
     <div class="spd-panel__head">查询条件</div>
-    <div class="spd-panel__body">
+    <div class="spd-panel__body scan-def-his-search">
       <el-form
         size="mini"
         :inline="true"
+        class="ele-form-search scan-def-his-filter-row"
         @keyup.enter.native="search"
         @submit.native.prevent
       >
@@ -14,7 +15,7 @@
             v-model="where.defNoPkgCode"
             clearable
             placeholder="定数码"
-            style="width: 240px"
+            style="width: 200px"
             @change="addScanDef"
           />
         </el-form-item>
@@ -23,7 +24,7 @@
             v-model="where.varietie"
             clearable
             placeholder="编码/名称"
-            style="width: 240px"
+            style="width: 180px"
           />
         </el-form-item>
         <el-form-item label="规格型号">
@@ -31,7 +32,7 @@
             v-model="where.specType"
             clearable
             placeholder="规格型号"
-            style="width: 240px"
+            style="width: 160px"
           />
         </el-form-item>
         <el-form-item label="二级科室">
@@ -39,52 +40,44 @@
             v-model="where.deptTwoName"
             clearable
             placeholder="科室名称"
-            style="width: 240px"
+            style="width: 160px"
           />
         </el-form-item>
-        <br />
         <el-form-item>
           <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-        </el-form-item>
-        <el-form-item>
           <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
         </el-form-item>
-        <el-form-item>
-          <el-button type="success" icon="el-icon-download" @click="exportData">导出</el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-popconfirm title="确定删除？" @confirm="removeBatch()">
-            <el-button slot="reference" type="danger" icon="el-icon-delete">删除</el-button>
-          </el-popconfirm>
-        </el-form-item>
-        <el-form-item>
-          <el-popconfirm title="确定消耗？" @confirm="consumption()">
-            <el-button slot="reference" type="warning" icon="el-icon-s-goods">消耗</el-button>
-          </el-popconfirm>
-        </el-form-item>
-        <el-form-item>
-          <el-upload
-            :on-success="uploadSuccess"
-            :on-error="upError"
-            :data="Updata"
-            :show-file-list="false"
-            :action="uploadUrl"
-            ref="Defupload"
-            :limit="1"
-          >
-            <el-button icon="el-icon-upload2">导入</el-button>
-          </el-upload>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-goods" @click="addFromInventory">从库存中挑选</el-button>
-        </el-form-item>
-        <el-form-item v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'">
-          <el-button type="success" icon="el-icon-link" @click="bindMachine">绑定设备</el-button>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="info" icon="el-icon-view" @click="openStockSummaryDialog">库存汇总</el-button>
-        </el-form-item>
       </el-form>
+      <div class="scan-def-his-action-row">
+        <el-button type="success" size="mini" icon="el-icon-download" @click="exportData">导出</el-button>
+        <el-popconfirm title="确定删除？" @confirm="removeBatch()">
+          <el-button slot="reference" type="danger" size="mini" icon="el-icon-delete">删除</el-button>
+        </el-popconfirm>
+        <el-popconfirm title="确定消耗？" @confirm="consumption()">
+          <el-button slot="reference" type="warning" size="mini" icon="el-icon-s-goods">消耗</el-button>
+        </el-popconfirm>
+        <el-upload
+          :on-success="uploadSuccess"
+          :on-error="upError"
+          :data="Updata"
+          :show-file-list="false"
+          :action="uploadUrl"
+          ref="Defupload"
+          :limit="1"
+          class="scan-def-his-upload"
+        >
+          <el-button size="mini" icon="el-icon-upload2">导入</el-button>
+        </el-upload>
+        <el-button type="primary" size="mini" icon="el-icon-goods" @click="addFromInventory">从库存中挑选</el-button>
+        <el-button
+          v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'"
+          type="success"
+          size="mini"
+          icon="el-icon-link"
+          @click="bindMachine"
+        >绑定设备</el-button>
+        <el-button type="info" size="mini" icon="el-icon-view" @click="openStockSummaryDialog">库存汇总</el-button>
+      </div>
     </div>
 
     <KSInventoryQuery :visible.sync="KSInventoryQueryShow" @added="onInventoryAdded" />
@@ -130,7 +123,8 @@ import {
   delScanDef,
   spdScanConsume,
   getDeptStockSummary,
-  batchConsumeByVarietieCode
+  batchConsumeByVarietieCode,
+  UpdateScanDefInstrument
 } from '@/api/KSInventory/ScanDefHis';
 import KSInventoryQuery from '@/views/KSInventory/ScanDefHis/KSInventoryQuery/index.vue';
 
@@ -184,21 +178,21 @@ export default {
         {
           label: '品种名称',
           prop: 'VARIETIE_NAME',
-          minWidth: 150,
+          minWidth: 192,
           align: 'center',
           showOverflowTooltip: true
         },
         {
           label: '规格型号',
           prop: 'SPECIFICATION_OR_TYPE',
-          width: 120,
+          minWidth: 160,
           align: 'center',
           showOverflowTooltip: true
         },
         {
           label: '供应商',
           prop: 'SUPPLIER_NAME',
-          minWidth: 150,
+          minWidth: 208,
           align: 'center',
           showOverflowTooltip: true
         },
@@ -234,7 +228,7 @@ export default {
         {
           label: '数量',
           prop: 'QTY',
-          width: 100,
+          width: 88, showOverflowTooltip: true,
           align: 'center',
           formatter: (row) => {
             return row.QTY ? Number(row.QTY) : '0';
@@ -348,12 +342,21 @@ export default {
           this.$message.error(err);
         });
     },
-    consumption() {
+    async consumption() {
       const loading = this.$messageLoading('操作中...');
       const idJosn = [];
       this.selection.forEach((element) => {
         idJosn.push(element.Dept_Two_Up_Shelf_Id);
       });
+      const defArray = this.selection.map(ele=>ele.Def_No_Pkg_Code); // 消耗前再检查一次有没有绑定设备，没有绑定的就回补，允许设备为空
+      if(defArray.length) {
+        try {
+          await UpdateScanDefInstrument({defArray, bindMachine: this.where.bindMachine});
+        } catch (err) {
+          // 回补失败不终止本次消耗，仅提示后继续
+          this.$message.warning(typeof err === 'string' ? err : err.message || '绑定设备回补失败，已继续消耗');
+        }
+      }
       const data = {
         idJosn: idJosn,
         staff: this.$store.state.user.info.Nickname,
@@ -470,6 +473,43 @@ export default {
 </script>
 
 <style scoped>
+.scan-def-his-search {
+  padding: 2px 8px 4px !important;
+}
+
+.scan-def-his-filter-row.ele-form-search.el-form--inline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.scan-def-his-filter-row >>> .el-form-item {
+  flex-shrink: 0;
+  margin: 0 8px 2px 0;
+}
+
+.scan-def-his-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.scan-def-his-action-row >>> .el-button {
+  margin: 0;
+}
+
+.scan-def-his-upload {
+  display: inline-flex;
+}
+
 .scan-def-his-summary-dialog >>> .el-table th .cell {
   white-space: nowrap;
 }

@@ -3,7 +3,7 @@
     <div class="spd-panel spd-panel--search">
       <div class="spd-panel__head spd-panel__head--split">
         <span>查询条件</span>
-        <span class="spd-panel__head-meta">
+        <span class="spd-panel__head-meta plan-month-totals">
           当月-申报总金额:{{ applyPlanSbz }}
           消耗总金额:{{ applyPlanXhz }}
           消耗/计划:{{ applyPlanBl }}
@@ -41,8 +41,9 @@
           :selection.sync="selection"
           :needPage="false"
           :height="tableHeight"
-          full-height="calc(100vh - 100px)"
+          :full-height="fsHeight"
           cache-key="KSDepartmentalPlanMainTable"
+          @fullscreen-change="onTableFullscreen"
           @current-change="onCurrentChange"
         >
           <!-- 表头工具栏 -->
@@ -117,51 +118,48 @@
         }}</el-tag>
       </template>
       <!-- 操作列 -->
+      <!-- 操作列：只外露一个主操作（打印，各状态都有），其余全部折叠进「更多」 -->
+      <!--
+        操作列：只外露一个主操作，其余折叠进「更多」。
+        两点约束：
+        1. 该行只有一个可用操作时，不渲染「更多」——避免出现点了没反应的死按钮；
+        2. 「更多」用 popover + append-to-body，菜单挂到 body，
+           否则会被表格单元格的 overflow:hidden 裁掉，表现为「点不开」。
+      -->
       <template v-slot:action="{ row }">
-        <span class="plan-row-actions">
-          <el-popconfirm
-            class="ele-action"
-            title="确定删除？"
-            @confirm="remove(row)"
-          >
-            <template v-slot:reference>
-              <el-link
-                type="danger"
-                size="mini"
-                :underline="false"
-                v-if="row.State == 0"
-                icon="el-icon-delete"
-              >
-                删除
-              </el-link>
-            </template>
-          </el-popconfirm>
+        <span class="plan-ops">
           <el-link
-            v-if="row.State == 1"
-            type="primary"
+            v-for="op in inlineOps(row)"
+            :key="op.key"
+            :type="op.danger ? 'danger' : 'primary'"
             :underline="false"
-            icon="el-icon-edit"
-            @click="ReturnStateBtn(row)"
+            class="plan-ops__btn"
+            @click="op.run(row)"
           >
-            取消提交
+            {{ op.label }}
           </el-link>
-          <el-link
-            type="primary"
-            :underline="false"
-            icon="el-icon-printer"
-            @click="printPlan(row)"
+
+          <el-popover
+            v-if="moreOps(row).length"
+            trigger="click"
+            placement="bottom-end"
+            :width="120"
+            :append-to-body="true"
+            popper-class="plan-ops-pop"
           >
-            打印申领单
-          </el-link>
-          <el-link
-            v-if="showStzxPrint"
-            type="primary"
-            :underline="false"
-            icon="el-icon-printer"
-            @click="printPlanJhd(row)"
-          >
-            计划单打印
-          </el-link>
+            <div
+              v-for="op in moreOps(row)"
+              :key="op.key"
+              class="plan-ops__item"
+              :class="{ 'is-danger': op.danger }"
+              @click="op.run(row)"
+            >
+              {{ op.label }}
+            </div>
+            <span slot="reference" class="plan-ops__more" title="更多操作">
+              <i class="el-icon-more"></i>
+            </span>
+          </el-popover>
         </span>
       </template>
         </ele-pro-table>
@@ -189,8 +187,11 @@
   import { openExcelFile } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
   import { exportToExcel } from '@/utils/excel-util';
+  import tableFullscreen from '@/mixins/table-fullscreen';
+  import paneTableHeight from '../paneTableHeight';
   export default {
     name: 'KSDepartmentalPlanTable',
+    mixins: [tableFullscreen, paneTableHeight],
     props: ['IsReload'],
     components: {
       KSDepartmentalPlanSearch,
@@ -215,6 +216,7 @@
           {
             columnKey: 'index',
             type: 'index',
+            label: '序',
             width: 45,
             align: 'center',
             showOverflowTooltip: true,
@@ -223,7 +225,8 @@
           {
             columnKey: 'action',
             label: '操作',
-            width: 240,
+            // 原 188px 平铺 4 个带图标的链接；现在只放 1~2 个文字操作，超出的折叠，宽度收到 108
+            width: 120,
             align: 'center',
             resizable: false,
             slot: 'action',
@@ -246,7 +249,7 @@
           {
             prop: 'PlanNum',
             label: '申领单号',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             minWidth: 110
           },
@@ -257,7 +260,7 @@
 
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 110,
+            width: 80,
             slot: 'State'
             // formatter: (row, column, cellValue) => {
             //   if (cellValue === '0') {
@@ -281,17 +284,31 @@
             prop: 'DEPT_TWO_NAME',
             label: '科室名称',
 
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
-            minWidth: 110
+            minWidth: 190
           },
           {
             prop: 'REGION_NAME',
             label: '库区',
 
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
             minWidth: 75
+          },
+          {
+            prop: 'SUM_Apply_Qty',
+            label: '申请总数',
+            align: 'right',
+            showOverflowTooltip: true,
+            width: 84
+          },
+          {
+            prop: 'QUANITY',
+            label: '已收货总数',
+            align: 'right',
+            showOverflowTooltip: true,
+            width: 96
           },
           {
             prop: 'Operater',
@@ -305,7 +322,7 @@
             label: '申领时间',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 180,
+            width: 160,
             formatter: (row, column, cellValue) => {
               return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
             }
@@ -322,7 +339,7 @@
             label: '审批时间',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 180,
+            width: 160,
             formatter: (row, column, cellValue) => {
               return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
             }
@@ -331,30 +348,14 @@
             prop: 'BZ',
             slot: 'BZ',
             label: '备注',
-            align: 'center',
+            align: 'left',
             showOverflowTooltip: true,
-            minWidth: 110
-          },
-          {
-            prop: 'SUM_Apply_Qty',
-            label: '申请总数',
-            align: 'center',
-            showOverflowTooltip: true,
-            minWidth: 110
-          },
-          {
-            prop: 'QUANITY',
-            label: '已收货总数',
-            align: 'center',
-            showOverflowTooltip: true,
-            minWidth: 110
+            width: 84
           }
         ],
-        // 固定高度，不随窗口缩小重算（对齐「缩窗靠滚动、布局不变」）
-        tableHeight: 280,
         pageSize: 9999999,
-        pagerCount: 2,
-        pageSizes: [2, 10, 20, 50, 100, 9999999],
+        pagerCount: 5,
+        pageSizes: [20, 50, 100, 9999999],
         // 表格选中数据
         selection: [],
         // 当前编辑数据
@@ -560,6 +561,52 @@
         this.current = current;
         this.$emit('getCurrent', current);
       },
+      /**
+       * 单行的可用操作列表。第一个作为外露的主操作，其余进「更多」。
+       * 打印是所有状态都有的非破坏性动作，固定排第一，保证每行都有可见操作。
+       */
+      rowOps(row) {
+        const ops = [
+          { key: 'print', label: '打印', run: (r) => this.printPlan(r) }
+        ];
+        if (this.showStzxPrint) {
+          ops.push({
+            key: 'printJhd',
+            label: '计划单打印',
+            run: (r) => this.printPlanJhd(r)
+          });
+        }
+        if (row.State == 1) {
+          ops.push({
+            key: 'unsubmit',
+            label: '取消提交',
+            run: (r) => this.ReturnStateBtn(r)
+          });
+        }
+        if (row.State == 0) {
+          ops.push({
+            key: 'del',
+            label: '删除',
+            danger: true,
+            run: (r) => {
+              this.$confirm('确定删除该申领单？', '提示', { type: 'warning' })
+                .then(() => this.remove(r))
+                .catch(() => {});
+            }
+          });
+        }
+        return ops;
+      },
+      /** 直接显示的按钮：≤2 个全显示，≥3 个只留第一个（打印），其余折叠 */
+      inlineOps(row) {
+        const ops = this.rowOps(row);
+        return ops.length > 2 ? ops.slice(0, 1) : ops;
+      },
+      /** 折叠进「更多」的按钮 */
+      moreOps(row) {
+        const ops = this.rowOps(row);
+        return ops.length > 2 ? ops.slice(1) : [];
+      },
       /* 删除数据 */
       remove(row) {
         const loading = this.$loading({ lock: true });
@@ -713,15 +760,39 @@
 
 <style scoped>
 .ks-dept-plan-main {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
-.ks-dept-plan-main >>> .spd-panel--search,
-.ks-dept-plan-main >>> .spd-panel__body {
-  overflow: visible;
+/* 查询面板不要 overflow:visible：右侧统计文案一行放不下时会漏到外层，
+   直接把整页撑出横向滚动条，看起来就像查询区底下多了一条突兀的条。 */
+.ks-dept-plan-main >>> .spd-panel--search {
   max-width: 100%;
+  overflow: hidden;
+}
+
+.ks-dept-plan-main >>> .spd-panel__body {
+  max-width: 100%;
+}
+
+.ks-dept-plan-main >>> .spd-panel__head--split {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.ks-dept-plan-main >>> .spd-panel__head-meta.plan-month-totals {
+  flex: 1 1 240px;
+  min-width: 0;
+  text-align: right;
+  line-height: 1.4;
+  white-space: normal;
 }
 
 .ks-dept-plan-main >>> .ele-form-search.el-form--inline {
@@ -752,10 +823,28 @@
   max-width: 100% !important;
 }
 
+.ks-dept-plan-main > .spd-panel--search {
+  flex: none;
+}
+
+.ks-dept-plan-main > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .ks-dept-plan-main >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+}
+
+.ks-dept-plan-main >>> .ele-pro-table {
+  height: 100%;
 }
 
 .ks-dept-plan-main >>> .el-table th .cell {
@@ -777,10 +866,77 @@
   white-space: nowrap;
 }
 
-.plan-row-actions {
+.plan-month-totals {
+  font-weight: 700;
+}
+
+/* 操作列：主操作 + 「更多」，单行不换行 */
+.plan-ops {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   white-space: nowrap;
 }
+
+.plan-ops__btn {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.plan-ops__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  border-radius: 3px;
+  color: #909399;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.plan-ops__more:hover {
+  background: #f2f3f5;
+  color: #409eff;
+}
 </style>
+
+<style>
+/*
+  以下是全局样式：操作列的「更多」菜单通过 append-to-body 挂到 body 上，
+  scoped 样式覆盖不到，所以放在非 scoped 块里，并用 popper-class 限定作用域。
+*/
+.plan-ops-pop.el-popover {
+  min-width: 0;
+  padding: 4px 0;
+  border-radius: 4px;
+}
+
+.plan-ops-pop .plan-ops__item {
+  padding: 0 14px;
+  height: 32px;
+  line-height: 32px;
+  font-size: 13px;
+  color: #303133;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.plan-ops-pop .plan-ops__item:hover {
+  background: #f2f3f5;
+  color: #14ae78;
+}
+
+.plan-ops-pop .plan-ops__item.is-danger {
+  color: #e34d4f;
+}
+
+.plan-ops-pop .plan-ops__item.is-danger:hover {
+  background: #fdf0f0;
+  color: #c93b3d;
+}
+</style>
+

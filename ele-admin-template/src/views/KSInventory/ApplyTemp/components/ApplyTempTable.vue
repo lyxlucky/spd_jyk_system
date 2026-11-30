@@ -1,13 +1,10 @@
 <template>
   <div class="apply-temp-main-table">
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">查询条件</div>
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <ApplyTempSearch @search="reload" :rowData="current" />
     </div>
 
-    <!-- 数据表格 -->
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head">模板列表</div>
       <div class="spd-table-panel__wrap">
         <ele-pro-table
           ref="table"
@@ -23,6 +20,8 @@
           :height="tableHeight"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -115,23 +114,47 @@
   </div>
 </template>
 
-<style>
-  .el-table .warning-row {
-    background: oldlace;
-  }
-
-  .el-table .success-row {
-    background: #65bb37;
-  }
-</style>
-
 <style scoped>
+.apply-temp-main-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-main-table >>> .spd-panel--search {
+  flex: none;
+}
+
+.apply-temp-main-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.apply-temp-main-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-main-table >>> .ele-pro-table {
+  height: 100%;
+}
+
 .apply-temp-main-table >>> .el-table th .cell {
   white-space: nowrap;
 }
 
 .apply-temp-main-table >>> .action-col .cell {
-  line-height: 23px;
+  line-height: 18px;
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -144,10 +167,19 @@
     DeleteTemplet,
     EditTempName
   } from '@/api/KSInventory/ApplyTemp';
+  import paneTableHeight from '../paneTableHeight';
+
   export default {
     name: 'ApplyTempTable',
+    mixins: [paneTableHeight],
     components: {
       ApplyTempSearch
+    },
+    props: {
+      hideSearch: {
+        type: Boolean,
+        default: false
+      }
     },
     data() {
       return {
@@ -277,19 +309,13 @@
         ],
         toolbar: false,
         pageSize: 100,
-        pagerCount: 2,
-        pageSizes: [10, 20, 50, 100, 9999999],
-        // 表格选中数据
+        pagerCount: 5,
+        pageSizes: [20, 50, 100],
         selection: [],
-        // 当前编辑数据
         current: null,
-        // 是否显示编辑弹窗
         showEdit: false,
-        // 是否显示导入弹窗
         showImport: false,
-        // datasource: [],
-        data: [],
-        tableHeight: '75vh'
+        data: []
       };
     },
     methods: {

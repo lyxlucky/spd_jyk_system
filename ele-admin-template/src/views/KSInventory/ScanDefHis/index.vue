@@ -1,57 +1,59 @@
 <template>
   <div class="ele-body spd-page scan-def-his-page">
-    <el-card shadow="never" class="scan-def-his-card">
-      <el-alert
-        v-if="msgTip"
-        class="scan-advice"
-        :title="msgTip"
-        type="warning"
-        show-icon
-        :closable="false"
-        aria-live="polite"
-      />
-      <div class="spd-panel__head spd-panel__head--split">
-        <span class="scan-def-his-meta">
-          <span
-            v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'"
-            class="spd-panel__head-meta bind-machine"
-          >
-            当前设备：{{ bindMachine || '暂无' }}
+    <div class="scan-def-his-layout">
+      <div class="scan-def-his-top">
+        <el-alert
+          v-if="msgTip"
+          class="scan-advice"
+          :title="msgTip"
+          type="warning"
+          show-icon
+          :closable="false"
+          aria-live="polite"
+        />
+        <div
+          v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'"
+          class="spd-panel__head spd-panel__head--split"
+        >
+          <span class="scan-def-his-meta">
+            <span class="spd-panel__head-meta bind-machine">
+              当前设备：{{ bindMachine || '暂无' }}
+            </span>
           </span>
-        </span>
-      </div>
-      <user-search
-        @search="reload"
-        @getMsgTip="getMsgTip"
-        @exportData="exportData"
-        :selection="selection"
-      />
-      <div class="spd-panel spd-table-panel">
-        <div class="spd-panel__head spd-panel__head--split">
-          <span>定数码消耗列表</span>
         </div>
-        <div class="spd-table-panel__wrap">
-          <ele-pro-table
-            ref="table"
-            class="data-table"
-            size="mini"
-            border
-            stripe
-            :toolbar="false"
-            :header-overflow-hidden="false"
-            :height="tableHeight"
-            :pageSize="pageSize"
-            :pageSizes="pageSizes"
-            :columns="columns"
-            :datasource="datasource"
-            :selection.sync="selection"
-            @selection-change="onSelectionChange"
-            @done="done"
-            cache-key="ScanDefHisTable"
-          />
+        <user-search
+          @search="reload"
+          @getMsgTip="getMsgTip"
+          @exportData="exportData"
+          :selection="selection"
+        />
+      </div>
+      <div class="scan-def-his-pane__body">
+        <div class="spd-panel spd-table-panel">
+          <div class="spd-panel__head">定数码消耗列表</div>
+          <div class="spd-table-panel__wrap">
+            <ele-pro-table
+              ref="table"
+              class="data-table"
+              size="mini"
+              border
+              stripe
+              :toolbar="false"
+              :header-overflow-hidden="false"
+              :height="tableHeight"
+              :pageSize="pageSize"
+              :pageSizes="pageSizes"
+              :columns="columns"
+              :datasource="datasource"
+              :selection.sync="selection"
+              @selection-change="onSelectionChange"
+              @done="done"
+              cache-key="ScanDefHisTable"
+            />
+          </div>
         </div>
       </div>
-    </el-card>
+    </div>
     <user-edit :visible.sync="showEdit" :data="current" @done="reload" />
   </div>
 </template>
@@ -63,8 +65,10 @@
   import UserEdit from './components/user-edit.vue';
   import { SerachDef2Consume4PDA } from '@/api/KSInventory/ScanDefHis';
   import { HOME_HP } from '@/config/setting';
+  import paneTableHeight from './paneTableHeight';
   export default {
-    name: 'SystemUser',
+    name: 'ScanDefHis',
+    mixins: [paneTableHeight],
     components: {
       UserSearch,
       UserEdit
@@ -119,21 +123,21 @@
             label: '库区',
             align: 'center',
             showOverflowTooltip: true,
-            width: 100
+            width: 76
           },
           {
             prop: 'Varietie_Code_New',
             label: '品种编码',
             align: 'center',
             showOverflowTooltip: true,
-            width: 150
+            width: 132
           },
           {
             prop: 'Varietie_Name',
             label: '品种名称',
             align: 'center',
             showOverflowTooltip: true,
-            width: 240
+            minWidth: 192
           },
           {
             prop: 'Specification_Or_Type',
@@ -145,7 +149,7 @@
           {
             prop: 'Supplier_Name',
             label: '供应商名称',
-            width: 220,
+            minWidth: 208,
             align: 'center',
             showOverflowTooltip: true
           },
@@ -154,7 +158,7 @@
             label: '单位',
             align: 'center',
             showOverflowTooltip: true,
-            width: 80
+            width: 76
           },
           {
             prop: 'Dept_Two_Code',
@@ -273,7 +277,6 @@
           }
         ],
         toolbar: false,
-        tableHeight: 'calc(100vh - 400px)',
         pageSize: 20,
         pageSizes: [10, 20, 50, 100, 9999999],
         pagerCount: 5,
@@ -460,11 +463,171 @@
   };
 </script>
 
-<style scoped>
-.scan-def-his-card :deep(.el-card__body) {
+<style lang="scss" scoped>
+$line: #e6e8eb;
+$head-bg: #f5f7fa;
+$title: #303133;
+$muted: #606266;
+
+.scan-def-his-page {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #fff;
+  color: $title;
+}
+
+.scan-def-his-layout {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid $line;
+}
+
+.scan-def-his-top {
+  flex: none;
+  min-width: 0;
+}
+
+.scan-def-his-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scan-def-his-page >>> .spd-panel {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scan-def-his-page >>> .spd-panel--search {
+  border-bottom: 1px solid $line;
+}
+
+.scan-def-his-page >>> .spd-panel__head {
+  padding: 4px 10px;
+  background: $head-bg;
+  border-bottom: 1px solid $line;
+}
+
+.scan-def-his-page >>> .spd-panel__body {
+  padding: 4px 8px 2px;
+}
+
+.scan-def-his-pane__body > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.scan-def-his-page >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.scan-def-his-page >>> .ele-pro-table {
+  height: 100%;
+}
+
+.scan-def-his-page >>> .el-button--mini {
+  padding: 5px 8px;
+}
+
+.scan-def-his-page >>> .el-table th.el-table__cell,
+.scan-def-his-page >>> .el-table td.el-table__cell {
+  padding: 1px 0;
+}
+
+.scan-def-his-page >>> .el-table th .cell,
+.scan-def-his-page >>> .el-table td .cell {
+  line-height: 18px;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.scan-def-his-page >>> .el-table th {
+  background: #fafbfc;
+  color: $muted;
+  font-weight: 600;
+}
+
+.scan-def-his-page >>> .ele-pro-table .el-pagination {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 18px;
+  white-space: nowrap;
+  height: 18px;
+  min-height: 18px;
+  overflow: hidden;
+}
+
+.scan-def-his-page >>> .ele-pro-table .el-pagination > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  vertical-align: middle;
+}
+
+.scan-def-his-page >>> .el-pagination button,
+.scan-def-his-page >>> .el-pagination span:not([class*='suffix']),
+.scan-def-his-page >>> .el-pagination .el-pager li {
+  height: 18px;
+  min-width: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.scan-def-his-page >>> .el-pagination .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.scan-def-his-page >>> .el-pagination .el-select .el-input {
+  width: 78px;
+  margin: 0 2px;
+}
+
+.scan-def-his-page >>> .el-pagination .el-select .el-input__inner {
+  height: 18px;
+  line-height: 18px;
+  font-size: 11px;
+}
+
+.scan-def-his-page >>> .el-pagination .el-pagination__sizes,
+.scan-def-his-page >>> .el-pagination .el-pagination__jump {
+  margin: 0 2px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.scan-def-his-page >>> .ele-pro-table .el-table,
+.scan-def-his-page >>> .data-table .el-table {
+  width: 100% !important;
+  min-width: 100%;
 }
 
 .scan-def-his-meta {
@@ -475,22 +638,22 @@
 }
 
 .scan-advice {
-  border: 1px solid #e6a23c;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid #e6a23c;
+  border-radius: 0;
 }
 
 .scan-advice >>> .el-alert__title {
   color: #854900;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.scan-def-his-page >>> .el-table th .cell {
-  white-space: nowrap;
-}
 .bind-machine {
-  font-size: 16px;
+  font-size: 13px;
 }
 </style>

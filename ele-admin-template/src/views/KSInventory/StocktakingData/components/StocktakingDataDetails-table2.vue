@@ -3,17 +3,6 @@
     <!-- <el-button type="danger" size="small" @click="aaa">aaa</el-button> -->
     <!-- 数据表格 -->
     <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">明细操作</div>
-      <!-- 表头工具栏 -->
-      <!-- 右表头 -->
-      <!-- <template v-slot:toolkit>
-        <el-button size="small" type="danger" icon="el-icon-delete" class="ele-btn-icon" @click="removebatch">
-          删除
-        </el-button>
-      </template> -->
-      <!-- 左表头 -->
-      <!-- @ClickReload="ClickReload"  -->
-      <!-- 搜索表单 -->
       <StocktakingDataDetailsSearch
         @exportData="exportData"
         @search="reload"
@@ -38,9 +27,11 @@
           border
           stripe
           :initLoad="false"
-          :toolbar="false"
+          :toolkit="['columns', 'fullscreen']"
           :header-overflow-hidden="false"
           :height="tableHeight"
+          :full-height="fsHeight"
+          :full-z-index="4000"
           highlight-current-row
           :rowClickChecked="true"
           :rowClickCheckedIntelligent="false"
@@ -49,7 +40,8 @@
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
-          cache-key="StocktakingDataDetailTable"
+          cache-key="StocktakingDataDetailTable_v2"
+          @fullscreen-change="onTableFullscreen"
           @selection-change="onSelectionChange"
         >
       <template v-slot:PlanQty="{ row }">
@@ -118,10 +110,13 @@ import createBatchDataModal from '@/views/KSInventory/StocktakingData/components
 import scanTotal from '@/views/KSInventory/StocktakingData/components/ScanTotal.vue';
 import { utils, writeFile } from 'xlsx';
 import { UpdateApplyPlanBZ } from '@/api/KSInventory/KSDepartmentalPlan';
+import paneTableHeight from '../paneTableHeight';
+import tableFullscreen from '@/mixins/table-fullscreen';
 
 import { GetStockDataDel } from '@/api/KSInventory/StocktakingData';
 export default {
   name: 'StocktakingDataDetails',
+  mixins: [tableFullscreen, paneTableHeight],
   //'KSDepartmentalPlanData'
   props: [],
   components: {
@@ -181,7 +176,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 200
+          width: 132
         },
         {
           prop: 'DEF_NO_PKG_CODE',
@@ -197,7 +192,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 500
+          minWidth: 192
         },
         {
           prop: 'SPECIFICATION_OR_TYPE',
@@ -205,7 +200,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 200
+          minWidth: 160
         },
         {
           prop: 'MANUFACTURING_ENT_NAME',
@@ -213,7 +208,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 200
+          minWidth: 208
         },
         {
           prop: 'COUNT',
@@ -221,7 +216,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 110,
+          width: 88,
           sortable: true
         },
         {
@@ -230,7 +225,7 @@ export default {
           // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 80
+          width: 76
         },
         {
           prop: 'PRICE',
@@ -281,7 +276,7 @@ export default {
           // // sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 200
+          minWidth: 208
         },
         {
           prop: 'APPROVAL_NUMBER',
@@ -301,7 +296,6 @@ export default {
         }
       ],
       toolbar: false,
-      tableHeight: 'calc((100vh - 420px) * 2 / 3)',
       pageSize: 20,
       pagerCount: 2,
       pageSizes: [10, 20, 50, 100, 9999999],
@@ -531,6 +525,49 @@ export default {
 
 
 <style scoped>
+.stocktaking-data-detail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stocktaking-data-detail > .spd-panel--search {
+  flex: none;
+}
+
+.stocktaking-data-detail > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0 !important;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+}
+
+.stocktaking-data-detail >>> .spd-panel__head {
+  display: block !important;
+  width: 100% !important;
+  writing-mode: horizontal-tb !important;
+  white-space: nowrap !important;
+}
+
+.stocktaking-data-detail >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.stocktaking-data-detail >>> .ele-pro-table {
+  height: 100%;
+}
+
 .stocktaking-data-detail >>> .el-table th .cell {
   white-space: nowrap;
 }

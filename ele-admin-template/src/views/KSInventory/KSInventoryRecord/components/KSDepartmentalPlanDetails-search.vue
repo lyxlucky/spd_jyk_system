@@ -1,10 +1,10 @@
-<!-- 搜索表单 -->
+<!-- 搜索表单：筛选一行 + 功能按钮一行 -->
 <template>
-  <div class="spd-panel__body">
+  <div class="spd-panel__body ks-inventory-record-search">
     <el-form
       size="mini"
       :inline="true"
-      class="ele-form-search"
+      class="ele-form-search ks-inventory-record-filter-row"
       @keyup.enter.native="search"
       @submit.native.prevent
     >
@@ -82,20 +82,15 @@
           <el-option label="退库" value="2" />
         </el-select>
       </el-form-item>
-      <br />
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-      </el-form-item>
-      <el-form-item>
         <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
       </el-form-item>
-      <el-form-item>
-        <el-button type="success" icon="el-icon-download" @click="exportData">导出</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-view" @click="KSDepartmentalPlanDetailsGroupTipShow = true">查看汇总</el-button>
-      </el-form-item>
     </el-form>
+    <div class="ks-inventory-record-action-row">
+      <el-button type="success" size="mini" icon="el-icon-download" @click="exportData">导出</el-button>
+      <el-button type="primary" size="mini" icon="el-icon-view" @click="KSDepartmentalPlanDetailsGroupTipShow = true">查看汇总</el-button>
+    </div>
 
     <KSDepartmentalPlanDetailsGroupTip :where="where" :visible.sync="KSDepartmentalPlanDetailsGroupTipShow" />
   </div>
@@ -289,7 +284,40 @@
 </script>
 
 <style scoped lang="scss">
+.ks-inventory-record-search {
+  padding: 2px 8px 4px !important;
+}
+
 :deep(.el-form-item) {
   margin-bottom: 0;
+}
+
+.ks-inventory-record-filter-row.ele-form-search.el-form--inline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.ks-inventory-record-filter-row :deep(.el-form-item) {
+  flex-shrink: 0;
+  margin: 0 8px 2px 0;
+}
+
+.ks-inventory-record-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.ks-inventory-record-action-row :deep(.el-button) {
+  margin: 0;
 }
 </style>

@@ -2,9 +2,6 @@
   <div class="stocktaking-data-main">
     <!-- 数据表格 -->
     <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">查询条件</div>
-      <!-- 表头工具栏 -->
-      <!-- 搜索表单 -->
       <StocktakingDataSearch @search="reload" />
     </div>
 
@@ -20,17 +17,19 @@
           stripe
           highlight-current-row
           :rowClickChecked="true"
-          :toolbar="false"
+          :toolkit="['columns', 'fullscreen']"
           :header-overflow-hidden="false"
-          :height="defaultHeight"
+          :height="tableHeight"
+          :full-height="fsHeight"
+          :full-z-index="4000"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
-          cache-key="StocktakingDataMainTable"
+          cache-key="StocktakingDataMainTable_v2"
+          @fullscreen-change="onTableFullscreen"
           @current-change="onCurrentChange"
-          @fullscreen-change="screenChange()"
         >
           <!-- 操作列 -->
           <template v-slot:ACTION="{ row }">
@@ -75,8 +74,11 @@ import {
   GetStockDataMain,
   GetStockDataMainAll
 } from '@/api/KSInventory/StocktakingData';
+import paneTableHeight from '../paneTableHeight';
+import tableFullscreen from '@/mixins/table-fullscreen';
 export default {
   name: 'StocktakingData',
+  mixins: [tableFullscreen, paneTableHeight],
   //props: ['IsReload'],
   components: {
     StocktakingDataSearch
@@ -176,14 +178,8 @@ export default {
       applyPlanSbz: 0,
       applyPlanXhz: 0,
       applyPlanBl: '0%',
-      key: 0,
-      defaultHeight: '22vh'
+      key: 0
     };
-  },
-  mounted() {
-    // this.$bus.$on('handleCommand', (data) => {
-    //   this.reload();
-    // });
   },
   methods: {
     numberToPercent,
@@ -314,37 +310,55 @@ export default {
           });
       });
     },
-    screenChange() {
-      if (this.defaultHeight <= '17vh') {
-        this.defaultHeight = window.innerHeight - 200 + 'px';
-        this.$refs.table.reload({ page: 1, limit: 20 });
-      } else {
-        this.defaultHeight = '17vh';
-        this.$refs.table.reload({ page: 1, limit: 2 });
-      }
-    }
   },
-  watch: {
-    // IsReload() {
-    //   if (this.IsReload == true) {
-    //     this.reload(); // 调用刷新表格的方法
-    //   }
-    // }
-  },
-  created() {
-    // this.getdatasource();
-    //this.GetConsume();
-  },
-  // 取消监听bus事件
-  destroyed() {
-    // 取消对handleCommand事件的监听
-    // this.$bus.$off('handleCommand');
-  }
+  created() {}
 };
 </script>
 
-
 <style scoped>
+.stocktaking-data-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.stocktaking-data-main > .spd-panel--search {
+  flex: none;
+}
+
+.stocktaking-data-main > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0 !important;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100%;
+}
+
+.stocktaking-data-main >>> .spd-panel__head {
+  display: block !important;
+  width: 100% !important;
+  writing-mode: horizontal-tb !important;
+  white-space: nowrap !important;
+}
+
+.stocktaking-data-main >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.stocktaking-data-main >>> .ele-pro-table {
+  height: 100%;
+}
+
 .stocktaking-data-main >>> .el-table th .cell {
   white-space: nowrap;
 }

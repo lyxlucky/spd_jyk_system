@@ -1,7 +1,13 @@
-<!-- 搜索表单 -->
+<!-- 搜索表单：筛选一行 + 功能按钮一行 -->
 <template>
-  <div class="spd-panel__body">
-    <el-form size="mini" :inline="true" @keyup.enter.native="search" @submit.native.prevent>
+  <div class="spd-panel__body ks-dept-plan-detail-search">
+    <el-form
+      size="mini"
+      :inline="true"
+      class="ele-form-search ks-dept-plan-detail-filter-row"
+      @keyup.enter.native="search"
+      @submit.native.prevent
+    >
       <el-form-item label="品种">
         <el-input
           v-model="where.SerachName"
@@ -16,9 +22,10 @@
       <el-form-item>
         <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
       </el-form-item>
-      <el-form-item>
+    </el-form>
+    <div class="ks-dept-plan-detail-action-row">
         <el-dropdown>
-          <el-button type="primary" icon="el-icon-plus">
+          <el-button type="primary" size="mini" icon="el-icon-plus">
             新增<i class="el-icon-arrow-down el-icon--right" />
           </el-button>
           <el-dropdown-menu slot="dropdown">
@@ -40,40 +47,29 @@
             </el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-s-check" @click="KeeptApplyDate" :disabled="!IsDisabled">暂存申领单</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="success" icon="el-icon-finished" @click="addPutInListDeta2" :disabled="!IsDisabled">保存并提交</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="success" icon="el-icon-s-order" @click="subToExamine" :disabled="!IsPutInListDeta">审核申领单</el-button>
-      </el-form-item>
-      <el-form-item v-if="['stzl', 'stzx', 'bd'].includes(HOME_HP) || ENV == 'development'">
+        <el-button type="primary" size="mini" icon="el-icon-s-check" @click="KeeptApplyDate" :disabled="!IsDisabled">暂存申领单</el-button>
+        <el-button type="success" size="mini" icon="el-icon-finished" @click="addPutInListDeta2" :disabled="!IsDisabled">保存并提交</el-button>
+        <el-button type="success" size="mini" icon="el-icon-s-order" @click="subToExamine" :disabled="!IsPutInListDeta">审核申领单</el-button>
         <el-button
+          v-if="['stzl', 'stzx', 'bd'].includes(HOME_HP) || ENV == 'development'"
           type="primary"
+          size="mini"
           icon="el-icon-s-cooperation"
           @click="Approval"
           :disabled="!IsToExamine"
         >审批申领单</el-button>
-      </el-form-item>
-      <el-form-item>
         <el-popconfirm title="确定删除？" @confirm="removeBatch()">
           <el-button
             slot="reference"
             type="danger"
+            size="mini"
             icon="el-icon-delete"
             :disabled="!IsDisabledByDel"
           >删除</el-button>
         </el-popconfirm>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-view" @click="ApplyOperateTipShow = true">查看订单详情</el-button>
-      </el-form-item>
-      <el-form-item>
+        <el-button type="primary" size="mini" icon="el-icon-view" @click="ApplyOperateTipShow = true">查看订单详情</el-button>
         <el-dropdown>
-          <el-button type="primary" icon="el-icon-s-unfold">
+          <el-button type="primary" size="mini" icon="el-icon-s-unfold">
             目录<i class="el-icon-arrow-down el-icon--right" />
           </el-button>
           <el-dropdown-menu slot="dropdown">
@@ -88,17 +84,10 @@
             </el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-question" v-permission="'shenlinzhiyin'" @click="DownloadGuide">申领指引</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-upload" @click="dialogTableVisible2 = true">导入模板</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="success" icon="el-icon-download" @click="exportData">导出</el-button>
-      </el-form-item>
-    </el-form>
+        <el-button type="primary" size="mini" icon="el-icon-question" v-permission="'shenlinzhiyin'" @click="DownloadGuide">申领指引</el-button>
+        <el-button type="primary" size="mini" icon="el-icon-upload" @click="dialogTableVisible2 = true">导入模板</el-button>
+        <el-button type="success" size="mini" icon="el-icon-download" @click="exportData">导出</el-button>
+    </div>
     <el-dialog
       title="导入模板品种"
       :visible.sync="dialogTableVisible2"
@@ -247,11 +236,48 @@
 </template>
 
 <style scoped lang="scss">
-  .apply-temp {
-    :deep(.el-dialog__body) {
-      padding: 0;
-    }
+.apply-temp {
+  :deep(.el-dialog__body) {
+    padding: 0;
   }
+}
+
+.ks-dept-plan-detail-search {
+  padding: 2px 8px 4px !important;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 0;
+}
+
+.ks-dept-plan-detail-filter-row.ele-form-search.el-form--inline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.ks-dept-plan-detail-filter-row :deep(.el-form-item) {
+  flex-shrink: 0;
+  margin: 0 8px 2px 0;
+}
+
+.ks-dept-plan-detail-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.ks-dept-plan-detail-action-row :deep(.el-button) {
+  margin: 0;
+}
 </style>
 
 <script>

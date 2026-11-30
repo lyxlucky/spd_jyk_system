@@ -1,7 +1,6 @@
 <template>
   <div class="dept-plan-declaration-bottom">
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">明细操作</div>
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <DeptPlanDeclarationBottomTableSearch
         @uploadSuccess="uploadSuccess"
         @search="reload"
@@ -21,10 +20,7 @@
     </div>
 
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head">科室计划明细列表</div>
       <div class="spd-table-panel__wrap">
-        <!-- 数据表格 -->
-        <!-- :toolkit="[]" -->
         <ele-pro-table
           ref="table"
           class="data-table"
@@ -39,6 +35,8 @@
           :rowClickCheckedIntelligent="false"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next, sizes"
           :columns="columns"
           :datasource="datasource"
           :initLoad="false"
@@ -101,15 +99,21 @@
     ExceTablePlan,
     updateDeptPlanTablePlanNum
   } from '@/api/KSInventory/DeptPlanDeclaration';
+  import paneTableHeight from '../paneTableHeight';
+
   export default {
     name: 'DeptPlanDeclarationBottomTable',
-    props: ['DeptPlanDeclarationTopTableCurrent', 'TopTableSelection'],
+    mixins: [paneTableHeight],
+    props: {
+      DeptPlanDeclarationTopTableCurrent: { default: null },
+      TopTableSelection: { default: () => [] },
+      hideSearch: { type: Boolean, default: false }
+    },
     components: {
-      DeptPlanDeclarationBottomTableSearch: DeptPlanDeclarationBottomTableSearch
+      DeptPlanDeclarationBottomTableSearch
     },
     data() {
       return {
-        // 表格列配置
         columns: [
           {
             columnKey: 'selection',
@@ -137,7 +141,7 @@
           {
             prop: 'VARIETIE_NAME',
             label: '品种名称',
-            minWidth: 200,
+            minWidth: 192,
             align: 'center',
             showOverflowTooltip: true,
             fixed: 'left'
@@ -145,7 +149,7 @@
           {
             prop: 'SPECIFICATION_OR_TYPE',
             label: '规格型号',
-            minWidth: 120,
+            minWidth: 160,
             align: 'center',
             showOverflowTooltip: true,
             fixed: 'left'
@@ -188,7 +192,7 @@
           {
             prop: 'MANUFACTURING_ENT_NAME',
             label: '生产企业',
-            minWidth: 160,
+            minWidth: 208,
             align: 'center',
             showOverflowTooltip: true,
             fixed: 'left'
@@ -196,24 +200,19 @@
           {
             prop: 'REMARK',
             label: '备注',
-            minWidth: 100,
+            minWidth: 110,
             align: 'center',
             showOverflowTooltip: true,
             fixed: 'left'
           }
         ],
-        tableHeight: 'calc((100vh - 420px) / 2)',
         toolbar: false,
         pageSize: 20,
-        pagerCount: 2,
-        pageSizes: [10, 20, 50, 100, 9999999],
-        // 表格选中数据
+        pagerCount: 5,
+        pageSizes: [20, 50, 100],
         selection: [],
-        // 当前编辑数据
         current: null,
-        // 是否显示编辑弹窗
         showEdit: false,
-        // 是否显示导入弹窗
         showImport: false,
         datasourceList: []
       };
@@ -232,7 +231,7 @@
             list: res.result
           };
           this.datasourceList = res.result;
-          // this.$store.commit('user/setDeptPlanNewMainId', where.DEPT_PLAN_NEW_MAIN_ID);
+          this.emitToolbarState();
           return tData;
         });
         return data;
@@ -258,6 +257,14 @@
       },
       onSelectionChange(selection) {
         this.selection = selection;
+        this.emitToolbarState();
+      },
+      emitToolbarState() {
+        this.$emit('syncToolbarState', {
+          selection: this.selection,
+          current: this.current,
+          datasourceList: this.datasourceList
+        });
       },
       showEditReoad(data) {
         if (data == false) {
@@ -406,6 +413,9 @@
       // }
     },
     watch: {
+      current() {
+        this.emitToolbarState();
+      },
       DeptPlanDeclarationTopTableCurrent() {
         if (this.DeptPlanDeclarationTopTableCurrent != null) {
           let where = {
@@ -443,3 +453,39 @@
     }
   };
 </script>
+
+<style scoped>
+.dept-plan-declaration-bottom {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.dept-plan-declaration-bottom >>> .spd-panel--search {
+  flex: none;
+}
+
+.dept-plan-declaration-bottom >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dept-plan-declaration-bottom >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.dept-plan-declaration-bottom >>> .ele-pro-table {
+  height: 100%;
+}
+</style>

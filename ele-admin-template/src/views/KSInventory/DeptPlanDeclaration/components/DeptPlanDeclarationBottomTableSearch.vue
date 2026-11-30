@@ -37,25 +37,25 @@
 
       <el-form-item label="品种">
         <el-input
-          style="width: 160px"
+          class="dept-plan-var-input"
           v-model="where.VARIETIE_CODE_NEW"
           placeholder="编码/名称/规格"
           clearable
         />
       </el-form-item>
 
-      <el-form-item label="生产企业">
+      <el-form-item label="厂家">
         <el-input
-          style="width: 140px"
+          class="dept-plan-mfr-input"
           v-model="where.MANUFACTURING_ENT_NAME"
           placeholder="生产企业"
           clearable
         />
       </el-form-item>
 
-      <el-form-item label="注册证号">
+      <el-form-item label="注册证">
         <el-input
-          style="width: 140px"
+          class="dept-plan-auth-input"
           v-model="where.APPROVAL_NUMBER"
           placeholder="注册证号"
           clearable
@@ -63,24 +63,21 @@
       </el-form-item>
 
       <el-form-item class="ele-form-actions">
-        <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-        <el-button type="primary" icon="el-icon-plus" @click="addPlanItemVisiable = true">添加计划品种</el-button>
+        <el-button type="primary" @click="search">查询</el-button>
+        <el-button type="primary" @click="addPlanItemVisiable = true">添加品种</el-button>
         <el-button
           type="primary"
-          icon="el-icon-edit"
+          plain
           @click="updateDeptPlantTableDetailVisible = true"
           :disabled="updateIsDisabled"
         >
-          修改明细
+          改明细
         </el-button>
-        <el-button type="danger" icon="el-icon-delete" @click="deleteBottomTableItems" :disabled="IsDisabled">
+        <el-button type="danger" plain @click="deleteBottomTableItems" :disabled="IsDisabled">
           剔除
         </el-button>
-        <!-- <el-button type="primary" size="mini" @click="exportPrintSheet">打印计划表</el-button> -->
-        <el-button type="primary" icon="el-icon-document-add" @click="QuotationPlan()">引用计划模板</el-button>
-        <!-- <el-button type="primary" size="mini" :disabled="excelBottomTableIsabled"
-              @click="excelBottomTable">导出计划表</el-button> -->
-        <el-button type="primary" icon="el-icon-download" :disabled="TopTableDisabled" @click="exportData">
+        <el-button type="primary" plain @click="QuotationPlan()">引用模板</el-button>
+        <el-button type="primary" plain :disabled="TopTableDisabled" @click="exportData">
           导出
         </el-button>
         <el-upload
@@ -90,7 +87,7 @@
           ref="upload"
           :limit="1"
         >
-          <el-button icon="el-icon-_upload" type="primary">导入</el-button>
+          <el-button type="primary" plain>导入</el-button>
         </el-upload>
       </el-form-item>
     </el-form>
@@ -100,6 +97,7 @@
     <el-dialog
       title="修改明细"
       center
+      append-to-body
       @close="updateDeptPlantTableDetailDialogClose"
       :visible.sync="updateDeptPlantTableDetailVisible"
       width="20%"
@@ -538,23 +536,60 @@ export default {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-form-item) {
-  margin-bottom: 0;
+.ele-form-search {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.ele-form-search :deep(.el-form-item) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  flex-shrink: 0;
+}
+
+.ele-form-search :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  line-height: 28px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.ele-form-search :deep(.el-form-item__content) {
+  line-height: 28px;
+}
+
+.dept-plan-var-input {
+  width: 140px;
+}
+
+.dept-plan-mfr-input,
+.dept-plan-auth-input {
+  width: 120px;
 }
 
 .ele-form-actions :deep(.el-form-item__content) {
   max-width: none !important;
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ele-form-actions :deep(.el-button) {
   margin: 0;
+  padding: 5px 8px;
 }
 
 .ele-form-actions :deep(.el-upload) {
   display: inline-flex;
+}
+
+.spd-panel__body {
+  padding: 0;
 }
 </style>

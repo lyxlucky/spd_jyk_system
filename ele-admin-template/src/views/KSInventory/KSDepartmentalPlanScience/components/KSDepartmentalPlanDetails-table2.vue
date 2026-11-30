@@ -278,8 +278,10 @@
   } from '@/api/KSInventory/KSDepartmentalPlan';
   import { utils, writeFile } from 'xlsx';
   import { HOME_HP } from '@/config/setting';
+  import paneTableHeight from '../paneTableHeight';
   export default {
     name: 'KSDepartmentalPlanTable',
+    mixins: [paneTableHeight],
     props: ['KSDepartmentalPlanData'],
     // inject: ['reload'],
     components: {
@@ -289,7 +291,6 @@
     },
     data() {
       return {
-        tableHeight: 'calc((100vh - 420px) / 2)',
         // 表格列配置
         columns: [
           {
@@ -381,7 +382,7 @@
             label: '品种全称',
             align: 'center',
             showOverflowTooltip: true,
-            width: 180
+            minWidth: 192
           },
           {
             prop: 'GG',
@@ -458,7 +459,7 @@
 
             align: 'center',
             showOverflowTooltip: true,
-            width: 80
+            width: 76
           },
           {
             prop: 'Price',
@@ -949,6 +950,41 @@
 </script>
 
 <style scoped>
+.ks-dept-plan-detail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ks-dept-plan-detail > .spd-panel--search {
+  flex: none;
+}
+
+.ks-dept-plan-detail > .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ks-dept-plan-detail >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ks-dept-plan-detail >>> .ele-pro-table {
+  height: 100%;
+}
+
 .ks-dept-plan-detail >>> .el-table th .cell {
   white-space: nowrap;
 }

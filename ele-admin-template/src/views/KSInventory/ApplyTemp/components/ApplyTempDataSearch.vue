@@ -1,76 +1,66 @@
-<!-- 搜索表单 -->
+<!-- 品种工具栏：两个独立日期 + 单行按钮，不乱折行 -->
 <template>
-  <div class="spd-panel__body">
-    <el-form size="mini" :inline="true" class="ele-form-search" @keyup.enter.native="search" @submit.native.prevent>
-      <el-form-item label="平均用量开始">
+  <div class="apply-temp-data-search">
+    <el-form
+      size="mini"
+      :inline="true"
+      class="apply-temp-toolbar-form"
+      @keyup.enter.native="search"
+      @submit.native.prevent
+    >
+      <el-form-item label="用量">
         <el-date-picker
           v-model="where.dateFrom"
           type="date"
-          style="width: 135px"
+          class="apply-temp-date"
           value-format="yyyy-MM-dd"
-          placeholder="开始日期"
+          placeholder="开始"
         />
       </el-form-item>
       <el-form-item label="-">
         <el-date-picker
           v-model="where.dateTo"
           type="date"
-          style="width: 135px"
+          class="apply-temp-date"
           value-format="yyyy-MM-dd"
-          placeholder="结束日期"
+          placeholder="结束"
         />
       </el-form-item>
       <el-form-item label="品种">
         <el-input
           v-model="where.SerachName"
-          style="width: 200px"
-          placeholder="品名/常用名/编码/型号规格/生产企业"
+          class="apply-temp-var-input"
+          placeholder="品名/编码/规格/厂家"
           clearable
         />
       </el-form-item>
-      <el-form-item>
-        <el-button icon="el-icon-search" type="primary" @click="search">查询</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button icon="el-icon-refresh" @click="reset" >重置</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="success" icon="el-icon-plus" @click="saveApplyNum">保存</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="showDialogTableVisible" icon="el-icon-plus">添加品种</el-button>
-      </el-form-item>
-      <el-form-item>
-        <el-dropdown>
-          <el-button icon="el-icon-s-grid" type="primary">
+      <el-form-item class="apply-temp-toolbar-actions">
+        <el-button type="primary" @click="search">查询</el-button>
+        <el-button @click="reset">重置</el-button>
+        <el-button type="success" @click="saveApplyNum">保存</el-button>
+        <el-button type="primary" @click="showDialogTableVisible">添加品种</el-button>
+        <el-dropdown trigger="click">
+          <el-button type="primary" plain>
             模板<i class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
-          <el-dropdown-menu slot="dropdown" >
-            <el-dropdown-item style="margin-bottom: 4px">
-              <el-button type="primary" size="mini" @click="showDialogTableVisible2">导入模板</el-button>
-            </el-dropdown-item>
-            <el-dropdown-item>
-              <el-button type="primary" size="mini" @click="exportData">导出模板</el-button>
-            </el-dropdown-item>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item @click.native="showDialogTableVisible2">导入模板</el-dropdown-item>
+            <el-dropdown-item @click.native="exportData">导出模板</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
-      </el-form-item>
-      <el-form-item>
         <el-button
           v-if="!IsDisabled"
           type="primary"
           @click="addTempVar"
-          :style="{ display: IsDisabled == true ? 'none' : '' }"
         >确认申领</el-button>
       </el-form-item>
-      <el-form-item v-if="false">
-        <el-button type="danger" icon="el-icon-delete" @click="removeBatch">删除</el-button>
-      </el-form-item>
     </el-form>
+
     <el-dialog
       title="导入模板品种"
       :visible.sync="dialogTableVisible2"
       width="30%"
+      append-to-body
     >
       <div style="width: 100%; text-align: center">
         <form action="" id="CreateBydFpform">
@@ -80,7 +70,6 @@
             style="display: none"
             name="TEMPLET_MAIN_ID"
             autocomplete="off"
-            placeholder=""
             :value="TEMPLET_MAIN_ID"
           />
           <input
@@ -89,21 +78,14 @@
             style="display: none"
             name="Token"
             autocomplete="off"
-            placeholder=""
             :value="Token"
           />
-
           <div class="layui-form-item">
             <label style="width: 170px">选择文件:</label>
             <input
               id="FILE"
               size="mini"
-              style="
-                height: 30px;
-                width: 200px;
-                display: inline;
-                margin-left: 5px;
-              "
+              style="height: 30px; width: 200px; display: inline; margin-left: 5px"
               name="FILE"
               type="file"
               value=""
@@ -112,15 +94,12 @@
             />
           </div>
         </form>
-        <el-button
-          type="primary"
-          size="mini"
-          icon="el-icon-check"
-          @click="importFile"
-          >确定</el-button
-        >
+        <el-button type="primary" size="mini" icon="el-icon-check" @click="importFile">
+          确定
+        </el-button>
       </div>
     </el-dialog>
+
     <AuthVarTable
       :visible.sync="dialogTableVisible"
       :ApplyTempTableDataID="ApplyTempTableDataID"
@@ -129,16 +108,8 @@
 </template>
 
 <script>
-  import { utils, read } from 'xlsx';
   import { TOKEN_STORE_NAME } from '@/config/setting';
-  import {
-    DeletePlanDeta
-    // KeeptListDeta,
-  } from '@/api/KSInventory/KSDepartmentalPlan';
-  import {
-    KeepTempletDeta,
-    ImportTempExcel
-  } from '@/api/KSInventory/ApplyTemp';
+  import { KeepTempletDeta, ImportTempExcel } from '@/api/KSInventory/ApplyTemp';
   import AuthVarTable from './AuthVarTable.vue';
 
   const defaultWhere = () => {
@@ -162,7 +133,7 @@
       'IntroduceUserDefinedTempSearch'
     ],
     components: {
-      AuthVarTable: AuthVarTable
+      AuthVarTable
     },
     data() {
       return {
@@ -174,15 +145,11 @@
       };
     },
     computed: {
-      // 是否开启响应式布局
-      styleResponsive() {
-        return this.$store.state.theme.styleResponsive;
-      },
       ApplyTempTableDataID() {
         return this.ApplyTempTableDataSearch;
       },
       IsDisabled() {
-        return this.IntroduceUserDefinedTempSearch == undefined ? true : false;
+        return this.IntroduceUserDefinedTempSearch == undefined;
       }
     },
     methods: {
@@ -194,7 +161,7 @@
       },
       saveApplyNum() {
         const loading = this.$messageLoading('保存中...');
-        var list = this.selection;
+        var list = this.selection || [];
         for (let i = 0; i < list.length; i++) {
           list[i].BigBoxCount = '0';
           list[i].MinBoxCount = '0';
@@ -216,11 +183,9 @@
       removeBatch() {
         this.$emit('removeBatch');
       },
-      /* 搜索 */
       search() {
         this.$emit('search', this.where);
       },
-      /*  重置 */
       reset() {
         this.where = defaultWhere();
         this.search();
@@ -255,7 +220,7 @@
     },
     watch: {
       ApplyTempTableDataSearch() {
-        this.TEMPLET_MAIN_ID = this.ApplyTempTableDataSearch.ID;
+        this.TEMPLET_MAIN_ID = this.ApplyTempTableDataSearch?.ID;
       },
       dialogTableVisible() {
         if (this.dialogTableVisible == false) {
@@ -265,3 +230,62 @@
     }
   };
 </script>
+
+<style scoped lang="scss">
+.apply-temp-data-search {
+  width: 100%;
+  min-width: 0;
+}
+
+.apply-temp-toolbar-form {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.apply-temp-toolbar-form :deep(.el-form-item) {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  flex-shrink: 0;
+}
+
+.apply-temp-toolbar-form :deep(.el-form-item__label) {
+  padding: 0 4px 0 0;
+  line-height: 28px;
+  font-size: 12px;
+  color: #606266;
+}
+
+.apply-temp-toolbar-form :deep(.el-form-item__content) {
+  line-height: 28px;
+}
+
+.apply-temp-date {
+  width: 118px;
+}
+
+.apply-temp-date :deep(.el-input__inner) {
+  padding-left: 28px;
+  padding-right: 8px;
+}
+
+.apply-temp-var-input {
+  width: 160px;
+}
+
+.apply-temp-toolbar-actions :deep(.el-form-item__content) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.apply-temp-toolbar-actions :deep(.el-button) {
+  margin: 0;
+  padding: 5px 8px;
+}
+</style>

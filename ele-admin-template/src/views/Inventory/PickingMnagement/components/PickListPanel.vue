@@ -1,8 +1,10 @@
 <template>
   <el-card shadow="never">
-    <div slot="header">定数包拣配指示单列表</div>
-    <div class="panel-tip">注意：默认加载一个月的拣配单</div>
-    <el-form :inline="true" size="mini" class="filter-row">
+    <div slot="header" class="picking-list-heading">
+      <span>定数包拣配指示单列表</span>
+      <span class="picking-list-tip">默认加载近一个月的拣配单</span>
+    </div>
+    <el-form :inline="true" size="mini" class="picking-list-filters" @submit.native.prevent>
       <el-form-item label="拣配状态">
         <el-select v-model="form.PackState" style="width: 110px" @change="handleSearch">
           <el-option label="全部" :value="-1" />
@@ -34,28 +36,28 @@
           />
         </el-select>
       </el-form-item>
-    </el-form>
-    <el-form :inline="true" size="mini" class="filter-row" @submit.native.prevent>
-      <el-form-item label="开始">
-        <el-date-picker
-          v-model="form.StateDate"
-          type="date"
-          placeholder="开始日期"
-          value-format="yyyy-MM-dd"
-          style="width: 135px"
-          @change="handleSearch"
-        />
-      </el-form-item>
-      <el-form-item label="-">
-        <el-date-picker
-          v-model="form.EndDate"
-          type="date"
-          placeholder="结束日期"
-          value-format="yyyy-MM-dd"
-          style="width: 135px"
-          @change="handleSearch"
-        />
-      </el-form-item>
+      <div class="picking-date-fields">
+        <el-form-item label="日期">
+          <el-date-picker
+            v-model="form.StateDate"
+            type="date"
+            placeholder="开始日期"
+            value-format="yyyy-MM-dd"
+            style="width: 135px"
+            @change="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item label="至">
+          <el-date-picker
+            v-model="form.EndDate"
+            type="date"
+            placeholder="结束日期"
+            value-format="yyyy-MM-dd"
+            style="width: 135px"
+            @change="handleSearch"
+          />
+        </el-form-item>
+      </div>
       <el-form-item>
         <el-input
           v-model="form.DeptCode"
@@ -65,53 +67,41 @@
           @keyup.enter.native="handleSearch"
         />
       </el-form-item>
-      <el-form-item>
-        <el-input
-          v-model="form.PackNumber"
-          placeholder="拣配单号"
-          clearable
-          style="width: 140px"
-          @keyup.enter.native="handleSearch"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
-      </el-form-item>
+      <div class="picking-search-fields">
+        <el-form-item>
+          <el-input
+            v-model="form.PackNumber"
+            placeholder="拣配单号"
+            clearable
+            style="width: 140px"
+            @keyup.enter.native="handleSearch"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+        </el-form-item>
+      </div>
     </el-form>
-    <div class="local-toolbar spd-toolbar">
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button type="primary" size="mini" :disabled="!canOperatePick" @click="handleCompletePick">
-            完成拣配
-          </el-button>
-          <el-button size="mini" :disabled="!canOperatePick" @click="handleCancelPick">
-            取消拣配
-          </el-button>
-          <el-button
-            v-if="hp.showKubao"
-            size="mini"
-            :disabled="!selectedRow"
-            @click="handleSendKubao"
-          >
-            发送库宝
-          </el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button size="mini" :disabled="!selectedRow" @click="handlePrintPick">打印拣配指示单</el-button>
-        </div>
-      </div>
-      <div class="spd-toolbar__divider" />
-      <div class="spd-toolbar__group">
-        <div class="spd-toolbar__btns">
-          <el-button v-permission="'export-PickingMnagement-jpddc'" size="mini" @click="handleExport">
-            导出
-          </el-button>
-          <el-button size="mini" @click="importVisible = true">导入定数包</el-button>
-        </div>
-      </div>
+    <div class="picking-list-actions">
+      <el-button type="primary" size="mini" :disabled="!canOperatePick" @click="handleCompletePick">
+        完成拣配
+      </el-button>
+      <el-button size="mini" :disabled="!canOperatePick" @click="handleCancelPick">
+        取消拣配
+      </el-button>
+      <el-button
+        v-if="hp.showKubao"
+        size="mini"
+        :disabled="!selectedRow"
+        @click="handleSendKubao"
+      >
+        发送库宝
+      </el-button>
+      <el-button size="mini" :disabled="!selectedRow" @click="handlePrintPick">打印拣配指示单</el-button>
+      <el-button v-permission="'export-PickingMnagement-jpddc'" size="mini" @click="handleExport">
+        导出
+      </el-button>
+      <el-button size="mini" @click="importVisible = true">导入定数包</el-button>
     </div>
     <ele-pro-table
       ref="table"
@@ -418,28 +408,3 @@ export default {
   }
 };
 </script>
-
-<style lang="scss" scoped>
-.panel-tip {
-  color: #f56c6c;
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 8px;
-  gap: 4px;
-}
-.local-toolbar {
-  margin-bottom: 8px;
-}
-.local-toolbar.spd-toolbar {
-  padding: 0;
-}
-.local-toolbar .spd-toolbar__divider {
-  min-height: 24px;
-  margin: 0 8px;
-}
-</style>
