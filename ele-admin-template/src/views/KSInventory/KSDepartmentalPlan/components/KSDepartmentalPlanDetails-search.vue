@@ -61,50 +61,47 @@
     <div class="ks-dept-plan-detail-action-row">
         <el-tooltip :content="tipEditPlanDetail" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
-            <el-dropdown :disabled="!canEditPlanDetail" placement="bottom-start">
+            <el-dropdown
+              :disabled="!canEditPlanDetail"
+              placement="bottom-start"
+              trigger="click"
+              @command="onAddCommand"
+            >
               <el-button type="success" size="mini" icon="el-icon-plus" :disabled="!canEditPlanDetail">
                 新增<i class="el-icon-arrow-down el-icon--right"></i>
               </el-button>
-              <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipCustomAdd">
-                  <el-button
-                    type="text"
-                    icon="el-icon-plus"
-                    @click="openIntroduceUserDefinedTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    自定义新增
-                  </el-button>
+              <el-dropdown-menu slot="dropdown" class="ks-dept-plan-dropdown-menu">
+                <el-dropdown-item
+                  command="custom"
+                  :disabled="!canEditPlanDetail"
+                  :title="tipCustomAdd"
+                  icon="el-icon-plus"
+                >
+                  自定义新增
                 </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipCommonTemp">
-                  <el-button
-                    type="text"
-                    icon="el-icon-document-copy"
-                    @click="introduceCommonTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    引用常规模板
-                  </el-button>
+                <el-dropdown-item
+                  command="common"
+                  :disabled="!canEditPlanDetail"
+                  :title="tipCommonTemp"
+                  icon="el-icon-document-copy"
+                >
+                  引用常规模板
                 </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipApplyTemp">
-                  <el-button
-                    type="text"
-                    icon="el-icon-upload"
-                    @click="showApplyTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    引入模板
-                  </el-button>
+                <el-dropdown-item
+                  command="applyTemp"
+                  :disabled="!canEditPlanDetail"
+                  :title="tipApplyTemp"
+                  icon="el-icon-upload"
+                >
+                  引入模板
                 </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipHistoryCycle">
-                  <el-button
-                    type="text"
-                    icon="el-icon-time"
-                    @click="openHistoryCycleConsume"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    按历史周期申领
-                  </el-button>
+                <el-dropdown-item
+                  command="history"
+                  :disabled="!canEditPlanDetail"
+                  :title="tipHistoryCycle"
+                  icon="el-icon-time"
+                >
+                  按历史周期申领
                 </el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
@@ -318,6 +315,7 @@
       title="导入模板品种"
       :visible.sync="dialogTableVisible2"
       width="30%"
+      append-to-body
       @closed="onImportDialogClosed"
     >
       <div style="width: 100%; text-align: center">
@@ -373,16 +371,18 @@
       @done="historyCycleConsumeDone"
     />
     <el-dialog
-      title="授权品种目录"
+      title="引入模板"
       :visible.sync="ApplyTempPage"
-      width="98%"
+      width="96%"
+      top="2vh"
       :close-on-click-modal="false"
       append-to-body
-      top="1vh"
-      class="apply-temp"
+      destroy-on-close
+      custom-class="ks-dept-plan-apply-temp-dialog"
     >
-      <!-- <AuthVarTable :dialogTableVisible="dialogTableVisible" :ApplyTempTableDataID="ApplyTempTableDataID" /> -->
+      <!-- ApplyTemp 已改成整页高度布局，弹窗必须给死高度，否则表格高度算成 0 -->
       <ApplyTemp
+        v-if="ApplyTempPage"
         :IntroduceUserDefinedTempSearch="KSDepartmentalPlanDataSearch"
         @ApplyTempPageChange="ApplyTempPageChange"
       />
@@ -393,6 +393,7 @@
       :visible.sync="centerDialogVisible"
       width="30%"
       center
+      append-to-body
     >
       <span>存在申领数量为0的明细</span>
       <span slot="footer" class="dialog-footer">
@@ -466,12 +467,6 @@
 </template>
 
 <style scoped lang="scss">
-.apply-temp {
-  :deep(.el-dialog__body) {
-    padding: 0;
-  }
-}
-
 .ks-dept-plan-detail-search {
   padding: 2px 8px 4px !important;
 }
@@ -539,11 +534,29 @@
 }
 </style>
 
-<!-- 下拉/日期挂到 body，scoped 盖不到，需单独抬 z-index，避免被按钮行和表格盖住 -->
+<!-- 下拉/日期/引入模板弹窗都 append-to-body，scoped 盖不到，用全局样式 -->
 <style>
 .ks-dept-plan-dropdown-menu.el-dropdown-menu,
 .ks-dept-plan-popper {
   z-index: 5000 !important;
+}
+
+/* 引入模板：给整页布局的 ApplyTemp 一个可用高度，否则上下表塌成一条 */
+.ks-dept-plan-apply-temp-dialog {
+  margin-bottom: 0 !important;
+}
+
+.ks-dept-plan-apply-temp-dialog .el-dialog__body {
+  padding: 0;
+  height: calc(96vh - 54px);
+  max-height: calc(96vh - 54px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ks-dept-plan-apply-temp-dialog .apply-temp-page {
+  height: 100%;
+  min-height: 0;
 }
 </style>
 
@@ -885,12 +898,25 @@
             this.$message.error(err);
           });
       },
+      /* 新增下拉：用 command 关闭菜单后再开弹窗，避免嵌在表格内的弹层被固定列盖住 */
+      onAddCommand(cmd) {
+        const actions = {
+          custom: () => this.openIntroduceUserDefinedTemp(),
+          common: () => this.introduceCommonTemp(),
+          applyTemp: () => this.showApplyTemp(),
+          history: () => this.openHistoryCycleConsume()
+        };
+        this.$nextTick(() => actions[cmd] && actions[cmd]());
+      },
       /* 打开自定义新增页面 */
       openIntroduceUserDefinedTemp() {
         this.showEdit = true;
       },
       showApplyTemp() {
-        // console.log(this.KSDepartmentalPlanDataSearch);
+        if (!this.KSDepartmentalPlanDataSearch?.PlanNum) {
+          this.$message.warning('请先选择申领单');
+          return;
+        }
         this.ApplyTempPage = true;
       },
       introduceCommonTemp() {

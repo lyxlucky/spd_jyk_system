@@ -371,7 +371,8 @@
         applyPlanBl: '0%',
         key: 0,
         RenderTabel: true,
-        showReceiveVisible: false
+        showReceiveVisible: false,
+        lastWhere: null
       };
     },
     mounted() {
@@ -427,10 +428,14 @@
       },
       getSearchWhere(where = {}) {
         var Dept_Two_CodeStr = '';
-        var userDeptList = this.$store.state.user.info.userDept;
+        var userDeptList = this.$store.state.user.info.userDept || [];
         for (let i = 0; i < userDeptList.length; i++) {
           Dept_Two_CodeStr =
             Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
+        }
+        if (!Dept_Two_CodeStr) {
+          const deptNow = this.$store.state.user.info?.DeptNow?.Dept_Two_Code;
+          if (deptNow) Dept_Two_CodeStr = deptNow + ',';
         }
         return {
           ...where,
@@ -440,6 +445,7 @@
       /* 表格数据源 */
       datasource({ page, limit, where, order }) {
         where = this.getSearchWhere(where);
+        this.lastWhere = where;
         let data = SerachPlanList({ page, limit, where, order }).then((res) => {
           var tData = {
             count: res.total,
@@ -465,7 +471,8 @@
       },
       /* 刷新表格 */
       reload(where) {
-        this.$refs.table.reload({ page: 1, where: where });
+        const nextWhere = where || this.lastWhere || this.$refs.search?.where;
+        this.$refs.table.reload({ page: 1, where: nextWhere });
       },
       exportData(where) {
         const loading = this.$messageLoading('正在导出数据...');

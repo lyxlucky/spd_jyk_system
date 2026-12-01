@@ -112,12 +112,12 @@
   import { hasExportPermission } from '../utils';
   import ProjectTypeDialog from './ProjectTypeDialog.vue';
 
-  const defaultWhere = (today) => ({
+  // 默认不带日期，与旧版 ApplyPlan 一致；有日期时由接口对 End 做 +1 天包容当天
+  const defaultWhere = () => ({
     SerachName: '',
     PlanNum: '',
-    Start: today.clone().subtract(1, 'month').format('YYYY-MM-DD'),
-    // 查询结束边界保留到次日，以覆盖今天的记录。
-    End: today.clone().add(1, 'day').format('YYYY-MM-DD'),
+    Start: '',
+    End: '',
     State: '-1',
     props: '',
     isTwoApp: ''
@@ -130,7 +130,7 @@
     data() {
       return {
         // 表单数据
-        where: defaultWhere(this.$moment()),
+        where: defaultWhere(),
         BZ: '',
         showProjectTypeDialog: false,
         applyPlanBlocked: false
@@ -165,7 +165,7 @@
       },
       /*  重置 */
       reset() {
-        this.where = defaultWhere(this.$moment());
+        this.where = defaultWhere();
         this.search();
       },
       /* 创建申领单 */

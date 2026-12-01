@@ -95,7 +95,21 @@ export default {
       return this.ApplyTempDataSelData?.length || 0;
     }
   },
+  mounted() {
+    // 作为弹窗内容时，dialog 动画结束后才有真实高度，补两次重算
+    this.$nextTick(() => {
+      this.remeasureTables();
+      setTimeout(() => this.remeasureTables(), 120);
+    });
+  },
   methods: {
+    remeasureTables() {
+      [this.$refs.tempTable, this.$refs.Apply].forEach((table) => {
+        if (table && typeof table.schedulePaneTableHeight === 'function') {
+          table.schedulePaneTableHeight();
+        }
+      });
+    },
     onTempSearch(where) {
       const table = this.$refs.tempTable;
       if (table && table.reload) table.reload(where);

@@ -4,6 +4,7 @@
     width="1800px"
     :centered="true"
     :visible="visible"
+    :append-to-body="true"
     :close-on-click-modal="true"
     custom-class="ele-dialog-form"
     title="计划收货情况"
