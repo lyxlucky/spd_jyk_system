@@ -162,14 +162,12 @@ export default {
         {
           prop: 'def_no_pkg_code',
           label: '定数码',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 120
         },
         {
           prop: 'batch',
           label: '生产批号',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 90
         },
@@ -183,7 +181,6 @@ export default {
         {
           prop: 'Supplier_Name',
           label: '供应商',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 140
         }

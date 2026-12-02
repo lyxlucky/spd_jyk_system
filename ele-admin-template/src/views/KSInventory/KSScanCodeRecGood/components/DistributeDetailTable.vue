@@ -87,35 +87,30 @@ export default {
         {
           prop: 'Varietie_Code',
           label: '品种编码',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 130
         },
         {
           prop: 'Varietie_Name',
           label: '品种名称',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 192
         },
         {
           prop: 'Specification_Or_Type',
           label: '规格型号',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 160
         },
         {
           prop: 'Manufacturing_Ent_Name',
           label: '厂家',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 160
         },
         {
           prop: 'APPROVAL_NUMBER',
           label: '注册证号',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 140
         },
@@ -129,7 +124,7 @@ export default {
         {
           prop: 'PRICE',
           label: '价格',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 72,
           formatter: (row) => Number(row.PRICE).toFixed(2)
@@ -137,14 +132,14 @@ export default {
         {
           prop: 'KC_COUNT',
           label: '剩余库存',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 80
         },
         {
           prop: 'replenish_quantity',
           label: '收货数',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 72,
           fixed: 'right'

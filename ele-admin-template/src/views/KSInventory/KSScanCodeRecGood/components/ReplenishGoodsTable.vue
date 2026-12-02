@@ -80,7 +80,6 @@ export default {
         {
           prop: 'stock_out_distribute_number',
           label: '收货单号',
-          align: 'center',
           showOverflowTooltip: true,
           minWidth: 100
         },
@@ -113,14 +112,14 @@ export default {
         {
           prop: 'RK_COUNT',
           label: '入库数',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 64
         },
         {
           prop: 'KC_COUNT',
           label: '库存数',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 64
         },
