@@ -131,6 +131,19 @@
                   align="left"
                 />
                 <vxe-column
+                  field="DEPT_CODE"
+                  title="HIS计费科室编码"
+                  width="140"
+                  align="left"
+                />
+                <vxe-column
+                  field="DEPT_NAME"
+                  title="HIS计费科室名称"
+                  width="160"
+                  align="left"
+                  show-overflow="tooltip"
+                />
+                <vxe-column
                   field="DEPT_TWO_CODE"
                   title="SPD科室编码"
                   width="130"
