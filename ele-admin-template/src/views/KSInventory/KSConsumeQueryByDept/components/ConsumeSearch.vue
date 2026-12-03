@@ -7,96 +7,53 @@
       @keyup.enter.native="search"
       @submit.native.prevent
     >
-      <el-row :gutter="10" class="filter-row">
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.varietie" clearable placeholder="品种编码、品种全称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.ygCode" clearable placeholder="阳光产品码" />
-          </el-form-item>
-        </el-col>
-        <el-col v-if="showSupplier" :span="4">
-          <el-form-item>
-            <el-input v-model="where.supplier" clearable placeholder="请输入供应商搜索" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.manuEntName" clearable placeholder="请输入生产企业搜索" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.batch" clearable placeholder="请输入生产批号搜索" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.deptTwoName" clearable placeholder="请输入科室名称" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="10" class="filter-row">
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.DEPT_NAME" clearable placeholder="计费科室名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.SPDDEPTNAME" clearable placeholder="成本科室名称" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.highOrLow" clearable placeholder="请输入高低值" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.trade" clearable placeholder="请输入国产/进口" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.classificName" clearable placeholder="请输入分类属性" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.specType" clearable placeholder="请输入规格型号" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-row :gutter="10" class="filter-row">
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.Patient_Number" clearable placeholder="病患号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.Hospitalization_Number" clearable placeholder="住院号" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.def" clearable placeholder="请输入定数码" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="4">
-          <el-form-item>
-            <el-input v-model="where.Operate_Person" clearable placeholder="消耗人" />
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <div class="filter-row selects">
-        <span class="time-label">消耗类型</span>
+      <div class="keyword-fields">
         <el-form-item>
-          <el-select v-model="where.consumeType" clearable placeholder="消耗类型" style="width:140px">
+          <el-input v-model="where.varietie" clearable placeholder="品种编码、品种全称" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.ygCode" clearable placeholder="阳光产品码" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.specType" clearable placeholder="规格型号" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.batch" clearable placeholder="生产批号" />
+        </el-form-item>
+        <el-form-item v-if="showSupplier">
+          <el-input v-model="where.supplier" clearable placeholder="供应商" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.manuEntName" clearable placeholder="生产企业" />
+        </el-form-item>
+      </div>
+      <div class="keyword-fields">
+        <el-form-item>
+          <el-input v-model="where.deptTwoName" clearable placeholder="科室名称" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.DEPT_NAME" clearable placeholder="计费科室名称" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.SPDDEPTNAME" clearable placeholder="成本科室名称" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.Operate_Person" clearable placeholder="消耗人" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.Patient_Number" clearable placeholder="病患号" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.Hospitalization_Number" clearable placeholder="住院号" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.def" clearable placeholder="定数码" />
+        </el-form-item>
+      </div>
+      <div class="filter-row selects">
+        <el-form-item>
+          <span class="time-label">消耗类型</span>
+          <el-select v-model="where.consumeType" clearable placeholder="全部" style="width:128px">
             <el-option label="全部" value="" />
             <el-option label="条码扫码消耗" value="0" />
             <el-option label="RFID读码消耗" value="1" />
@@ -106,52 +63,78 @@
             <el-option label="超时默认消耗" value="5" />
           </el-select>
         </el-form-item>
-        <span class="time-label">是否防控物资</span>
         <el-form-item>
-          <el-select v-model="where.isProtect" clearable placeholder="是否防控物资" style="width:140px">
+          <span class="time-label">是否防控物资</span>
+          <el-select v-model="where.isProtect" clearable placeholder="全部" style="width:72px">
             <el-option label="全部" value="" />
             <el-option label="是" value="1" />
             <el-option label="否" value="0" />
           </el-select>
         </el-form-item>
-        <span class="time-label">高低值分类下级分类</span>
         <el-form-item>
-          <el-select v-model="where.highOrLowClassTwo" clearable placeholder="高低值分类下级分类" style="width:140px">
-            <el-option label="全部" value="" />
-            <el-option label="重点治理" value="1" />
-            <el-option label="非重点治理" value="2" />
-          </el-select>
+          <span class="time-label">高低值 / 治理分类</span>
+          <el-cascader
+            v-model="valueGovernance"
+            :options="valueGovernanceOptions"
+            popper-class="ks-consume-value-governance-dropdown"
+            clearable
+            aria-label="高低值 / 治理分类"
+            style="width: 128px"
+            @keyup.enter.native.stop
+          />
         </el-form-item>
-        <span class="time-label">第一批重点治理</span>
         <el-form-item>
+          <span class="time-label">第一批重点治理</span>
           <el-select
             v-model="where.THE_FIRST_BATCH_OF_KEY_CONSUMA"
             clearable
-            placeholder="第一批重点治理"
-            style="width:140px"
+            placeholder="全部"
+            style="width:72px"
           >
             <el-option label="全部" value="" />
             <el-option label="是" value="1" />
             <el-option label="否" value="0" />
           </el-select>
         </el-form-item>
-        <span v-if="showStzx" class="time-label">是否包含中心医院库存</span>
+        <el-form-item>
+          <span class="time-label">国产/进口</span>
+          <el-select v-model="where.trade" clearable placeholder="全部" style="width:72px">
+            <el-option label="全部" value="" />
+            <el-option label="国产" value="国产" />
+            <el-option label="进口" value="进口" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <span class="time-label">分类属性</span>
+          <el-select
+            v-model="where.classificName"
+            clearable
+            filterable
+            :loading="classificLoading"
+            placeholder="全部"
+            style="width:120px"
+          >
+            <el-option label="全部" value="" />
+            <el-option v-for="name in classificNames" :key="name" :label="name" :value="name" />
+          </el-select>
+        </el-form-item>
         <el-form-item v-if="showStzx">
-          <el-select v-model="where.stzx_state" placeholder="是否包含中心医院库存" style="width:140px">
+          <span class="time-label">是否包含中心医院库存</span>
+          <el-select v-model="where.stzx_state" style="width:80px">
             <el-option label="包含" value="1" />
             <el-option label="不包含" value="0" />
           </el-select>
         </el-form-item>
-        <span v-if="showStzx" class="time-label">是否包含中心医院高值库存</span>
         <el-form-item v-if="showStzx">
-          <el-select v-model="where.stzx_state_gz" placeholder="是否包含中心医院高值库存" style="width:160px">
+          <span class="time-label">是否包含中心医院高值库存</span>
+          <el-select v-model="where.stzx_state_gz" style="width:80px">
             <el-option label="包含" value="1" />
             <el-option label="不包含" value="0" />
           </el-select>
         </el-form-item>
-        <span v-if="showPdaScan" class="time-label">二级库</span>
         <el-form-item v-if="showPdaScan">
-          <el-select v-model="where.isPdaScan" clearable placeholder="二级库" style="width:120px">
+          <span class="time-label">二级库</span>
+          <el-select v-model="where.isPdaScan" clearable placeholder="全部" style="width:80px">
             <el-option label="全部" value="" />
             <el-option label="已出库" value="1" />
             <el-option label="未出库" value="2" />
@@ -237,6 +220,7 @@
       <el-row class="actions-row">
         <el-form-item class="ele-form-actions">
           <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
+          <el-button plain @click="reset">重置</el-button>
           <el-button
             v-permission="'export-KSConsumeQueryByDept-ksxhdc'"
             type="primary"
@@ -260,8 +244,21 @@
 </template>
 
 <script>
+import { getClassificPropOptions } from '@/api/Inventory/InventoryQueryNew';
 import { HOME_HP } from '@/config/setting';
 import { isHideDeptSup } from '../utils';
+
+const governanceOptions = [
+  { label: '全部', value: '' },
+  { label: '重点治理', value: '1' },
+  { label: '非重点治理', value: '2' }
+];
+
+const valueGovernanceOptions = [
+  { label: '全部', value: '' },
+  { label: '高值', value: '高值' },
+  { label: '低值', value: '低值' }
+].map((option) => ({ ...option, children: governanceOptions }));
 
 function defaultWhere() {
   return {
@@ -308,10 +305,26 @@ export default {
   },
   data() {
     return {
-      where: defaultWhere()
+      where: defaultWhere(),
+      valueGovernanceOptions,
+      classificNames: [],
+      classificLoading: false
     };
   },
+  created() {
+    this.loadClassificNames();
+  },
   computed: {
+    valueGovernance: {
+      get() {
+        return [this.where.highOrLow, this.where.highOrLowClassTwo];
+      },
+      set(selection) {
+        const [highOrLow = '', highOrLowClassTwo = ''] = selection || [];
+        this.where.highOrLow = highOrLow;
+        this.where.highOrLowClassTwo = highOrLowClassTwo;
+      }
+    },
     showStzx() {
       return HOME_HP === 'stzx';
     },
@@ -327,8 +340,24 @@ export default {
     }
   },
   methods: {
+    async loadClassificNames() {
+      this.classificLoading = true;
+      try {
+        const options = await getClassificPropOptions();
+        const names = options.map((item) => item.CLASSIFIC_NAME ?? item.Classific_Name);
+        this.classificNames = [...new Set(names.filter(Boolean))];
+      } catch {
+        this.$message.error('分类属性加载失败');
+      } finally {
+        this.classificLoading = false;
+      }
+    },
     search() {
       this.$emit('search', { ...this.where });
+    },
+    reset() {
+      this.where = defaultWhere();
+      this.search();
     },
     getWhere() {
       return { ...this.where };
@@ -346,26 +375,23 @@ export default {
   margin-bottom: 0;
 }
 
-.filter-row :deep(.el-col .el-form-item) {
+.keyword-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px 10px;
   margin-bottom: 8px;
 }
 
-.filter-row :deep(.el-col .el-form-item__content) {
-  width: 100%;
-  max-width: none !important;
-  margin-left: 0 !important;
-}
-
-.filter-row :deep(.el-col .el-input),
-.filter-row :deep(.el-col .el-select) {
-  width: 100%;
+.keyword-fields :deep(.el-form-item) {
+  min-width: 0;
+  margin: 0;
 }
 
 .selects {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 16px;
 }
 
 .selects :deep(.el-form-item) {
@@ -373,8 +399,14 @@ export default {
 }
 
 .selects :deep(.el-form-item__content) {
+  display: flex;
+  align-items: center;
   max-width: none !important;
   margin-left: 0 !important;
+}
+
+.selects .time-label {
+  margin-right: 6px;
 }
 
 .time-row {
@@ -420,5 +452,30 @@ export default {
 
 .ele-form-actions :deep(.el-button) {
   margin: 0;
+}
+</style>
+
+<style lang="scss">
+// Element UI renders the dropdown under body.
+.ks-consume-value-governance-dropdown {
+  .el-cascader-menu {
+    min-width: 88px;
+  }
+
+  .el-cascader-menu + .el-cascader-menu {
+    min-width: 116px;
+  }
+
+  .el-cascader-menu__wrap {
+    height: auto;
+    margin: 0 !important;
+    overflow: hidden;
+  }
+
+  .el-cascader-node {
+    height: 30px;
+    line-height: 30px;
+    padding-left: 8px;
+  }
 }
 </style>

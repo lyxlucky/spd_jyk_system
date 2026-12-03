@@ -30,10 +30,14 @@
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
       </el-form-item>
+      <el-form-item>
+        <el-button icon="el-icon-edit" @keyup.enter.native.stop @click="$emit('up-down')">上下限修改</el-button>
+      </el-form-item>
+      <el-form-item>
+        <el-button icon="el-icon-full-screen" @keyup.enter.native.stop @click="$emit('scan-inbound')">扫单入库</el-button>
+      </el-form-item>
     </el-form>
-    <div class="ks-query-action-row">
-      <el-button size="mini" icon="el-icon-edit" @click="$emit('up-down')">上下限修改</el-button>
-      <el-button size="mini" icon="el-icon-full-screen" @click="$emit('scan-inbound')">扫单入库</el-button>
+    <div v-if="canExportInventory || canExportExcel" class="ks-query-action-row">
       <el-button
         v-if="canExportInventory"
         size="mini"
@@ -112,7 +116,6 @@ export default {
   max-width: 100%;
   margin: 0;
   padding-bottom: 2px;
-  border-bottom: 1px solid #ebeef5;
 }
 
 .ks-query-filter-row >>> .el-form-item {
@@ -127,6 +130,7 @@ export default {
   gap: 4px 6px;
   width: 100%;
   padding-top: 4px;
+  border-top: 1px solid #ebeef5;
 }
 
 .ks-query-action-row >>> .el-button {

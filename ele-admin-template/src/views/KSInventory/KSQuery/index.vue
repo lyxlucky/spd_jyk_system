@@ -26,7 +26,7 @@
                 border
                 stripe
                 highlight-current-row
-                :toolbar="false"
+                :toolkit="['columns']"
                 :height="mainTableHeight"
                 :columns="mainColumns"
                 :datasource="mainDatasource"
@@ -37,7 +37,7 @@
                 @current-change="onMainRowChange"
               >
                 <template v-slot:lower="{ row }">
-                  <span :class="{ 'lower-warning': isLowerWarning(row) }">{{ row.Lower }}</span>
+                  <span :class="{ 'lower-warning': isLowerWarning(row) }">{{ formatQuantity(row.Lower) }}</span>
                 </template>
               </ele-pro-table>
             </div>
@@ -69,7 +69,8 @@
                 size="mini"
                 border
                 stripe
-                :toolbar="false"
+                :toolkit="['columns']"
+                tool-class="ks-query-detail-tools"
                 :height="detailTableHeight"
                 :columns="detailColumns"
                 :datasource="detailDatasource"
@@ -109,7 +110,7 @@ import MainSearch from './components/MainSearch.vue';
 import DetailSearch from './components/DetailSearch.vue';
 import UpDownDialog from './components/UpDownDialog.vue';
 import ScanInboundDialog from './components/ScanInboundDialog.vue';
-import { getMainColumns, getDetailColumns } from './columns';
+import { formatQuantity, getMainColumns, getDetailColumns } from './columns';
 import {
   fmtDate10,
   fmtUpShelfState,
@@ -167,6 +168,7 @@ export default {
     this.detailWhere = this.buildDefaultDetailWhere();
   },
   methods: {
+    formatQuantity,
     fmtDate10,
     fmtUpShelfState,
     fmtSettleState,
@@ -402,6 +404,25 @@ $muted: #606266;
 .ks-query-pane--bottom {
   flex: 1 1 54%;
   border-top: none;
+  position: relative;
+}
+
+.ks-query-pane--bottom ::v-deep .ele-pro-table.data-table {
+  position: static;
+}
+
+.ks-query-pane--bottom ::v-deep .ks-query-detail-tools {
+  position: absolute;
+  top: 1px;
+  right: 11px;
+  z-index: 8;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+
+  .ele-tool {
+    margin: 0;
+  }
 }
 
 .ks-query-pane__body {

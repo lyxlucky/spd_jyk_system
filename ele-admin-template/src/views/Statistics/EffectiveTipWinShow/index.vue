@@ -58,6 +58,7 @@
     <win-show-section
       ref="kcxq"
       title="库存效期（近6个月）"
+      inline-toolbar
       cache-key="EffectiveTipWinShowKcxq"
       :columns="invColsExpiry"
       :datasource="dsKcxq"

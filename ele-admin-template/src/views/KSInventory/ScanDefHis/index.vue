@@ -38,7 +38,7 @@
               size="mini"
               border
               stripe
-              :toolbar="false"
+              :toolkit="['columns']"
               :header-overflow-hidden="false"
               :height="tableHeight"
               :pageSize="pageSize"
@@ -276,7 +276,6 @@
             showOverflowTooltip: true
           }
         ],
-        toolbar: false,
         pageSize: 20,
         pageSizes: [10, 20, 50, 100, 9999999],
         pagerCount: 5,
