@@ -292,13 +292,15 @@ $muted: #606266;
   overflow: hidden;
 }
 
+/* 上区含查询栏：过小比例会在低分辨率下把主表体压没 */
 .ks-dept-plan-pane--top {
-  flex: 0 0 30%;
-  max-height: 34%;
+  flex: 0 0 40%;
+  max-height: 44%;
 }
 
 .ks-dept-plan-pane--bottom {
-  flex: 1 1 70%;
+  flex: 1 1 60%;
+  min-height: 0;
   border-top: none;
 }
 
@@ -451,9 +453,9 @@ $muted: #606266;
   overflow-x: auto;
 }
 
+/* 列宽按 columns 配置走，窄屏横向滚动，不要强行 100% 挤扁单元格 */
 .ks-dept-plan-page >>> .ele-pro-table .el-table,
 .ks-dept-plan-page >>> .data-table .el-table {
-  width: 100% !important;
-  min-width: 100%;
+  width: 100%;
 }
 </style>

@@ -102,6 +102,7 @@
 </template>
 
 <script>
+  import moment from 'moment';
   import { HOME_HP } from '@/config/setting';
   import {
     CreatList,
@@ -112,12 +113,12 @@
   import { hasExportPermission } from '../utils';
   import ProjectTypeDialog from './ProjectTypeDialog.vue';
 
-  // 默认不带日期，与旧版 ApplyPlan 一致；有日期时由接口对 End 做 +1 天包容当天
+  // 默认近三个月申领单；接口层会对 End 再 +1 天以包容当天记录
   const defaultWhere = () => ({
     SerachName: '',
     PlanNum: '',
-    Start: '',
-    End: '',
+    Start: moment().subtract(3, 'months').format('YYYY-MM-DD'),
+    End: moment().format('YYYY-MM-DD'),
     State: '-1',
     props: '',
     isTwoApp: ''

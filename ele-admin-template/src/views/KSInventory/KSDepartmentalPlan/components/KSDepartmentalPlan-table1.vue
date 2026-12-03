@@ -444,7 +444,12 @@
       },
       /* 表格数据源 */
       datasource({ page, limit, where, order }) {
-        where = this.getSearchWhere(where);
+        // 首查 where 常为空，回落到搜索栏默认条件（近三个月申领开始/结束）
+        const searchWhere = this.$refs.search?.where || {};
+        where = this.getSearchWhere({
+          ...searchWhere,
+          ...(where || {})
+        });
         this.lastWhere = where;
         let data = SerachPlanList({ page, limit, where, order }).then((res) => {
           var tData = {
@@ -802,32 +807,19 @@
   white-space: normal;
 }
 
+/* 查询单行；放不下横向滚动，避免换行把上区表体继续压矮 */
 .ks-dept-plan-main >>> .ele-form-search.el-form--inline {
   display: flex !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   align-items: center;
   width: 100%;
   max-width: 100%;
+  overflow-x: auto;
 }
 
 .ks-dept-plan-main >>> .ele-form-search .el-form-item {
   flex-shrink: 0;
-  margin-bottom: 6px;
-}
-
-.ks-dept-plan-main >>> .ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
-}
-
-.ks-dept-plan-main >>> .ele-form-actions .el-form-item__content {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px;
-  width: 100% !important;
-  max-width: 100% !important;
+  margin-bottom: 0;
 }
 
 .ks-dept-plan-main > .spd-panel--search {
