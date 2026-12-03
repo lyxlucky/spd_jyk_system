@@ -104,13 +104,28 @@ export default {
       }
     };
   },
+  watch: {
+    'form.upper'() {
+      if (this.visible && this.$refs.formRef) {
+        this.$refs.formRef.validateField('lower');
+      }
+    },
+    'form.IS_HIS_CAN_NULL'(val) {
+      if (val !== '1') {
+        this.form.HIS_CAN_NULL_STATR_TIME = '';
+        if (this.$refs.formRef) {
+          this.$refs.formRef.clearValidate('HIS_CAN_NULL_STATR_TIME');
+        }
+      }
+    }
+  },
   methods: {
     open(task, packages) {
       this.task = { ...task };
       this.packages = [...packages];
       this.form = initialForm();
       this.visible = true;
-      this.$nextTick(() => this.$refs.formRef.clearValidate());
+      this.$nextTick(() => this.$refs.formRef && this.$refs.formRef.clearValidate());
     },
     beforeClose(done) { if (!this.submitLoading) done(); },
     resetDialog() {
