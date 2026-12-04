@@ -152,13 +152,14 @@
     setHomeComponents,
     setPageTabs
   } from '@/utils/page-tab-util';
-  import {
-    getRecentMenus,
-    pushRecentMenu,
-    buildRecentMenuGroup,
-    RECENT_MENU_GO_PREFIX,
-    RECENT_MENUS_CHANGED
-  } from '@/utils/recent-menu-util';
+  // 最近使用已停用
+  // import {
+  //   getRecentMenus,
+  //   pushRecentMenu,
+  //   buildRecentMenuGroup,
+  //   RECENT_MENU_GO_PREFIX,
+  //   RECENT_MENUS_CHANGED
+  // } from '@/utils/recent-menu-util';
   import { isSvgIcon } from '@/utils/menu-icon';
 
   export default {
@@ -179,8 +180,8 @@
         LAYOUT_PATH,
         REDIRECT_PATH,
         // 是否全屏
-        fullscreen: false,
-        recentMenus: []
+        fullscreen: false
+        // recentMenus: []
       };
     },
     computed: {
@@ -192,11 +193,12 @@
       locale() {
         return this.$i18n.locale;
       },
-      // 「最近使用」放最后，避免抢业务菜单的路由匹配
+      // 最近使用已停用，侧栏只保留业务菜单
       menus() {
         const base = this.stripHomeShortcut(this.$store.state.user.menus || []);
-        const group = buildRecentMenuGroup(this.recentMenus);
-        return group ? [...base, group] : base;
+        // const group = buildRecentMenuGroup(this.recentMenus);
+        // return group ? [...base, group] : base;
+        return base;
       },
       isHomePage() {
         return this.$route.path === HOME_PATH;
@@ -205,14 +207,14 @@
       ...mapGetters(['theme'])
     },
     watch: {
-      $route: {
-        immediate: true,
-        handler(to, from) {
-          this.recordRecentMenu(to);
-          // 最近使用：停在该目录
-          this.keepRecentMenuGroupIfNeeded(to, from);
-        }
-      },
+      // 最近使用已停用：不再随路由记录菜单
+      // $route: {
+      //   immediate: true,
+      //   handler(to, from) {
+      //     this.recordRecentMenu(to);
+      //     this.keepRecentMenuGroupIfNeeded(to, from);
+      //   }
+      // },
       // 切布局时重绑菜单联动
       'theme.layoutStyle': {
         immediate: true,
@@ -230,14 +232,15 @@
       }
     },
     created() {
-      this.syncRecentMenus();
-      this.$bus.$on(RECENT_MENUS_CHANGED, this.syncRecentMenus);
+      // 最近使用已停用
+      // this.syncRecentMenus();
+      // this.$bus.$on(RECENT_MENUS_CHANGED, this.syncRecentMenus);
     },
     mounted() {
       this.rebindNavLinkage(this.theme.layoutStyle);
     },
     beforeDestroy() {
-      this.$bus.$off(RECENT_MENUS_CHANGED, this.syncRecentMenus);
+      // this.$bus.$off(RECENT_MENUS_CHANGED, this.syncRecentMenus);
       this.unbindTopNavLinkage();
       this.unbindSideNavLinkage();
       document.body.classList.remove('spd-preset');
@@ -365,32 +368,32 @@
         this._sideEl = null;
         this._onSideClick = null;
       },
-      syncRecentMenus(list) {
-        this.recentMenus =
-          list || getRecentMenus(this.$store.state.user.info);
-      },
-      recordRecentMenu(route) {
-        const userInfo = this.$store.state.user.info;
-        const menus = this.$store.state.user.menus || [];
-        this.recentMenus = pushRecentMenu(route, userInfo, menus);
-        this.$bus.$emit(RECENT_MENUS_CHANGED, this.recentMenus);
-      },
-      // 从「最近使用」进入时，一级目录停在该项
-      keepRecentMenuGroupIfNeeded(_to, from) {
-        if (!from?.path?.startsWith(RECENT_MENU_GO_PREFIX)) {
-          return;
-        }
-        this.$nextTick(() => {
-          const layout = this.$refs.proLayout;
-          if (!layout || this.theme.layoutStyle !== 'mix') {
-            return;
-          }
-          layout.headMenuActive = '/__recent_menus__';
-          if (typeof layout.splitMenuData === 'function') {
-            layout.splitMenuData();
-          }
-        });
-      },
+      // 最近使用已停用
+      // syncRecentMenus(list) {
+      //   this.recentMenus =
+      //     list || getRecentMenus(this.$store.state.user.info);
+      // },
+      // recordRecentMenu(route) {
+      //   const userInfo = this.$store.state.user.info;
+      //   const menus = this.$store.state.user.menus || [];
+      //   this.recentMenus = pushRecentMenu(route, userInfo, menus);
+      //   this.$bus.$emit(RECENT_MENUS_CHANGED, this.recentMenus);
+      // },
+      // keepRecentMenuGroupIfNeeded(_to, from) {
+      //   if (!from?.path?.startsWith(RECENT_MENU_GO_PREFIX)) {
+      //     return;
+      //   }
+      //   this.$nextTick(() => {
+      //     const layout = this.$refs.proLayout;
+      //     if (!layout || this.theme.layoutStyle !== 'mix') {
+      //       return;
+      //     }
+      //     layout.headMenuActive = '/__recent_menus__';
+      //     if (typeof layout.splitMenuData === 'function') {
+      //       layout.splitMenuData();
+      //     }
+      //   });
+      // },
       /* 侧栏折叠切换 */
       updateCollapse(value) {
         this.$store.dispatch('theme/setCollapse', value);

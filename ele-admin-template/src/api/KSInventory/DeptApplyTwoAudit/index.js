@@ -54,6 +54,7 @@ function buildQueryParams(where = {}) {
   return {
     PLAN_NUMBER: where.PLAN_NUMBER ?? '',
     VARIETIE_NAME: where.VARIETIE_NAME ?? '',
+    VARIETIE_CODE_NEW: where.VARIETIE_CODE_NEW ?? '',
     DEPT_TWO_NAME: where.DEPT_TWO_NAME ?? '',
     SENCOND_APP_STATE: where.SENCOND_APP_STATE ?? '',
     StartTime: where.StartTime ?? '',

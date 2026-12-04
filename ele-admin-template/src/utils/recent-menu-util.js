@@ -1,5 +1,6 @@
 /**
- * 最近使用菜单（按用户隔离，存 localStorage）
+ * 最近使用菜单（已停用，调用处已注释）。
+ * 按用户隔离，存 localStorage。
  */
 import { HOME_PATH, LAYOUT_PATH, REDIRECT_PATH, WHITE_LIST } from '@/config/setting';
 import { resolveMenuIcon } from '@/utils/menu-icon';
@@ -67,6 +68,12 @@ export function toRecentGoPath(realPath) {
 
 function getUserKey(userInfo) {
   const id =
+    userInfo?.ID ||
+    userInfo?.Id ||
+    userInfo?.id ||
+    userInfo?.UserName ||
+    userInfo?.userName ||
+    userInfo?.username ||
     userInfo?.User_Code ||
     userInfo?.user_code ||
     userInfo?.UserCode ||
@@ -91,6 +98,26 @@ function readAll() {
 
 function writeAll(data) {
   localStorage.setItem(RECENT_MENU_STORE_NAME, JSON.stringify(data));
+}
+
+/** 侧栏当前目录，和最近使用一样不能带到下一个账号 */
+const ACTIVE_MENU_GROUP_KEY = 'SPD_ACTIVE_MENU_GROUP';
+
+/**
+ * 退出、打开登录页时清掉上一账号的菜单缓存。
+ * 整份删除：取账号字段对不上时所有人会写进同一份，只删当前 key 清不干净。
+ */
+export function clearRecentMenus() {
+  try {
+    localStorage.removeItem(RECENT_MENU_STORE_NAME);
+  } catch (e) {
+    /* 存不下就忽略 */
+  }
+  try {
+    sessionStorage.removeItem(ACTIVE_MENU_GROUP_KEY);
+  } catch (e) {
+    /* 存不下就忽略 */
+  }
 }
 
 function saveUserList(userInfo, list) {
