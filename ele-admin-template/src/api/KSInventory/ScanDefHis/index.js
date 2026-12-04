@@ -59,6 +59,19 @@ export async function delScanDef(data) {
     }
 }
 
+export async function unlockScanDef(data) {
+    var data2 = {};
+    data2.Token = sessionStorage.getItem(TOKEN_STORE_NAME);
+    data2.DEF_NO_PKG_CODE = data.defNoPkgCode ? data.defNoPkgCode : '';
+    var rep = formdataify(data2);
+    const res = await request.post('/DeptConsume/unlockScanDef', rep);
+    if (res.data.code == 200) {
+        return res.data;
+    } else {
+        return Promise.reject(new Error(res.data.msg));
+    }
+}
+
 export async function spdScanConsume(data) {
     var data2 = {};
     data2.idJosn = data.idJosn ? data.idJosn : '';
