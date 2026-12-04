@@ -39,17 +39,19 @@
         </template>
         <template v-slot:deptNames="{ row }">{{ formatDeptNames(row.userDept) }}</template>
         <template v-slot:action="{ row }">
-          <el-button type="text" size="mini" @click="openPassword(row)">修改密码</el-button>
-          <el-button type="text" size="mini" @click="openEdit(row)">编辑资料</el-button>
-          <el-button type="text" size="mini" @click="openGroup(row)">分配权限组</el-button>
-          <el-button type="text" size="mini" @click="openGroupAuth(row)">分配组内权限</el-button>
-          <el-button type="text" size="mini" @click="openDept(row)">分配科室</el-button>
-          <el-button type="text" size="mini" @click="openVarType(row)">分配耗材类别</el-button>
-          <el-button type="text" size="mini" @click="openStorage(row)">分配院区</el-button>
-          <el-button type="text" size="mini" @click="openDeptArea(row)">分配科室库区</el-button>
-          <el-popconfirm title="确定删除此用户吗？" @confirm="handleDelete(row)">
-            <el-button slot="reference" type="text" size="mini" class="text-danger">删除</el-button>
-          </el-popconfirm>
+          <div class="um-actions">
+            <el-button type="text" size="mini" @click="openPassword(row)">修改密码</el-button>
+            <el-button type="text" size="mini" @click="openEdit(row)">编辑资料</el-button>
+            <el-button type="text" size="mini" @click="openGroup(row)">分配权限组</el-button>
+            <el-button type="text" size="mini" @click="openGroupAuth(row)">分配组内权限</el-button>
+            <el-button type="text" size="mini" @click="openDept(row)">分配科室</el-button>
+            <el-button type="text" size="mini" @click="openVarType(row)">分配耗材类别</el-button>
+            <el-button type="text" size="mini" @click="openStorage(row)">分配院区</el-button>
+            <el-button type="text" size="mini" @click="openDeptArea(row)">分配科室库区</el-button>
+            <el-popconfirm title="确定冻结此用户吗？" @confirm="handleDelete(row)">
+              <el-button slot="reference" type="text" size="mini" class="text-danger">冻结</el-button>
+            </el-popconfirm>
+          </div>
         </template>
       </ele-pro-table>
     </el-card>
@@ -168,7 +170,14 @@ export default {
         { label: '备注', prop: 'MARK', minWidth: 110, showOverflowTooltip: true },
         { label: '最近登录时间', prop: 'UPDATE_TIME', width: 150 },
         { label: '最近登录IP', prop: 'CREATE_IP', width: 120 },
-        { label: '操作', width: 520, fixed: 'right', slot: 'action' }
+        {
+          label: '操作',
+          width: 760,
+          fixed: 'right',
+          slot: 'action',
+          className: 'allow-wrap',
+          showOverflowTooltip: false
+        }
       ]
     };
   },
@@ -232,10 +241,15 @@ export default {
     async handleDelete(row) {
       try {
         const msg = await delUserByID(row.ID);
-        this.$message.success(msg || '删除成功');
+        const text = typeof msg === 'string' ? msg : '';
+        if (text.includes('失败') || text.includes('登录失效')) {
+          this.$message.error(text);
+          return;
+        }
+        this.$message.success('冻结成功');
         this.reload();
       } catch (e) {
-        this.$message.error(e.message || '删除失败');
+        this.$message.error(e.message || '冻结失败');
       }
     },
     async handleExport() {
@@ -275,5 +289,26 @@ export default {
 }
 .text-danger {
   color: #f56c6c;
+}
+.um-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  white-space: normal;
+  line-height: 22px;
+}
+.um-actions > * {
+  flex-shrink: 0;
+}
+.um-users-page ::v-deep td.allow-wrap > .cell {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: keep-all;
+}
+.um-actions ::v-deep .el-button--text {
+  margin-left: 0;
+  margin-right: 8px;
+  padding: 0;
 }
 </style>
