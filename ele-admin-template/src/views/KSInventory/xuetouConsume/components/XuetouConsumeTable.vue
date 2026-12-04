@@ -1,158 +1,99 @@
 <template>
-  <div>
-    <!-- 查询条件区域 -->
-    <el-card shadow="never" style="margin-bottom: 8px;" :body-style="{ padding: '10px 12px' }">
-      <el-form :model="where" size="small" label-width="110px">
-        <el-row :gutter="12">
-          <el-col :span="6">
-            <el-form-item label="病人姓名:">
-              <el-input v-model="where.PatientName" placeholder="" clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="床号:">
-              <el-input v-model="where.BedNumber" placeholder="" clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="耗材名称/规格:">
-              <el-input v-model="where.ConsumeableName" placeholder="" clearable />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="品种/计费编码:">
-              <el-input v-model="where.ChargeCode" placeholder="" clearable />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="12">
-          <el-col :span="3">
-            <el-form-item label="是否确认:">
-              <el-select v-model="where.IsTransfer" clearable @change="reload">
-                <el-option label="全部" value="" />
-                <el-option label="未确认" value="0" />
-                <el-option label="已确认" value="1" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="含有计费编码:">
-              <el-select v-model="where.HasChargeCode" clearable @change="reload">
-                <el-option label="是" value="1" />
-                <el-option label="全部" value="" />
-                <el-option label="否" value="0" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="3">
-            <el-form-item label="排班时段:">
-              <el-select v-model="where.ScheduleShift" clearable @change="reload">
-                <el-option label="全部" value="" />
-                <el-option label="早班" value="1" />
-                <el-option label="中班" value="2" />
-                <el-option label="晚班" value="3" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="排班开始:">
-              <el-date-picker
-                v-model="where.TYPESETTING_DATE_START"
-                type="date"
-                placeholder="起始"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="6">
-            <el-form-item label="-">
-              <el-date-picker
-                v-model="where.TYPESETTING_DATE_END"
-                type="date"
-                placeholder="结束"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="12">
-          <el-col :span="5">
-            <el-form-item label="血透创建开始:">
-              <el-date-picker
-                v-model="where.HD_CREATE_TIME_START"
-                type="date"
-                placeholder="起始"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
-            <el-form-item label="-">
-              <el-date-picker
-                v-model="where.HD_CREATE_TIME_END"
-                type="date"
-                placeholder="结束"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
-            <el-form-item label="SPD转单开始:">
-              <el-date-picker
-                v-model="where.SL_CREATE_TIME_START"
-                type="date"
-                placeholder="起始"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="4">
-            <el-form-item label="-">
-              <el-date-picker
-                v-model="where.SL_CREATE_TIME_END"
-                type="date"
-                placeholder="结束"
-                value-format="yyyy-MM-dd"
-                clearable
-                style="width: 140px"
-              />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="">
-              <el-button type="primary" size="small" icon="el-icon-search" @click="reload">查询</el-button>
-              <el-button type="success" size="small" icon="el-icon-download" @click="handleExport">导出</el-button>
-              <el-button type="warning" size="small" icon="el-icon-check" @click="handleConfirmUse">确认使用</el-button>
-              <el-button type="info" size="small" icon="el-icon-document" @click="showDialysisRecords = true">医嘱记录</el-button>
-              <el-button type="primary" size="small" icon="el-icon-user" @click="handleBindPatient">绑定其他患者使用</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-    </el-card>
+  <div class="xuetou-consume">
+    <section class="spd-panel spd-panel--search">
+      <div class="spd-panel__head">查询条件</div>
+      <el-form :model="where" :inline="true" size="mini" class="spd-panel__body" @submit.native.prevent>
+        <div class="filter-row text-filters">
+          <el-form-item label="病人姓名">
+            <el-input v-model="where.PatientName" clearable />
+          </el-form-item>
+          <el-form-item label="床号">
+            <el-input v-model="where.BedNumber" clearable />
+          </el-form-item>
+          <el-form-item label="耗材名称/规格">
+            <el-input v-model="where.ConsumeableName" clearable />
+          </el-form-item>
+          <el-form-item label="品种/计费编码">
+            <el-input v-model="where.ChargeCode" clearable />
+          </el-form-item>
+        </div>
 
-    <!-- 表格区域 -->
-    <ele-pro-table
-      ref="table"
-      :columns="columns"
-      :datasource="datasource"
-      :selection.sync="selection"
-      height="calc(100vh - 280px)"
-    >
-      <template v-slot:action="{ row }">
-        <el-button type="primary" size="mini" @click="openBindDialog(row)">查看使用医嘱</el-button>
-      </template>
-    </ele-pro-table>
+        <div class="filter-row date-filters">
+          <el-form-item v-for="filter in dateFilters" :key="filter.start" :label="filter.label">
+            <div class="date-pair">
+              <el-date-picker
+                v-model="where[filter.start]"
+                type="date"
+                placeholder="起始日期"
+                value-format="yyyy-MM-dd"
+                :aria-label="filter.label + '起始日期'"
+                clearable
+              />
+              <span aria-hidden="true">至</span>
+              <el-date-picker
+                v-model="where[filter.end]"
+                type="date"
+                placeholder="结束日期"
+                value-format="yyyy-MM-dd"
+                :aria-label="filter.label + '结束日期'"
+                clearable
+              />
+            </div>
+          </el-form-item>
+        </div>
+
+        <div class="filter-row">
+          <el-form-item label="是否确认">
+            <el-select v-model="where.IsTransfer" clearable @change="reload">
+              <el-option label="全部" value="" />
+              <el-option label="未确认" value="0" />
+              <el-option label="已确认" value="1" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="含有计费编码">
+            <el-select v-model="where.HasChargeCode" clearable @change="reload">
+              <el-option label="是" value="1" />
+              <el-option label="全部" value="" />
+              <el-option label="否" value="0" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="排班时段">
+            <el-select v-model="where.ScheduleShift" clearable @change="reload">
+              <el-option label="全部" value="" />
+              <el-option label="早班" value="1" />
+              <el-option label="中班" value="2" />
+              <el-option label="晚班" value="3" />
+            </el-select>
+          </el-form-item>
+          <div class="filter-actions">
+            <el-button type="primary" icon="el-icon-search" @click="reload">查询</el-button>
+            <el-button icon="el-icon-download" @click="handleExport">导出</el-button>
+            <el-button type="warning" plain icon="el-icon-check" @click="handleConfirmUse">确认使用</el-button>
+            <el-button icon="el-icon-document" @click="showDialysisRecords = true">医嘱记录</el-button>
+            <el-button type="primary" plain icon="el-icon-user" @click="handleBindPatient">绑定其他患者使用</el-button>
+          </div>
+        </div>
+      </el-form>
+    </section>
+
+    <section class="spd-panel spd-table-panel">
+      <div class="spd-panel__head">血透绑定消耗列表</div>
+      <div class="spd-table-panel__wrap">
+        <ele-pro-table
+          ref="table"
+          :columns="columns"
+          :datasource="datasource"
+          :selection.sync="selection"
+          size="mini"
+          height="max(320px, calc(100vh - 350px))"
+          cache-key="XuetouConsumeTable"
+        >
+          <template v-slot:action="{ row }">
+            <el-button type="text" size="mini" @click="openBindDialog(row)">查看使用医嘱</el-button>
+          </template>
+        </ele-pro-table>
+      </div>
+    </section>
 
     <BindConsumeDialog
       v-if="showBindDialog"
@@ -203,6 +144,11 @@ export default {
         SL_CREATE_TIME_END: '',
         IdCard: ''
       },
+      dateFilters: [
+        { label: '排班日期', start: 'TYPESETTING_DATE_START', end: 'TYPESETTING_DATE_END' },
+        { label: '血透创建日期', start: 'HD_CREATE_TIME_START', end: 'HD_CREATE_TIME_END' },
+        { label: 'SPD转单日期', start: 'SL_CREATE_TIME_START', end: 'SL_CREATE_TIME_END' }
+      ],
       selection: [],
       showBindDialog: false,
       showDialysisRecords: false,
@@ -210,8 +156,8 @@ export default {
       currentId: '',
       currentOperateNumber: '',
       columns: [
-        { type: 'selection', align: 'center' },
-        { label: '操作', minWidth: 140, align: 'center', slot: 'action' },
+        { columnKey: 'selection', type: 'selection', align: 'center' },
+        { columnKey: 'action', label: '操作', width: 110, align: 'center', slot: 'action' },
         { prop: 'PATIENT_NAME', label: '病人姓名', minWidth: 100, align: 'center' },
         { prop: 'BED_NUMBER', label: '床号', minWidth: 80, align: 'center' },
         {
@@ -224,12 +170,12 @@ export default {
         { prop: 'VARIETIE_CODE_NEW', label: '品种编码', width: 132, showOverflowTooltip: true },
         { prop: 'CHARGE_CODE', label: '计费编码', minWidth: 100, align: 'center' },
         { prop: 'VARIETIE_NAME', label: '品种名称', minWidth: 192, showOverflowTooltip: true },
-        { prop: 'HIS_CONSUMEABLE_NAME', label: '血透系统耗材名称', minWidth: 140 },
+        { prop: 'HIS_CONSUMEABLE_NAME', label: '血透系统耗材名称', minWidth: 140, showOverflowTooltip: true },
         { prop: 'SPECIFICATION_OR_TYPE', label: '规格型号', minWidth: 160, showOverflowTooltip: true },
         { prop: 'MANUFACTURING_ENT_NAME', label: '生产企业', minWidth: 208, showOverflowTooltip: true },
-        { prop: 'QUANTITY', label: '排班申请数量', minWidth: 120, align: 'center' },
-        { prop: 'SL_QTY', label: '配送数量', minWidth: 80, align: 'center' },
-        { prop: 'USE_QTY', label: '消耗数量', minWidth: 80, align: 'center' },
+        { prop: 'QUANTITY', label: '排班申请数量', minWidth: 120, align: 'right' },
+        { prop: 'SL_QTY', label: '配送数量', minWidth: 80, align: 'right' },
+        { prop: 'USE_QTY', label: '消耗数量', minWidth: 80, align: 'right' },
         {
           prop: 'HD_CREATE_TIME',
           label: '血透创建时间',
@@ -394,3 +340,62 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.xuetou-consume {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filter-row,
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.filter-row .el-form-item {
+  display: flex;
+  margin-right: 0;
+}
+
+.filter-row >>> .el-form-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.text-filters .el-form-item {
+  flex: 1 1 220px;
+}
+
+.date-filters .el-form-item {
+  flex: 1 1 355px;
+}
+
+.date-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.date-pair .el-date-editor {
+  flex: 1;
+  width: 0;
+}
+
+.filter-row .el-select {
+  width: 88px;
+}
+
+.filter-actions {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.filter-actions .el-button + .el-button {
+  margin-left: 0;
+}
+</style>

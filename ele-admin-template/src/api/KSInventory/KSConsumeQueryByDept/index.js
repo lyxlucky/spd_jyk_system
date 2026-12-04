@@ -34,6 +34,7 @@ export function buildSearchParams(where = {}, page = 1, size = 20, sort = {}, de
     page,
     size,
     varietie: where.varietie || '',
+    chargingCode: where.chargingCode?.trim() || '',
     ygCode: where.ygCode || '',
     supplier: where.supplier || '',
     batch: where.batch || '',

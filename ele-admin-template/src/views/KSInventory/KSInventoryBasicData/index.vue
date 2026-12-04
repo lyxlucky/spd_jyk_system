@@ -17,7 +17,7 @@
             size="mini"
             border
             stripe
-            :toolbar="false"
+            :toolkit="['columns']"
             :header-overflow-hidden="false"
             :height="tableHeight"
             :pageSize="pageSize"
@@ -139,7 +139,7 @@
             columnKey: 'index',
             type: 'index',
             width: 45,
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             fixed: 'left'
           },
@@ -347,7 +347,6 @@
             fixed: 'right'
           }
         ],
-        toolbar: false,
         tableHeight: 'calc(100vh - 330px)',
         pageSize: 20,
         pageSizes: [10, 20, 50, 100, 9999999],
