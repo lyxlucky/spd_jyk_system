@@ -42,7 +42,7 @@
           :needPage="false"
           :height="tableHeight"
           :full-height="fsHeight"
-          cache-key="KSDepartmentalPlanMainTable"
+          cache-key="KSDepartmentalPlanMainTable_v2"
           @fullscreen-change="onTableFullscreen"
           @current-change="onCurrentChange"
         >
@@ -184,7 +184,7 @@
     createApplyDateExcel,
     stzxMonthPlanJYPrint
   } from '@/api/KSInventory/KSDepartmentalPlan';
-  import { openExcelFile } from '../utils';
+  import { openExcelFile, formatPlanDateTime } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
   import { exportToExcel } from '@/utils/excel-util';
   import tableFullscreen from '@/mixins/table-fullscreen';
@@ -324,7 +324,24 @@
             showOverflowTooltip: true,
             width: 160,
             formatter: (row, column, cellValue) => {
-              return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
+              return formatPlanDateTime(cellValue);
+            }
+          },
+          {
+            prop: 'TOEXAMINEMAN',
+            label: '审核人',
+            align: 'center',
+            showOverflowTooltip: true,
+            minWidth: 80
+          },
+          {
+            prop: 'Toexamine_Time',
+            label: '审核时间',
+            align: 'center',
+            showOverflowTooltip: true,
+            width: 160,
+            formatter: (row, column, cellValue) => {
+              return formatPlanDateTime(cellValue);
             }
           },
           {
@@ -341,7 +358,7 @@
             showOverflowTooltip: true,
             width: 160,
             formatter: (row, column, cellValue) => {
-              return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
+              return formatPlanDateTime(cellValue);
             }
           },
           {
@@ -511,9 +528,18 @@
             excelConfig: {
               width: 20,
               formatter: (row, column, cellValue) => {
-                return cellValue
-                  ? this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss')
-                  : '';
+                return formatPlanDateTime(cellValue);
+              }
+            }
+          },
+          { prop: 'TOEXAMINEMAN', label: '审核人' },
+          {
+            prop: 'Toexamine_Time',
+            label: '审核时间',
+            excelConfig: {
+              width: 20,
+              formatter: (row, column, cellValue) => {
+                return formatPlanDateTime(cellValue);
               }
             }
           },
@@ -524,9 +550,7 @@
             excelConfig: {
               width: 20,
               formatter: (row, column, cellValue) => {
-                return cellValue
-                  ? this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss')
-                  : '';
+                return formatPlanDateTime(cellValue);
               }
             }
           },
@@ -754,7 +778,7 @@
       }
     },
     created() {
-      localStorage.setItem('KSDepartmentalPlanMainTableSize', JSON.stringify('mini'));
+      localStorage.setItem('KSDepartmentalPlanMainTable_v2Size', JSON.stringify('mini'));
       if (this.showStzxPrint) {
         const actionCol = this.columns.find((col) => col.columnKey === 'action');
         if (actionCol) actionCol.width = 360;
