@@ -130,7 +130,15 @@ export async function uploadVarPic(data) {
   fd.append('START_TIME', data.startTime || '0001-01-01');
   fd.append('END_TIME', data.endTime || '9999-01-01');
   if (data.file) {
-    fd.append('FILE', data.file);
+    // 院端/网关对 multipart 中文 filename 会 ERR_CONNECTION_RESET；落盘名本不用原名
+    const raw = data.file.name || 'upload.bin';
+    const m = raw.match(/(\.[A-Za-z0-9]+)$/i);
+    const ext = m ? m[1].toLowerCase() : '';
+    const safeName =
+      /^[\x20-\x7E]+$/.test(raw) && raw.indexOf('"') < 0 && raw.indexOf('\\') < 0
+        ? raw
+        : `upload_${Date.now()}${ext}`;
+    fd.append('FILE', data.file, safeName);
   }
   const res = await request.post('/BtbGetVarietie/UploadVarPic', fd, {
     headers: { 'Content-Type': 'multipart/form-data' },
