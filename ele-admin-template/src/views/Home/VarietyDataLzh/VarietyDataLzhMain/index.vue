@@ -13,7 +13,7 @@
       :columns="tableColumns"
       :datasource="datasource"
       :selection.sync="selection"
-      cache-key="varietyDataLzhMainTableV3"
+      cache-key="varietyDataLzhMainTableV4"
       @current-change="onCurrentChange"
     >
       <template v-slot:toolbar>
@@ -980,6 +980,16 @@ export default {
             if (v == '4') return '设备耗材';
             return v ?? '';
           }
+        },
+        {
+          prop: 'Classific_Properties',
+          label: '耗材/试剂',
+          minWidth: 90,
+          align: 'center',
+          formatter: (row, _c, v) =>
+            String(v ?? row?.CLASSIFIC_PROPERTIES ?? '').trim() === '2'
+              ? '试剂'
+              : '耗材'
         },
         {
           prop: 'HIGH_OR_LOW_CLASS_TWO',
