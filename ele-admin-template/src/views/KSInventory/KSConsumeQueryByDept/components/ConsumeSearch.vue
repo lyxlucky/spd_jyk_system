@@ -12,23 +12,18 @@
           <el-input v-model="where.varietie" clearable placeholder="品种编码、品种全称" />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="where.ygCode" clearable placeholder="阳光产品码" />
-        </el-form-item>
-        <el-form-item>
           <el-input v-model="where.specType" clearable placeholder="规格型号" />
         </el-form-item>
         <el-form-item>
           <el-input v-model="where.batch" clearable placeholder="生产批号" />
         </el-form-item>
-        <el-form-item v-if="showSupplier">
-          <el-input v-model="where.supplier" clearable placeholder="供应商" />
-        </el-form-item>
         <el-form-item>
           <el-input v-model="where.manuEntName" clearable placeholder="生产企业" />
         </el-form-item>
-      </div>
-      <div class="keyword-fields">
-        <el-form-item>
+        <el-form-item v-if="showSupplier">
+          <el-input v-model="where.supplier" clearable placeholder="供应商" />
+        </el-form-item>
+        <el-form-item class="dept-keyword">
           <el-input v-model="where.deptTwoName" clearable placeholder="科室名称" />
         </el-form-item>
         <el-form-item>
@@ -38,7 +33,13 @@
           <el-input v-model="where.SPDDEPTNAME" clearable placeholder="成本科室名称" />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="where.Operate_Person" clearable placeholder="消耗人" />
+          <el-input v-model="where.chargingCode" clearable placeholder="计费编码" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.ygCode" clearable placeholder="阳光产品码" />
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="where.def" clearable placeholder="定数码" />
         </el-form-item>
         <el-form-item>
           <el-input v-model="where.Patient_Number" clearable placeholder="病患号" />
@@ -47,7 +48,7 @@
           <el-input v-model="where.Hospitalization_Number" clearable placeholder="住院号" />
         </el-form-item>
         <el-form-item>
-          <el-input v-model="where.def" clearable placeholder="定数码" />
+          <el-input v-model="where.Operate_Person" clearable placeholder="消耗人" />
         </el-form-item>
       </div>
       <div class="filter-row selects">
@@ -263,6 +264,7 @@ const valueGovernanceOptions = [
 function defaultWhere() {
   return {
     varietie: '',
+    chargingCode: '',
     ygCode: '',
     supplier: '',
     batch: '',
@@ -377,7 +379,7 @@ export default {
 
 .keyword-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px 10px;
   margin-bottom: 8px;
 }
@@ -385,6 +387,10 @@ export default {
 .keyword-fields :deep(.el-form-item) {
   min-width: 0;
   margin: 0;
+}
+
+.dept-keyword {
+  grid-column: 6;
 }
 
 .selects {
