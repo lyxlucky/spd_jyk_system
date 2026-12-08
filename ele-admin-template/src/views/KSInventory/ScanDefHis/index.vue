@@ -30,7 +30,6 @@
       </div>
       <div class="scan-def-his-pane__body">
         <div class="spd-panel spd-table-panel">
-          <div class="spd-panel__head">定数码消耗列表</div>
           <div class="spd-table-panel__wrap">
             <ele-pro-table
               ref="table"
@@ -38,6 +37,8 @@
               size="mini"
               border
               stripe
+              title="定数码消耗列表"
+              tool-class="spd-panel__head"
               :toolkit="['columns']"
               :header-overflow-hidden="false"
               :height="tableHeight"
@@ -194,7 +195,7 @@
           
           {
             // slot: 'zkDay',
-            prop: '',
+            columnKey: 'stockDays',
             label: '在库天数',
             align: 'center',
             width: 100,

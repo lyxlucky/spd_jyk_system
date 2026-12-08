@@ -49,26 +49,14 @@
         </el-form-item>
       </el-form>
       <div class="scan-def-his-action-row">
-        <el-button type="success" size="mini" icon="el-icon-download" @click="exportData">导出</el-button>
-        <el-popconfirm title="确定删除？" @confirm="removeBatch()">
-          <el-button slot="reference" type="danger" size="mini" icon="el-icon-delete">删除</el-button>
-        </el-popconfirm>
         <el-popconfirm title="确定消耗？" @confirm="consumption()">
           <el-button slot="reference" type="warning" size="mini" icon="el-icon-s-goods">消耗</el-button>
         </el-popconfirm>
-        <el-upload
-          :on-success="uploadSuccess"
-          :on-error="upError"
-          :data="Updata"
-          :show-file-list="false"
-          :action="uploadUrl"
-          ref="Defupload"
-          :limit="1"
-          class="scan-def-his-upload"
-        >
-          <el-button size="mini" icon="el-icon-upload2">导入</el-button>
-        </el-upload>
         <el-button type="primary" size="mini" icon="el-icon-goods" @click="addFromInventory">从库存中挑选</el-button>
+        <el-popconfirm title="确定删除？" @confirm="removeBatch()">
+          <el-button slot="reference" type="danger" size="mini" icon="el-icon-delete">删除</el-button>
+        </el-popconfirm>
+        <el-button type="info" size="mini" icon="el-icon-view" @click="openStockSummaryDialog">库存汇总</el-button>
         <el-button
           v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'"
           type="success"
@@ -76,7 +64,6 @@
           icon="el-icon-link"
           @click="bindMachine"
         >绑定设备</el-button>
-        <el-button type="info" size="mini" icon="el-icon-view" @click="openStockSummaryDialog">库存汇总</el-button>
         <el-button
           type="warning"
           plain
@@ -84,6 +71,25 @@
           icon="el-icon-unlock"
           @click="openUnlockDialog"
         >解锁定数码</el-button>
+        <el-dropdown trigger="click" placement="bottom-start" @command="handleFileCommand">
+          <el-button type="primary" size="mini" icon="el-icon-sort">
+            导入导出<i class="el-icon-arrow-down el-icon--right" />
+          </el-button>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item command="import" icon="el-icon-upload2">导入</el-dropdown-item>
+            <el-dropdown-item command="export" icon="el-icon-download">导出</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+        <el-upload
+          v-show="false"
+          ref="Defupload"
+          :on-success="uploadSuccess"
+          :on-error="upError"
+          :data="Updata"
+          :show-file-list="false"
+          :action="uploadUrl"
+          :limit="1"
+        />
       </div>
     </div>
 
@@ -302,6 +308,13 @@ export default {
         ''
       );
       this.search();
+    },
+    handleFileCommand(command) {
+      if (command === 'import') {
+        this.$refs.Defupload.$refs['upload-inner'].handleClick();
+      } else if (command === 'export') {
+        this.exportData();
+      }
     },
     exportData() {
       this.$emit('exportData', this.where);
@@ -619,10 +632,6 @@ export default {
 
 .scan-def-his-action-row >>> .el-button {
   margin: 0;
-}
-
-.scan-def-his-upload {
-  display: inline-flex;
 }
 
 .scan-def-his-summary-dialog >>> .el-table th .cell {

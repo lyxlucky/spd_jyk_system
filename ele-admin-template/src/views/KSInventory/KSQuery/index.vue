@@ -76,7 +76,7 @@
                 :datasource="detailDatasource"
                 :page-size="10"
                 :page-sizes="[10, 30, 60, 90, 150, 300]"
-                cache-key="KSQueryDetailTable"
+                cache-key="KSQueryDetailTableV2"
               >
                 <template v-slot:batchProdDate="{ row }">
                   {{ fmtDate10(row.Batch_Production_Date) }}
@@ -479,6 +479,12 @@ $muted: #606266;
   padding: 5px 8px;
 }
 
+.ks-query-page ::v-deep .ks-query-filter-row .ks-query-actions .el-form-item__content {
+  display: flex;
+  align-items: center;
+  max-width: none;
+}
+
 .ks-query-page >>> .el-table th.el-table__cell,
 .ks-query-page >>> .el-table td.el-table__cell {
   padding: 1px 0;
@@ -496,6 +502,10 @@ $muted: #606266;
   background: #fafbfc;
   color: $muted;
   font-weight: 600;
+}
+
+.ks-query-page ::v-deep .ele-pro-table .el-pagination {
+  text-align: left;
 }
 
 .ks-query-page >>> .ele-pro-table .el-pagination {

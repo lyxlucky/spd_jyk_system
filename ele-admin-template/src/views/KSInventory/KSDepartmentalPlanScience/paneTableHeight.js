@@ -27,7 +27,8 @@ export function measureTableHeight(root) {
   const tool = pro.querySelector('.ele-table-tool');
   const pager = pro.querySelector('.el-pagination');
   const filters = pro.querySelector('.ks-dept-plan-detail-filters');
-  [tool, pager, filters].forEach((node) => {
+  const heading = root.querySelector('.spd-table-panel > .spd-panel__head');
+  [heading, tool, pager, filters].forEach((node) => {
     if (!node) return;
     const nodeStyle = window.getComputedStyle(node);
     used +=
