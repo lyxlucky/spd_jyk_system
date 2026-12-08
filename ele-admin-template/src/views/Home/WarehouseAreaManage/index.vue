@@ -87,9 +87,10 @@
               </el-tag>
             </template>
           </vxe-column>
-          <vxe-column title="操作" width="160" align="center" fixed="right">
+          <vxe-column title="操作" width="235" align="center" fixed="right">
             <template #default="{ row }">
               <el-button size="mini" type="primary" icon="el-icon-edit" @click.stop="openAreaDialog(row)">编辑</el-button>
+              <el-button size="mini" type="warning" icon="el-icon-lock" @click.stop="openAuthDialog(row)">权限</el-button>
               <el-button
                 size="mini"
                 :type="row.ENABLED_FLAG === '1' ? 'danger' : 'success'"
@@ -485,10 +486,16 @@
         <el-button size="mini" type="primary" :loading="spdAutoStockBatchLoading" @click="submitSpdAutoStockBatch">保存</el-button>
       </span>
     </el-dialog>
+
+    <WarehouseAreaAuthDialog
+      :visible.sync="authDialogVisible"
+      :area="authArea"
+    />
   </div>
 </template>
 
 <script>
+import WarehouseAreaAuthDialog from './components/WarehouseAreaAuthDialog.vue';
 import {
   queryWarehouseArea,
   getWarehouseAreaCode,
@@ -555,8 +562,13 @@ const defaultSpdAutoStockBatchForm = () => ({
 
 export default {
   name: 'WarehouseAreaManage',
+  components: {
+    WarehouseAreaAuthDialog
+  },
   data() {
     return {
+      authDialogVisible: false,
+      authArea: null,
       pageSizes: [15, 30, 50, 100],
       relPageSizes: [10, 20, 50, 100],
       areaQuery: defaultAreaQuery(),
@@ -1076,6 +1088,11 @@ export default {
         .finally(() => {
           this.optionLoading = false;
         });
+    },
+    openAuthDialog(row) {
+      if (!row || !row.AREA_CODE) return;
+      this.authArea = { ...row };
+      this.authDialogVisible = true;
     }
   }
 };

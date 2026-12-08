@@ -85,3 +85,33 @@ export async function queryWarehouseAreaOptions(keyword) {
   const res = await request.post('/WarehouseAreaManage/QueryWarehouseAreaOptions', withToken({ keyword }));
   return unwrap(res);
 }
+
+export async function queryWarehouseAreaAuth(data) {
+  const res = await request.post('/WarehouseAreaManage/QueryWarehouseAreaAuth', withToken(data));
+  return unwrap(res);
+}
+
+export async function saveWarehouseAreaAuth(data) {
+  const res = await request.post('/WarehouseAreaManage/SaveWarehouseAreaAuth', withToken(data));
+  return unwrap(res);
+}
+
+export async function enableWarehouseAreaAuth(data) {
+  const res = await request.post('/WarehouseAreaManage/EnableWarehouseAreaAuth', withToken(data));
+  return unwrap(res);
+}
+
+export async function deleteWarehouseAreaAuth(data) {
+  const res = await request.post('/WarehouseAreaManage/DeleteWarehouseAreaAuth', withToken(data));
+  return unwrap(res);
+}
+
+export async function queryAuthGroupOptions(keyword) {
+  const res = await request.post('/WarehouseAreaManage/QueryAuthGroupOptions', withToken({ keyword }));
+  return unwrap(res);
+}
+
+export async function queryAuthUserOptions(keyword) {
+  const res = await request.post('/WarehouseAreaManage/QueryAuthUserOptions', withToken({ keyword }));
+  return unwrap(res);
+}
