@@ -4,7 +4,7 @@
       <div slot="header">科室目录待维护</div>
       <el-form :inline="true" size="small" @submit.native.prevent="search">
         <el-form-item label="领用科室">
-          <el-select v-model="filters.DeptTwoCode" filterable clearable placeholder="全部授权科室">
+          <el-select v-model="filters.DeptTwoCode" filterable clearable placeholder="全部科室">
             <el-option v-for="dept in departments" :key="dept.Dept_Two_Code" :label="dept.Dept_Two_Name" :value="String(dept.Dept_Two_Code)" />
           </el-select>
         </el-form-item>
@@ -51,21 +51,29 @@
   </div>
 </template>
 <script>
-import { searchPending, reconcilePending, getPackages } from '@/api/Home/DepartmentCatalogPending';
+import { searchPending, reconcilePending, getPackages, listDepartments } from '@/api/Home/DepartmentCatalogPending';
 import AttributesDialog from './components/AttributesDialog.vue';
 export default {
   name: 'DepartmentCatalogPending',
   components: { AttributesDialog },
   data() {
     return { filters: { DeptTwoCode: '', Condition: '', Status: '0' }, dates: [], page: 1, size: 15,
-      rows: [], total: 0, loading: false, error: '', current: null, packages: [], selected: [],
+      departments: [], rows: [], total: 0, loading: false, error: '', current: null, packages: [], selected: [],
       nextAttributeRequest: null, packageVisible: false, packageLoading: false, loadVersion: 0, tableHeight: 'calc(100vh - 300px)' };
   },
-  computed: {
-    departments() { return this.$store.state.user.info?.userDept || []; }
-  },
-  created() { this.load(); },
+  created() { this.loadDepartments(); this.load(); },
   methods: {
+    async loadDepartments() {
+      try {
+        const result = await listDepartments();
+        this.departments = (result.result || []).filter(
+          (item) => item && item.Dept_Two_Code != null && item.Dept_Two_Code !== ''
+        );
+      } catch (e) {
+        this.departments = [];
+        this.$message.error(e.message || '加载科室列表失败');
+      }
+    },
     time(value) { return value ? String(value).replace('T', ' ').substring(0, 19) : '—'; },
     search() { this.page = 1; this.load(); },
     reset() { this.filters = { DeptTwoCode: '', Condition: '', Status: '0' }; this.dates = []; this.search(); },

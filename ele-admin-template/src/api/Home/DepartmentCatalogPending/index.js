@@ -20,6 +20,9 @@ export async function reconcilePending() {
 export async function searchPending(params) {
   return unwrap(await request.get('/departments/catalog-pending', { params: { ...params, Token: token() } }));
 }
+export async function listDepartments() {
+  return unwrap(await request.get('/DeptTwoBasicInfo/GetEnabledList', { params: { Token: token() } }));
+}
 export async function getPackages(id) {
   return unwrap(await request.get(`/departments/catalog-packages/${encodeURIComponent(id)}`, { params: { Token: token() } }));
 }
