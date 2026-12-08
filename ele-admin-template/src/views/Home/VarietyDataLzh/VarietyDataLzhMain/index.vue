@@ -1034,7 +1034,9 @@ export default {
         { prop: 'APPROVAL_MAN', label: '审批人', minWidth: 100, showOverflowTooltip: true },
         {
           prop: 'ST_MANUFACTURING_ENT_NAME',
-          label: '受托生产企业名称',
+          label: ['szse', 'szse_dp', 'szse_lh'].includes(HOME_HP)
+            ? '代理人名称'
+            : '受托医疗器械生产企业名称',
           minWidth: 180,
           showOverflowTooltip: true
         },
@@ -1046,7 +1048,7 @@ export default {
         },
         {
           prop: 'BIDDING_ENT_CREDIT_CODE',
-          label: '投标企业信用代码',
+          label: '投标企业社会统一信用代码',
           minWidth: 180,
           showOverflowTooltip: true
         },
