@@ -18,6 +18,7 @@ const isLg = hp === 'lg';
 const isStzx = hp === 'stzx';
 const isStzl = hp === 'stzl';
 const isBdrm = hp === 'bdrm';
+const showOperCostDept = hp === 'fsdwrmyy' || hp === 'fsdl' || hp === 'ybyy';
 
 export function getConsumeColumns() {
   return [
@@ -32,6 +33,14 @@ export function getConsumeColumns() {
       minWidth: 250,
       sortable: 'custom',
       showOverflowTooltip: true
+    },
+    {
+      prop: 'OPER_COST_DEPT_NAME',
+      label: '运营成本科室',
+      minWidth: 160,
+      sortable: 'custom',
+      showOverflowTooltip: true,
+      hidden: !showOperCostDept
     },
     {
       prop: 'DEPT_TWO_NAME_JYK',

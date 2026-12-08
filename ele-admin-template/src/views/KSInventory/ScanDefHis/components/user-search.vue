@@ -77,10 +77,51 @@
           @click="bindMachine"
         >绑定设备</el-button>
         <el-button type="info" size="mini" icon="el-icon-view" @click="openStockSummaryDialog">库存汇总</el-button>
+        <el-button
+          type="warning"
+          plain
+          size="mini"
+          icon="el-icon-unlock"
+          @click="openUnlockDialog"
+        >解锁定数码</el-button>
       </div>
     </div>
 
     <KSInventoryQuery :visible.sync="KSInventoryQueryShow" @added="onInventoryAdded" />
+
+    <el-dialog
+      title="解锁定数码"
+      :visible.sync="unlockDialogVisible"
+      width="420px"
+      :close-on-click-modal="false"
+      append-to-body
+      @opened="focusUnlockInput"
+      @closed="resetUnlockDialog"
+    >
+      <el-form size="mini" label-width="68px" @submit.native.prevent>
+        <el-form-item label="定数码">
+          <el-input
+            id="idUnlockDefNoPkgCode"
+            ref="unlockDefInput"
+            v-model="unlockDefNoPkgCode"
+            clearable
+            placeholder="请使用扫码枪扫描或输入定数码"
+            :disabled="unlockConfirming || unlockLoading"
+            @keyup.enter.native="handleUnlockScan"
+            @change="handleUnlockScan"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="unlockDialogVisible = false">关闭</el-button>
+        <el-button
+          type="primary"
+          size="mini"
+          :loading="unlockLoading"
+          @click="handleUnlockScan"
+        >解锁</el-button>
+      </div>
+    </el-dialog>
 
     <el-dialog
       title="科室库存汇总"
@@ -121,6 +162,7 @@ import { GetLrJykInstrument } from '@/api/KSInventory/LrJykInstrument';
 import {
   insertScanDef,
   delScanDef,
+  unlockScanDef,
   spdScanConsume,
   getDeptStockSummary,
   batchConsumeByVarietieCode,
@@ -158,6 +200,10 @@ export default {
         Token: sessionStorage['Token']
       },
       KSInventoryQueryShow: false,
+      unlockDialogVisible: false,
+      unlockDefNoPkgCode: '',
+      unlockConfirming: false,
+      unlockLoading: false,
       stockSummaryDialogVisible: false,
       stockSummarySelection: [],
       stockSummaryColumns: [
@@ -467,6 +513,75 @@ export default {
     },
     onInventoryAdded() {
       this.search();
+    },
+    openUnlockDialog() {
+      this.unlockDefNoPkgCode = '';
+      this.unlockDialogVisible = true;
+      this.focusUnlockInput();
+    },
+    focusUnlockInput() {
+      this.$nextTick(() => {
+        const input = this.$refs.unlockDefInput;
+        if (input && typeof input.focus === 'function') {
+          input.focus();
+        } else {
+          const el = document.getElementById('idUnlockDefNoPkgCode');
+          if (el && typeof el.focus === 'function') {
+            el.focus();
+          }
+        }
+      });
+    },
+    resetUnlockDialog() {
+      this.unlockDefNoPkgCode = '';
+      this.unlockConfirming = false;
+      this.unlockLoading = false;
+    },
+    async handleUnlockScan() {
+      if (this.unlockConfirming || this.unlockLoading) {
+        return;
+      }
+      const code = (this.unlockDefNoPkgCode || '').trim();
+      if (!code) {
+        return;
+      }
+      this.unlockConfirming = true;
+      let loading = null;
+      try {
+        await this.$confirm(
+          `是否确认解锁定数码【${code}】？`,
+          '确认解锁',
+          {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning',
+            closeOnClickModal: false
+          }
+        );
+        this.unlockLoading = true;
+        loading = this.$messageLoading('解锁中...');
+        const res = await unlockScanDef({ defNoPkgCode: code });
+        this.$message.success(res.msg || '解锁成功');
+        this.search();
+      } catch (err) {
+        if (err === 'cancel' || err === 'close') {
+          this.$message.info('已取消解锁');
+        } else {
+          this.$message.error(
+            typeof err === 'string' ? err : err.message || '解锁失败'
+          );
+        }
+      } finally {
+        if (loading) {
+          loading.close();
+        }
+        this.unlockDefNoPkgCode = '';
+        this.unlockConfirming = false;
+        this.unlockLoading = false;
+        if (this.unlockDialogVisible) {
+          this.focusUnlockInput();
+        }
+      }
     }
   }
 };

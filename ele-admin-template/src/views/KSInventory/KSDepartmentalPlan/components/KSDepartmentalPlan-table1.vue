@@ -42,7 +42,7 @@
           :needPage="false"
           :height="tableHeight"
           :full-height="fsHeight"
-          cache-key="KSDepartmentalPlanMainTable"
+          cache-key="KSDepartmentalPlanMainTable_v2"
           @fullscreen-change="onTableFullscreen"
           @current-change="onCurrentChange"
         >
@@ -184,7 +184,7 @@
     createApplyDateExcel,
     stzxMonthPlanJYPrint
   } from '@/api/KSInventory/KSDepartmentalPlan';
-  import { openExcelFile } from '../utils';
+  import { openExcelFile, formatPlanDateTime } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
   import { exportToExcel } from '@/utils/excel-util';
   import tableFullscreen from '@/mixins/table-fullscreen';
@@ -324,7 +324,24 @@
             showOverflowTooltip: true,
             width: 160,
             formatter: (row, column, cellValue) => {
-              return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
+              return formatPlanDateTime(cellValue);
+            }
+          },
+          {
+            prop: 'TOEXAMINEMAN',
+            label: '审核人',
+            align: 'center',
+            showOverflowTooltip: true,
+            minWidth: 80
+          },
+          {
+            prop: 'Toexamine_Time',
+            label: '审核时间',
+            align: 'center',
+            showOverflowTooltip: true,
+            width: 160,
+            formatter: (row, column, cellValue) => {
+              return formatPlanDateTime(cellValue);
             }
           },
           {
@@ -341,7 +358,7 @@
             showOverflowTooltip: true,
             width: 160,
             formatter: (row, column, cellValue) => {
-              return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
+              return formatPlanDateTime(cellValue);
             }
           },
           {
@@ -371,7 +388,8 @@
         applyPlanBl: '0%',
         key: 0,
         RenderTabel: true,
-        showReceiveVisible: false
+        showReceiveVisible: false,
+        lastWhere: null
       };
     },
     mounted() {
@@ -427,10 +445,14 @@
       },
       getSearchWhere(where = {}) {
         var Dept_Two_CodeStr = '';
-        var userDeptList = this.$store.state.user.info.userDept;
+        var userDeptList = this.$store.state.user.info.userDept || [];
         for (let i = 0; i < userDeptList.length; i++) {
           Dept_Two_CodeStr =
             Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
+        }
+        if (!Dept_Two_CodeStr) {
+          const deptNow = this.$store.state.user.info?.DeptNow?.Dept_Two_Code;
+          if (deptNow) Dept_Two_CodeStr = deptNow + ',';
         }
         return {
           ...where,
@@ -439,7 +461,13 @@
       },
       /* 表格数据源 */
       datasource({ page, limit, where, order }) {
-        where = this.getSearchWhere(where);
+        // 首查 where 常为空，回落到搜索栏默认条件（近三个月申领开始/结束）
+        const searchWhere = this.$refs.search?.where || {};
+        where = this.getSearchWhere({
+          ...searchWhere,
+          ...(where || {})
+        });
+        this.lastWhere = where;
         let data = SerachPlanList({ page, limit, where, order }).then((res) => {
           var tData = {
             count: res.total,
@@ -465,7 +493,8 @@
       },
       /* 刷新表格 */
       reload(where) {
-        this.$refs.table.reload({ page: 1, where: where });
+        const nextWhere = where || this.lastWhere || this.$refs.search?.where;
+        this.$refs.table.reload({ page: 1, where: nextWhere });
       },
       exportData(where) {
         const loading = this.$messageLoading('正在导出数据...');
@@ -499,9 +528,18 @@
             excelConfig: {
               width: 20,
               formatter: (row, column, cellValue) => {
-                return cellValue
-                  ? this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss')
-                  : '';
+                return formatPlanDateTime(cellValue);
+              }
+            }
+          },
+          { prop: 'TOEXAMINEMAN', label: '审核人' },
+          {
+            prop: 'Toexamine_Time',
+            label: '审核时间',
+            excelConfig: {
+              width: 20,
+              formatter: (row, column, cellValue) => {
+                return formatPlanDateTime(cellValue);
               }
             }
           },
@@ -512,9 +550,7 @@
             excelConfig: {
               width: 20,
               formatter: (row, column, cellValue) => {
-                return cellValue
-                  ? this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss')
-                  : '';
+                return formatPlanDateTime(cellValue);
               }
             }
           },
@@ -742,7 +778,7 @@
       }
     },
     created() {
-      localStorage.setItem('KSDepartmentalPlanMainTableSize', JSON.stringify('mini'));
+      localStorage.setItem('KSDepartmentalPlanMainTable_v2Size', JSON.stringify('mini'));
       if (this.showStzxPrint) {
         const actionCol = this.columns.find((col) => col.columnKey === 'action');
         if (actionCol) actionCol.width = 360;
@@ -795,32 +831,19 @@
   white-space: normal;
 }
 
+/* 查询单行；放不下横向滚动，避免换行把上区表体继续压矮 */
 .ks-dept-plan-main >>> .ele-form-search.el-form--inline {
   display: flex !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   align-items: center;
   width: 100%;
   max-width: 100%;
+  overflow-x: auto;
 }
 
 .ks-dept-plan-main >>> .ele-form-search .el-form-item {
   flex-shrink: 0;
-  margin-bottom: 6px;
-}
-
-.ks-dept-plan-main >>> .ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
-}
-
-.ks-dept-plan-main >>> .ele-form-actions .el-form-item__content {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px;
-  width: 100% !important;
-  max-width: 100% !important;
+  margin-bottom: 0;
 }
 
 .ks-dept-plan-main > .spd-panel--search {

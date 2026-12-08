@@ -91,6 +91,8 @@
 <script>
 import CryptoJS from 'crypto-js';
 import { getToken } from '@/utils/token-util';
+// 最近使用已停用
+// import { clearRecentMenus } from '@/utils/recent-menu-util';
 import { login, getCaptcha, getSTORAGE, getLoginPageContact } from '@/api/login';
 import { getHospitalLogo, getHospitalSeal } from '@/config/setting';
 import sphLogoImg from '@/assets/logoSph.jpg';
@@ -183,6 +185,7 @@ export default {
     if (getToken()) {
       this.goHome();
     } else {
+      // clearRecentMenus();
       this.changeCaptcha();
     }
   },

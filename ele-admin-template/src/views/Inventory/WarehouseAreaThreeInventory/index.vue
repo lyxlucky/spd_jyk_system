@@ -26,6 +26,7 @@
               <span>库房/库区耗材汇总</span>
               <div class="panel-head-actions">
                 <el-button
+                  v-permission="'WarehouseAreaThreeInventory-adjust'"
                   size="mini"
                   type="primary"
                   plain
@@ -35,6 +36,7 @@
                   新增增减
                 </el-button>
                 <el-button
+                  v-permission="'WarehouseAreaThreeInventory-adjust'"
                   size="mini"
                   type="warning"
                   plain
@@ -66,8 +68,10 @@
               >
                 <template v-slot:warehouseAction="{ row }">
                   <div class="warehouse-action-links">
-                    <el-link type="primary" :underline="false" @click="openRowAdjust(row)">增减库存</el-link>
-                    <el-divider direction="vertical" />
+                    <template v-if="$hasPermission('WarehouseAreaThreeInventory-adjust')">
+                      <el-link type="primary" :underline="false" @click="openRowAdjust(row)">增减库存</el-link>
+                      <el-divider direction="vertical" />
+                    </template>
                     <el-link type="primary" :underline="false" @click="openDetail(row, 'warehouse')">明细</el-link>
                   </div>
                 </template>

@@ -27,6 +27,7 @@ export function measureTableHeight(root) {
   [tool, pager].forEach((node) => {
     if (!node) return;
     const nodeStyle = window.getComputedStyle(node);
+    if (nodeStyle.position === 'absolute') return;
     used +=
       node.offsetHeight +
       (parseFloat(nodeStyle.marginTop) || 0) +

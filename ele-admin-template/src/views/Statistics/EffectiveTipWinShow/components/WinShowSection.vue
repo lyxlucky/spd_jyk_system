@@ -1,6 +1,6 @@
 <template>
   <div class="win-show-section">
-    <div class="section-head">
+    <div v-if="!inlineToolbar" class="section-head">
       <slot name="toolbar-left" />
       <el-button
         v-if="showExportBtn"
@@ -14,7 +14,7 @@
         导出
       </el-button>
     </div>
-    <h5 v-if="title" class="section-title">{{ title }}</h5>
+    <h5 v-if="title && !inlineToolbar" class="section-title">{{ title }}</h5>
     <slot name="filters" />
     <ele-pro-table
       ref="table"
@@ -28,6 +28,24 @@
       v-bind="tableProps"
       @sort-change="onSortChange"
     >
+      <template v-if="inlineToolbar" #toolbar>
+        <div class="section-toolbar">
+          <h5 v-if="title" class="section-toolbar-title">{{ title }}</h5>
+          <el-button
+            v-if="showExportBtn"
+            class="section-toolbar-export"
+            size="mini"
+            type="primary"
+            plain
+            icon="el-icon-download"
+            :loading="exporting"
+            @click="$emit('export')"
+          >
+            导出
+          </el-button>
+          <slot name="toolbar-left" />
+        </div>
+      </template>
       <template v-for="(_, slotName) in $scopedSlots" #[slotName]="scope">
         <slot :name="slotName" v-bind="scope" />
       </template>
@@ -42,6 +60,7 @@ export default {
   name: 'WinShowSection',
   props: {
     title: { type: String, default: '' },
+    inlineToolbar: { type: Boolean, default: false },
     cacheKey: { type: String, required: true },
     columns: { type: Array, required: true },
     datasource: { type: Function, required: true },
@@ -94,17 +113,35 @@ export default {
 .win-show-section {
   margin-top: 10px;
 }
-.section-head {
+.section-head,
+.section-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+.section-head {
   margin-bottom: 6px;
 }
 .section-title {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 600;
+}
+.section-toolbar-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.section-toolbar .section-toolbar-export {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1;
 }
 .text-expired {
   color: red;

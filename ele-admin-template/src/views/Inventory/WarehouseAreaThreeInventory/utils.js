@@ -139,6 +139,8 @@ export const DEPT_MATERIAL_EXPORT_HEADERS = [
 export const MATERIAL_DETAIL_EXPORT_HEADERS = [
   '序号',
   '库房/库区',
+  'HIS计费科室编码',
+  'HIS计费科室名称',
   'SPD科室编码',
   'SPD科室名称',
   '计费编码',
@@ -254,6 +256,8 @@ export function materialDetailRowToExportArray(row, index) {
   return [
     index + 1,
     row.AREA_NAME,
+    row.DEPT_CODE,
+    row.DEPT_NAME,
     row.DEPT_TWO_CODE,
     row.DEPT_TWO_NAME,
     row.CHARGE_CODE,

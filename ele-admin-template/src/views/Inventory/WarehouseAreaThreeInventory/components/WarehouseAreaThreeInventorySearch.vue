@@ -148,6 +148,7 @@
           </el-dropdown>
           <el-button
             v-if="mode === 'warehouse'"
+            v-permission="'WarehouseAreaThreeInventory-adjust'"
             icon="el-icon-download"
             :loading="downloadingTemplate"
             @click="downloadInitTemplate"
@@ -156,6 +157,7 @@
           </el-button>
           <el-button
             v-if="mode === 'warehouse'"
+            v-permission="'WarehouseAreaThreeInventory-adjust'"
             type="warning"
             icon="el-icon-upload2"
             :loading="importing"

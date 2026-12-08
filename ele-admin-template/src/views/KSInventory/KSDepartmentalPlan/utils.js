@@ -49,6 +49,14 @@ export function buildUserDeptCodes() {
     .join(',');
 }
 
+export function formatPlanDateTime(cellValue) {
+  if (!cellValue) return '';
+  const raw = String(cellValue).trim();
+  if (!raw || raw.startsWith('0001-01-01')) return '';
+  const parsed = moment(raw);
+  return parsed.isValid() ? parsed.format('YYYY-MM-DD HH:mm:ss') : '';
+}
+
 export function filterPlanDetailByVariety(list, varietyFilter) {
   if (!varietyFilter || varietyFilter === '-1') return list;
   if (varietyFilter === '0') {

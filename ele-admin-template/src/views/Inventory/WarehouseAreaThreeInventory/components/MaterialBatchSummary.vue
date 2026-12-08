@@ -19,7 +19,7 @@
       {{ error }}
       <el-button type="text" size="small" @click="refresh">重试</el-button>
     </p>
-    <p v-else-if="hasUnassignedChange" class="batch-summary-note">
+    <p v-else-if="showPendingConfirm && hasUnassignedChange" class="batch-summary-note">
       部分流水缺少批号，相关批号的剩余量待确认。清空搜索可查看未归属的流水。
     </p>
 
@@ -71,7 +71,7 @@
           <template #default="{ row }">
             <span v-if="!row.BATCH_NO">—</span>
             <el-tag
-              v-else-if="row.HAS_UNASSIGNED_CHANGE"
+              v-else-if="showPendingConfirm && row.HAS_UNASSIGNED_CHANGE"
               size="mini"
               type="warning"
               >待确认</el-tag
@@ -108,6 +108,7 @@
 
 <script>
   import { getMaterialBatchSummary } from '@/api/Inventory/WarehouseAreaThreeInventory';
+  import { isShantouHospital } from '@/utils/stzl-area-three-stock';
   import { fmtQty } from '../utils';
 
   export default {
@@ -125,7 +126,9 @@
         rows: [],
         loading: false,
         error: '',
-        requestId: 0
+        requestId: 0,
+        // 汕头院区直接展示结余数，避免「待确认」误解
+        showPendingConfirm: !isShantouHospital()
       };
     },
     computed: {

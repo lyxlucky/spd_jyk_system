@@ -38,7 +38,7 @@
             stripe
             :toolkit="['columns']"
             :header-overflow-hidden="false"
-            :height="tableHeight"
+            height="100%"
             :columns="columns"
             :datasource="datasource"
             :page-size="20"
@@ -93,7 +93,6 @@ export default {
   data() {
     return {
       columns: getConsumeByDeptColumns(this.hidePdaCounInfo()),
-      tableHeight: 'calc(100vh - 520px)',
       deptTwoJson: '',
       deptReady: false,
       summary: {
@@ -224,8 +223,48 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.ks-consume-query-card :deep(.el-card__body) {
+.ks-consume-query-by-dept {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.ks-consume-query-card {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.ks-consume-query-card ::v-deep .el-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 10px;
+}
+
+.spd-panel--search,
+.spd-table-panel > .spd-panel__head {
+  flex: none;
+}
+
+.spd-table-panel,
+.spd-table-panel__wrap,
+.data-table:not(.ele-pro-table-fullscreen) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.spd-table-panel__wrap {
+  contain: size;
+}
+
+.data-table:not(.ele-pro-table-fullscreen) ::v-deep > .el-table {
+  flex: 1;
+  min-height: 0;
+}
+
+.data-table ::v-deep > .el-pagination {
+  flex: none;
 }
 
 .summary-bar {

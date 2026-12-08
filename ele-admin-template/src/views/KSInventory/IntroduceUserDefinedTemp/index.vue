@@ -5,6 +5,7 @@
     width="90%"
     height="80%"
     :visible="visible"
+    :append-to-body="true"
     :close-on-click-modal="false"
     custom-class="ele-dialog-form"
     title="授权品种目录"

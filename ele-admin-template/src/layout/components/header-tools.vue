@@ -93,7 +93,8 @@ export default {
       return this.$store.state.user.info.userDept;
     },
     DeptNow() {
-      return this.$store.state.user.info.DeptNow.Dept_Two_Name;
+      // userDept 数据缺失时 DeptNow 未设置，直接解引用会炸掉整个顶栏右侧（含退出登录）
+      return this.$store.state.user.info?.DeptNow?.Dept_Two_Name || '';
     },
     UserName() {
       return this.$store.state.user.info.UserName;

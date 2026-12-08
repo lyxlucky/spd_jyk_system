@@ -5,6 +5,8 @@ import store from '@/store';
 import router from '@/router';
 import { Message } from 'element-ui';
 import { removeToken } from '@/utils/token-util';
+// 最近使用已停用
+// import { clearRecentMenus } from '@/utils/recent-menu-util';
 import { setDocumentTitle } from '@/utils/document-title-util';
 import {
   HOME_PATH,
@@ -239,6 +241,7 @@ export function goHomeRoute(from) {
  */
 export function logout(route, from) {
   void route;
+  // clearRecentMenus();
   removeToken();
   // 统一走文档级加载回登录页（保留原 route 参数避免改动调用方）：
   // 1. hash 指纹资源只在浏览器重新加载 index.html 时才会更新，SPA 内跳转拿不到新版本；

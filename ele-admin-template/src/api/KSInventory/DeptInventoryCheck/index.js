@@ -248,3 +248,44 @@ export async function exportDeptApplyRecordList(data) {
   }
   return res.data;
 }
+
+/** 按当前主表筛选条件下载后端生成的盘点单汇总 Excel（明细汇总 + 盘点单汇总）。 */
+export async function exportDeptInventoryCheckList(data) {
+  const formatData = {
+    Token: sessionStorage.getItem(TOKEN_STORE_NAME),
+    PERIOD_YM: data.PERIOD_YM || '',
+    DEPT_TWO_CODE: data.DEPT_TWO_CODE || '',
+    DEPT_TWO_NAME: data.DEPT_TWO_NAME || '',
+    STATUS:
+      data.STATUS !== undefined && data.STATUS !== '' ? data.STATUS : null,
+    CLASSIFIC_PROPERTIES: data.CLASSIFIC_PROPERTIES || null,
+    CHECK_START_TIME_BEGIN: data.CHECK_START_TIME_BEGIN || null,
+    CHECK_START_TIME_END: data.CHECK_START_TIME_END || null
+  };
+  try {
+    const res = await request.post(
+      '/DeptInventoryCheck/ExportDeptInventoryCheckList',
+      formatData,
+      { responseType: 'blob' }
+    );
+    if (res.data && res.data.type && res.data.type.includes('json')) {
+      const error = JSON.parse(await res.data.text());
+      throw new Error(error.msg || '导出失败');
+    }
+    return res.data;
+  } catch (error) {
+    const blob = error && error.response && error.response.data;
+    if (blob && typeof blob.text === 'function') {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(await blob.text());
+      } catch (e) {
+        parsed = null;
+      }
+      if (parsed && parsed.msg) {
+        throw new Error(parsed.msg);
+      }
+    }
+    throw error;
+  }
+}

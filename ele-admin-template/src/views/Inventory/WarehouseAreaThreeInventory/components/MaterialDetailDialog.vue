@@ -65,6 +65,7 @@
                 导出
               </el-button>
               <el-button
+                v-permission="'WarehouseAreaThreeInventory-delete'"
                 size="mini"
                 type="danger"
                 plain
@@ -130,6 +131,19 @@
                   align="left"
                 />
                 <vxe-column
+                  field="DEPT_CODE"
+                  title="HIS计费科室编码"
+                  width="140"
+                  align="left"
+                />
+                <vxe-column
+                  field="DEPT_NAME"
+                  title="HIS计费科室名称"
+                  width="160"
+                  align="left"
+                  show-overflow="tooltip"
+                />
+                <vxe-column
                   field="DEPT_TWO_CODE"
                   title="SPD科室编码"
                   width="130"
@@ -148,28 +162,31 @@
                   align="left"
                 />
                 <vxe-column
+                  field="VARIETIE_NAME"
+                  title="品种名称"
+                  min-width="192"
+                  align="left"
+                  show-overflow="tooltip"
+                />
+                <vxe-column
+                  field="SPECIFICATION_OR_TYPE"
+                  title="规格型号"
+                  min-width="160"
+                  align="left"
+                  show-overflow="tooltip"
+                />
+                <vxe-column
                   field="BARCODE_NUMBER"
                   title="定数码"
                   width="130"
                   align="left"
                 />
                 <vxe-column
-                  field="VARIETIE_NAME"
-                  title="品种名称"
-                  min-width="192"
-                  align="left" show-overflow="tooltip"
-                />
-                <vxe-column
-                  field="SPECIFICATION_OR_TYPE"
-                  title="规格型号"
-                  min-width="160"
-                  align="left" show-overflow="tooltip"
-                />
-                <vxe-column
                   field="MANUFACTURING_ENT_NAME"
                   title="生产企业"
                   min-width="208"
-                  align="left" show-overflow="tooltip"
+                  align="left"
+                  show-overflow="tooltip"
                 />
                 <vxe-column field="UNIT" title="单位" width="76" align="center" show-overflow="tooltip" />
                 <vxe-column
@@ -307,15 +324,17 @@
                       @click.stop="handleTransfer([row])"
                       >移库</el-link
                     >
-                    <el-divider direction="vertical" />
-                    <el-link
-                      type="danger"
-                      :underline="false"
-                      :disabled="deleting || !canDeleteRow(row)"
-                      @click.stop="handleDelete(row)"
-                    >
-                      删除
-                    </el-link>
+                    <template v-if="$hasPermission('WarehouseAreaThreeInventory-delete')">
+                      <el-divider direction="vertical" />
+                      <el-link
+                        type="danger"
+                        :underline="false"
+                        :disabled="deleting || !canDeleteRow(row)"
+                        @click.stop="handleDelete(row)"
+                      >
+                        删除
+                      </el-link>
+                    </template>
                   </template>
                 </vxe-column>
               </vxe-table>

@@ -37,7 +37,7 @@
               stripe
               highlight-current-row
               :rowClickChecked="true"
-              :toolbar="false"
+              :toolkit="['columns']"
               :header-overflow-hidden="false"
               :height="tableHeight"
               :pageSize="pageSize"
@@ -398,7 +398,6 @@ export default {
         },
 
       ],
-      toolbar: false,
       pageSize: 20,
       pagerCount: 2,
       pageSizes: [10, 20, 30, 50, 100, 9999999],

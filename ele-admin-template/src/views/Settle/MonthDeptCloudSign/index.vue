@@ -180,7 +180,7 @@
                     </table>
                     <div class="sheet-footer">
                       <div class="footer-item">制单：{{ section.makerName }}</div>
-                      <div class="footer-item">审核：黄志石</div>
+                      <div class="footer-item">审核：{{ section.auditorName }}</div>
                       <div class="footer-item stamp-slot">
                         <span class="footer-label">领用：</span>
                         <img v-if="receiverStampSrc" :src="receiverStampSrc" alt="领用签章" class="stamp-img" />
@@ -486,6 +486,7 @@ export default {
       const sheetTitle = `深圳市龙华区妇幼保健院${year}年${month}月医用耗材月结明细表${suffix}`;
       const ym = monthTime.length >= 7 ? monthTime.substring(0, 7) : '';
       const makerName = ym && ym >= '2026-07' ? '洪霞' : '胡帆';
+      const auditorName = ym && ym >= '2026-12' ? '李晓锋' : '黄志石';
 
       const pages = [];
       if (list.length) {
@@ -515,6 +516,7 @@ export default {
       return {
         sheetTitle,
         makerName,
+        auditorName,
         titleSuffix: suffix,
         totalQty,
         totalAmount: round2(totalAmount),

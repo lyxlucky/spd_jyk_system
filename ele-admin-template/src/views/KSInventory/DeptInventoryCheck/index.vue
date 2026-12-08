@@ -122,6 +122,16 @@
             @click="downloadLastStockFile"
           >下载期初库存表</el-button>
         </el-form-item>
+        <el-form-item>
+          <el-button
+            type="success"
+            plain
+            icon="el-icon-download"
+            class="ele-btn-icon"
+            :loading="mainExportLoading"
+            @click="exportMainList"
+          >导出盘点单</el-button>
+        </el-form-item>
       </el-form>
 
       <!-- 主表：盘点单列表 -->
@@ -664,7 +674,8 @@ import {
   importLastStockQty,
   getDeptTwoOptions,
   getDeptApplyRecordList,
-  exportDeptApplyRecordList
+  exportDeptApplyRecordList,
+  exportDeptInventoryCheckList
 } from '@/api/KSInventory/DeptInventoryCheck';
 import { getDeptTwoRegion2 } from '@/api/KSInventory/KSDepartmentalPlan';
 import { reloadPageTab } from '@/utils/page-tab-util';
@@ -690,6 +701,7 @@ export default {
       // 主表
       mainTableData: [],
       mainTableLoading: false,
+      mainExportLoading: false,
       mainTablePage: { page: 1, size: 20, total: 0 },
       currentMainRow: null,
       // 明细表
@@ -943,6 +955,35 @@ export default {
         this.$message.error(error.message || '加载数据失败');
       } finally {
         this.mainTableLoading = false;
+      }
+    },
+    async exportMainList() {
+      if (this.mainExportLoading) return;
+      this.mainExportLoading = true;
+      try {
+        const params = {
+          ...this.searchForm,
+          DEPT_TWO_CODE: this.canViewAllChecks
+            ? (this.searchForm.DEPT_TWO_CODE || '')
+            : this.deptCode
+        };
+        const blob = await exportDeptInventoryCheckList(params);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const periodPart = this.searchForm.PERIOD_YM
+          ? String(this.searchForm.PERIOD_YM).replace(/[\\/:*?"<>|]/g, '-')
+          : this.$moment().format('YYYYMMDD');
+        link.href = url;
+        link.download = `科室盘点单汇总_${periodPart}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.$message.success('导出成功');
+      } catch (error) {
+        this.$message.error(error.message || '导出失败');
+      } finally {
+        this.mainExportLoading = false;
       }
     },
     onMainTablePageChange({ currentPage, pageSize }) {

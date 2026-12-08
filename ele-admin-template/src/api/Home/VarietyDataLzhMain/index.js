@@ -1,4 +1,4 @@
-﻿import request from '@/utils/request';
+import request from '@/utils/request';
 import { formdataify, DataToObject, toUrlEncodedBody } from '@/utils/formdataify';
 import { TOKEN_STORE_NAME, HOME_HP } from '@/config/setting';
 import { Encrypt } from '@/utils/aes-util';
@@ -29,7 +29,7 @@ export async function QueryPageLayUI(data) {
       data.where.HIGH_OR_LOW_CLASS === ''
         ? '-1'
         : data.where.HIGH_OR_LOW_CLASS;
-    // 试剂筛选：空=全部，2=试剂，N=非试剂（对齐老系统 vdzhREAGENT_FILTER）
+    // 耗材/试剂筛选：空=全部，N=耗材（非试剂），2=试剂（对齐老系统 vdzhREAGENT_FILTER）
     data2.REAGENT_FILTER =
       data.where.REAGENT_FILTER === undefined || data.where.REAGENT_FILTER === null
         ? ''
@@ -376,7 +376,7 @@ export function buildVarietyQueryParams(where = {}, extra = {}) {
       w.HIGH_OR_LOW_CLASS === ''
         ? '-1'
         : w.HIGH_OR_LOW_CLASS,
-    // 试剂筛选：空=全部，2=试剂，N=非试剂
+    // 耗材/试剂筛选：空=全部，N=耗材（非试剂），2=试剂
     REAGENT_FILTER:
       w.REAGENT_FILTER === undefined || w.REAGENT_FILTER === null
         ? ''

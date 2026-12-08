@@ -8,7 +8,7 @@
             <el-option v-for="dept in departments" :key="dept.Dept_Two_Code" :label="dept.Dept_Two_Name" :value="String(dept.Dept_Two_Code)" />
           </el-select>
         </el-form-item>
-        <el-form-item label="物料"><el-input v-model="filters.Condition" clearable placeholder="物料编码或名称" maxlength="100" /></el-form-item>
+        <el-form-item label="物料"><el-input v-model.trim="filters.Condition" clearable placeholder="物料编码或名称" maxlength="100" /></el-form-item>
         <el-form-item label="状态">
           <el-select v-model="filters.Status"><el-option label="待维护" value="0" /><el-option label="已完成" value="1" /><el-option label="全部" value="" /></el-select>
         </el-form-item>
@@ -18,12 +18,12 @@
         <el-form-item><el-button type="primary" native-type="submit" :loading="loading">查询</el-button><el-button @click="reset">重置</el-button></el-form-item>
       </el-form>
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon class="notice" />
-      <el-table v-loading="loading" :data="rows" border stripe size="small" empty-text="暂无事项" :max-height="tableHeight">
+      <el-table v-loading="loading" :data="rows" row-key="ID" border stripe size="small" empty-text="暂无事项" :height="tableHeight">
         <el-table-column prop="Dept_Two_Name" label="领用科室" min-width="130" show-overflow-tooltip />
-        <el-table-column prop="Varietie_Code_New" label="物料编码" min-width="130" />
+        <el-table-column prop="Varietie_Code_New" label="物料编码" min-width="130" show-overflow-tooltip />
         <el-table-column prop="Varietie_Name" label="物料名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="Specification_Or_Type" label="规格型号" min-width="160" show-overflow-tooltip />
-        <el-table-column label="状态" width="76" show-overflow-tooltip align="center"><template slot-scope="{ row }"><el-tag size="small" :type="row.State === '1' ? 'success' : 'warning'">{{ row.State === '1' ? '已完成' : '待维护' }}</el-tag></template></el-table-column>
+        <el-table-column label="状态" width="92" align="center"><template slot-scope="{ row }"><el-tag size="small" :type="row.State === '1' ? 'success' : 'warning'">{{ row.State === '1' ? '已完成' : '待维护' }}</el-tag></template></el-table-column>
         <el-table-column label="首次申请时间" min-width="160" align="center"><template slot-scope="{ row }">{{ time(row.First_Apply_Time) }}</template></el-table-column>
         <el-table-column prop="First_Applicant" label="首次申请人" min-width="110" align="center" />
         <el-table-column label="最近申请时间" min-width="160" align="center"><template slot-scope="{ row }">{{ time(row.Last_Apply_Time) }}</template></el-table-column>
@@ -33,7 +33,7 @@
         <el-table-column prop="Package_Codes" label="授权定数包编码" min-width="140" show-overflow-tooltip />
         <el-table-column label="操作" width="110" fixed="right" align="center"><template slot-scope="{ row }"><el-button v-if="row.State === '0'" type="text" :disabled="loading || packageLoading" @click="open(row)">维护属性</el-button><span v-else>已完成</span></template></el-table-column>
       </el-table>
-      <el-pagination class="pagination" :current-page.sync="page" :page-size.sync="size" :page-sizes="[15, 30, 50, 100]" :total="total" layout="total, sizes, prev, pager, next" @current-change="load" @size-change="search" />
+      <el-pagination class="pagination" background :current-page="page" :page-size="size" :page-sizes="[15, 30, 50, 100]" :total="total" layout="total, sizes, prev, pager, next, jumper" @current-change="handlePageChange" @size-change="handleSizeChange" />
     </el-card>
     <el-dialog title="选择定数包" :visible.sync="packageVisible" width="850px" append-to-body @closed="openAttributesAfterPackageClosed">
       <p>{{ current?.Dept_Two_Name }} / {{ current?.Varietie_Name }}：请选择要建立或恢复授权的定数包。</p>
@@ -69,16 +69,47 @@ export default {
     time(value) { return value ? String(value).replace('T', ' ').substring(0, 19) : '—'; },
     search() { this.page = 1; this.load(); },
     reset() { this.filters = { DeptTwoCode: '', Condition: '', Status: '0' }; this.dates = []; this.search(); },
-    async load() {
+    handlePageChange(val) {
+      if (val === this.page) return;
+      this.page = val;
+      this.load({ reconcile: false });
+    },
+    handleSizeChange(val) {
+      if (val === this.size && this.page === 1) return;
+      this.size = val;
+      this.page = 1;
+      this.load({ reconcile: false });
+    },
+    async load({ reconcile = true } = {}) {
       const version = ++this.loadVersion;
       this.loading = true;
       this.error = '';
       try {
-        await reconcilePending();
-        const result = await searchPending({ ...this.filters, StartDate: this.dates?.[0] || '', EndDate: this.dates?.[1] || '', page: this.page, size: this.size });
+        if (reconcile) await reconcilePending();
+        const params = {
+          ...this.filters,
+          Condition: (this.filters.Condition || '').trim(),
+          StartDate: this.dates?.[0] || '',
+          EndDate: this.dates?.[1] || '',
+          page: this.page,
+          size: this.size
+        };
+        let result = await searchPending(params);
         if (version !== this.loadVersion) return;
-        this.rows = result.result || [];
-        this.total = result.total || 0;
+        let rows = result.result || [];
+        let total = Number(result.total) || 0;
+        if (this.page > 1 && rows.length === 0 && total > 0) {
+          const lastPage = Math.max(1, Math.ceil(total / this.size));
+          if (lastPage !== this.page) {
+            this.page = lastPage;
+            result = await searchPending({ ...params, page: lastPage });
+            if (version !== this.loadVersion) return;
+            rows = result.result || [];
+            total = Number(result.total) || 0;
+          }
+        }
+        this.rows = rows;
+        this.total = total;
       } catch (e) {
         if (version === this.loadVersion) { this.error = e.message || '查询失败'; this.rows = []; this.total = 0; }
       } finally { if (version === this.loadVersion) this.loading = false; }
@@ -99,7 +130,7 @@ export default {
         this.packages = result.result || [];
         this.selected = [];
         this.packageVisible = true;
-        this.$nextTick(() => this.$refs.packages.clearSelection());
+        this.$nextTick(() => this.$refs.packages && this.$refs.packages.clearSelection());
       } catch (e) { this.$message.error(e.message || '读取定数包失败'); }
       finally { this.packageLoading = false; }
     },
@@ -111,7 +142,13 @@ export default {
     openAttributesAfterPackageClosed() {
       const request = this.nextAttributeRequest;
       this.nextAttributeRequest = null;
-      if (request) this.$refs.attributes.open(request.task, request.packages);
+      if (request) {
+        this.$refs.attributes.open(request.task, request.packages);
+      } else {
+        this.current = null;
+        this.packages = [];
+        this.selected = [];
+      }
     },
     saved() { this.load(); }
   }
@@ -119,5 +156,5 @@ export default {
 </script>
 <style scoped>
 .notice { margin-bottom: 12px; }
-.pagination { margin-top: 16px; overflow-x: auto; text-align: right; }
+.pagination { margin-top: 16px; display: flex; justify-content: flex-end; flex-wrap: wrap; }
 </style>

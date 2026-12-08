@@ -43,21 +43,25 @@ export async function getDeptAuthVarNew(data) {
 /* 查询申领单 */
 export async function SerachPlanList(data) {
   var data2 = {};
+  const where = data.where || {};
   data2.page = data.page;
   data2.size = data.limit;
-  data2.DeptCode =
-    store.state.user.info.DeptNow.Dept_Two_Code + ','
-      ? store.state.user.info.DeptNow.Dept_Two_Code + ','
-      : '';
-  // data2.DeptCode = data.where.DeptCode ? data.where.DeptCode : '';
-  data2.State = data.where.State ? data.where.State : '-1';
-  data2.SerachName = data.where.SerachName ? data.where.SerachName : '';
-  data2.Start = data.where.Start ? data.where.Start : '';
-  data2.End = data.where.End ? data.where.End : '';
-  data2.isTwoApp = data.where.isTwoApp ? data.where.DeptCode : '';
-  data2.PlanNum = data.where.PlanNum ? data.where.PlanNum : '';
-  data2.props = data.where.props ? data.where.props : '';
-  data2.projectType = data.where.projectType || '';
+  // 优先用表格拼好的授权科室；没有时再退回当前科室（与旧版 auth_dept_two_codes 一致）
+  const deptNow = store.state.user.info?.DeptNow?.Dept_Two_Code || '';
+  const whereDept = where.DeptCode || '';
+  const deptCode = whereDept || (deptNow ? `${deptNow},` : '');
+  data2.DeptCode = deptCode.endsWith(',') || !deptCode ? deptCode : `${deptCode},`;
+  data2.State = where.State ? where.State : '-1';
+  data2.SerachName = where.SerachName ? where.SerachName : '';
+  data2.Start = where.Start ? where.Start : '';
+  // 后端按 PLAN_TIME <= TO_Date(End)（当天 00:00）比较，结束日需 +1 天才含当天记录
+  data2.End = where.End
+    ? moment(where.End).add(1, 'day').format('YYYY-MM-DD')
+    : '';
+  data2.isTwoApp = where.isTwoApp ? where.DeptCode : '';
+  data2.PlanNum = where.PlanNum ? where.PlanNum : '';
+  data2.props = where.props ? where.props : '';
+  data2.projectType = where.projectType || '';
   data2.Token = sessionStorage.getItem(TOKEN_STORE_NAME);
 
   const res = await request.get('/DeptApplyPlan/SerachPlanList', {

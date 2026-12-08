@@ -326,12 +326,12 @@ const CLASS_GROUPS = [
   },
   {
     key: 'REAGENT_FILTER',
-    label: '试剂分类',
+    label: '耗材/试剂',
     defaultValue: '',
     items: [
       { label: '全部', value: '' },
-      { label: '试剂', value: '2' },
-      { label: '非试剂', value: 'N' }
+      { label: '耗材', value: 'N' },
+      { label: '试剂', value: '2' }
     ]
   },
   {

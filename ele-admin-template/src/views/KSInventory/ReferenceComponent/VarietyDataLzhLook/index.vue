@@ -4,6 +4,7 @@
     width="1600px"
     :centered="true"
     :visible="visible"
+    :append-to-body="true"
     :close-on-click-modal="true"
     custom-class="ele-dialog-form"
     title="在用目录"

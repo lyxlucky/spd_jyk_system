@@ -27,6 +27,8 @@
 <script>
 import { winexSsoLogin, getSTORAGE } from '@/api/login';
 import { setToken, getToken } from '@/utils/token-util';
+// 最近使用已停用
+// import { clearRecentMenus } from '@/utils/recent-menu-util';
 import { HOME_PATH } from '@/config/setting';
 
 const LOG_PREFIX = '[WinexSso]';
@@ -202,6 +204,7 @@ export default {
           this.log('handleSso.getSTORAGE.fail', e && e.message);
         }
 
+        // clearRecentMenus();
         this.statusText = '登录成功，正在进入系统…';
         this.$message.success(res.msg || '单点登录成功');
         this.log('handleSso.beforeGoHomeHard');

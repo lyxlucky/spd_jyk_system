@@ -467,6 +467,14 @@ exportData(data) {
 </script>
 
 <style scoped>
+.ks-expiration-reminder-page {
+  gap: 8px;
+}
+
+.ks-expiration-reminder-card + .ks-expiration-reminder-card {
+  margin-top: 0;
+}
+
 .ks-expiration-reminder-card :deep(.el-card__body) {
   display: flex;
   flex-direction: column;
@@ -507,12 +515,12 @@ exportData(data) {
   background-color: #fff9db;
 }
 
-.stock-embed-card {
-  margin-top: 10px;
-}
-
 .stock-embed-card :deep(.el-card__body) {
   padding: 8px 12px 12px;
+}
+
+.stock-embed-card ::v-deep .win-show-section {
+  margin-top: 0;
 }
 </style>
 

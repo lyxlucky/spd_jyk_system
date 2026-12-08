@@ -24,6 +24,7 @@
           :selection.sync="selection"
           :height="tableHeight"
           :full-height="fsHeight"
+          :full-z-index="1"
           cache-key="KSDepartmentalPlanDetailTable_v7"
           @fullscreen-change="onTableFullscreen"
           :row-class-name="detailRowClassName"
@@ -1120,8 +1121,9 @@
 }
 
 .ks-dept-plan-detail >>> .ks-dept-plan-detail-filters {
+  /* 不要抬 z-index：筛选区里嵌了弹窗时，会被下方表格 fixed 列盖住 */
   position: relative;
-  z-index: 2;
+  z-index: auto;
   flex-shrink: 0;
   overflow: visible !important;
   border-bottom: 1px solid #e6e8eb;

@@ -17,7 +17,7 @@
             size="mini"
             border
             stripe
-            :toolbar="false"
+            :toolkit="['columns']"
             :header-overflow-hidden="false"
             :height="tableHeight"
             :pageSize="pageSize"
@@ -139,7 +139,7 @@
             columnKey: 'index',
             type: 'index',
             width: 45,
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             fixed: 'left'
           },
@@ -164,7 +164,6 @@
             prop: 'Varietie_Code_New',
             label: '品种编码',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             width: 132
           },
@@ -172,7 +171,6 @@
             prop: 'CHARGING_CODE',
             label: '计费编码',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 120
           },
@@ -189,7 +187,6 @@
             prop: 'Varietie_Name',
             label: '品种名称',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 192
           },
@@ -197,7 +194,6 @@
             prop: 'COMMON_NAME',
             label: '常用名',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 140
           },
@@ -205,28 +201,25 @@
             prop: 'Specification_Or_Type',
             label: '规格/型号',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 200
           },
           {
             prop: 'MIDDLE_PACKAGE_COUNT',
             label: '中包装数量',
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true,
             minWidth: 110
           },
           {
             prop: 'PAG_TYPE',
             label: '包装规格',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 120
           },
           {
             prop: 'SCOPE_APPLICATION',
             label: '适用范围',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 160
           },
@@ -254,7 +247,6 @@
             prop: 'Manufacturing_Ent_Name',
             label: '生产企业名称',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 180
           },
@@ -262,7 +254,6 @@
             prop: 'APPROVAL_NUMBER',
             label: '注册证号',
             sortable: 'custom',
-            align: 'center',
             showOverflowTooltip: true,
             minWidth: 180
           },
@@ -277,7 +268,7 @@
           {
             prop: 'Price',
             label: '中标价',
-            align: 'center',
+            align: 'right',
             sortable: 'custom',
             width: 100,
             formatter: (_row, _column, cellValue) => {
@@ -335,14 +326,13 @@
             prop: 'JYK_ZHB',
             label: '理论人次',
             width: 100,
-            align: 'center',
+            align: 'right',
             showOverflowTooltip: true
           },
           {
             prop: 'JYK_YQM',
             label: '仪器设备',
             width: 100,
-            align: 'center',
             showOverflowTooltip: true
           },
           {
@@ -357,7 +347,6 @@
             fixed: 'right'
           }
         ],
-        toolbar: false,
         tableHeight: 'calc(100vh - 330px)',
         pageSize: 20,
         pageSizes: [10, 20, 50, 100, 9999999],
@@ -602,14 +591,14 @@
               prop: 'up',
               label: '上限',
               width: 80,
-              align: 'center',
+              align: 'right',
               showOverflowTooltip: true
             });
             this.columns.push({
               prop: 'down',
               label: '下限',
               width: 80,
-              align: 'center',
+              align: 'right',
               showOverflowTooltip: true
             });
           }
