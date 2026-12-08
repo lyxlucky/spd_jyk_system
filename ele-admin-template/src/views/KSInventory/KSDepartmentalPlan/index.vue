@@ -22,11 +22,13 @@
       </section>
     </div>
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="科室目录合同到期提醒"
       :visible.sync="contractExpiryVisible"
       width="90%"
       append-to-body
       :close-on-click-modal="false"
+      @opened="liftFrontDialog"
     >
       <el-alert
         :title="`当前科室目录有 ${contractExpiryTotal} 条品种合同已过期（红底）或将在未来两个月内到期（黄底），请及时处理。`"
@@ -82,9 +84,11 @@
 import KSDepartmentalPlantable from './components/KSDepartmentalPlan-table1.vue';
 import KSDepartmentalPlanDetailstable2 from './components/KSDepartmentalPlanDetails-table2';
 import { getDeptContractExpiryReminders } from '@/api/KSInventory/KSDepartmentalPlan';
+import liftFrontDialog from './liftFrontDialog';
 
 export default {
   name: 'KSDepartmentalPlan',
+  mixins: [liftFrontDialog],
   components: {
     KSDepartmentalPlantable,
     KSDepartmentalPlanDetailstable2
@@ -247,6 +251,10 @@ export default {
 .ks-dept-plan-page .el-button--text {
   padding-left: 0 !important;
   padding-right: 0 !important;
+}
+
+.el-dialog__wrapper.ks-dept-plan-front-dialog {
+  z-index: 4100;
 }
 </style>
 

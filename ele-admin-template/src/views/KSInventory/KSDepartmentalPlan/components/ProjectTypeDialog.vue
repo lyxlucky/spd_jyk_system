@@ -1,10 +1,13 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     :visible="visible"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
     title="选择项目类型"
     width="500px"
+    append-to-body
+    @opened="liftFrontDialog"
     @close="handleClose"
   >
     <el-form ref="form" :model="form" :rules="rules" label-width="100px">
@@ -91,9 +94,11 @@
 
 <script>
 import { getResearchProjects, getDeptTwoRegion } from '@/api/KSInventory/KSDepartmentalPlan';
+import liftFrontDialog from '../liftFrontDialog';
 
 export default {
   name: 'ProjectTypeDialog',
+  mixins: [liftFrontDialog],
   props: {
     visible: {
       type: Boolean,

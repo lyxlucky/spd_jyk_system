@@ -1,5 +1,5 @@
 <template >
-  <ele-modal :destroy-on-close="true" width="1600px" :centered="true" :visible="visible" :append-to-body="true" :close-on-click-modal="true" custom-class="ele-dialog-form" title="科室目录" @update:visible="updateVisible">
+  <ele-modal class="ks-dept-plan-front-dialog" :destroy-on-close="true" width="92%" :centered="true" :visible="visible" :append-to-body="true" :close-on-click-modal="true" custom-class="ele-dialog-form" title="科室目录" @update:visible="updateVisible" @opened="liftFrontDialog">
     <div class="">
       <el-card shadow="never">
         <!-- 搜索表单 -->
@@ -53,8 +53,10 @@ import {
   SerachPlanList,
   KeeptListDeta
 } from '@/api/KSInventory/IntroduceUserDefinedTemp';
+import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
 export default {
   name: 'dpetOneAuthWithDept',
+  mixins: [liftFrontDialog],
   props: {
     // 弹窗是否打开
     visible: Boolean,

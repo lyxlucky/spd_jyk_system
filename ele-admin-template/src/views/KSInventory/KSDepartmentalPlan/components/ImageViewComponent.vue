@@ -68,6 +68,7 @@
 
     <!-- 图片预览对话框 -->
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="图片预览"
       :visible.sync="previewDialogVisible"
       width="80%"
@@ -76,6 +77,7 @@
       :modal="false"
       :close-on-click-modal="false"
       append-to-body
+      @opened="liftFrontDialog"
     >
       <div class="preview-container">
         <div class="preview-controls">
@@ -104,9 +106,11 @@
 <script>
   import { getVarPic2 } from '@/api/Home/Qualificationcheck';
   import {BACK_BASE_URL} from "@/config/setting";
+  import liftFrontDialog from '../liftFrontDialog';
 
   export default {
     name: 'ImageViewComponent',
+    mixins: [liftFrontDialog],
     props: {
       rowData: {
         type: Object,

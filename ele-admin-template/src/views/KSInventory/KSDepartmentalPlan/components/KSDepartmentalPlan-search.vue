@@ -184,6 +184,17 @@
         }
       },
 
+      /* 创建成功后把日期拉到含今天，再刷新列表 */
+      refreshAfterCreate() {
+        const today = moment().format('YYYY-MM-DD');
+        if (!this.where.End || this.where.End < today) {
+          this.where.End = today;
+        }
+        if (this.where.Start && this.where.Start > today) {
+          this.where.Start = moment().subtract(3, 'months').format('YYYY-MM-DD');
+        }
+        this.$emit('created', { ...this.where });
+      },
       /* 直接创建申领单（非bdrm环境） */
       createApplicationDirectly() {
         const loading = this.$loading({ lock: true });
@@ -195,8 +206,12 @@
         };
         CreatList(data).then((res) => {
           loading.close();
-          this.$message.success(res.msg);
-          this.$emit('search', this.where);
+          if (!(res && (res.code == 200 || res.code === '200'))) {
+            this.$message.error((res && res.msg) || '创建失败');
+            return;
+          }
+          this.$message.success(res.msg || '创建成功');
+          this.refreshAfterCreate();
         }).catch((error) => {
           loading.close();
           this.$message.error(error.message || '创建失败');
@@ -208,9 +223,13 @@
         const loading = this.$loading({ lock: true });
         CreatList(createData).then((res) => {
           loading.close();
-          this.$message.success(res.msg);
           this.showProjectTypeDialog = false;
-          this.$emit('search', this.where);
+          if (!(res && (res.code == 200 || res.code === '200'))) {
+            this.$message.error((res && res.msg) || '创建失败');
+            return;
+          }
+          this.$message.success(res.msg || '创建成功');
+          this.refreshAfterCreate();
         }).catch((error) => {
           loading.close();
           this.$message.error(error.message || '创建失败');

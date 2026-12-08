@@ -1,10 +1,12 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     :title="title"
     :visible.sync="innerVisible"
     width="680px"
     append-to-body
     :close-on-click-modal="false"
+    @opened="liftFrontDialog"
   >
     <div class="keept-error-body">
       <div
@@ -22,8 +24,11 @@
 </template>
 
 <script>
+  import liftFrontDialog from '../liftFrontDialog';
+
   export default {
     name: 'KeeptListErrorDialog',
+    mixins: [liftFrontDialog],
     props: {
       visible: {
         type: Boolean,

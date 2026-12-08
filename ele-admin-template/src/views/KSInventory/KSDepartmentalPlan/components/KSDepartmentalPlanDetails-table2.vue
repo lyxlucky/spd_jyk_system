@@ -264,6 +264,7 @@
       title="包装规格"
       :visible.sync="dialogVisible"
       width="30%"
+      append-to-body
       :before-close="handleClose"
     >
       <el-row :gutter="20">
@@ -306,11 +307,14 @@
 
     <!-- 图片对话框 -->
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="图片查看"
       :visible.sync="imageDialogVisible"
       top="1vh"
       width="90%"
+      append-to-body
       :before-close="closeImageDialog"
+      @opened="liftFrontDialog"
     >
       <ImageViewComponent
         v-if="imageDialogVisible"
@@ -344,9 +348,10 @@
   import { HOME_HP } from '@/config/setting';
   import tableFullscreen from '@/mixins/table-fullscreen';
   import paneTableHeight from '../paneTableHeight';
+  import liftFrontDialog from '../liftFrontDialog';
   export default {
     name: 'KSDepartmentalPlanTable',
-    mixins: [tableFullscreen, paneTableHeight],
+    mixins: [tableFullscreen, paneTableHeight, liftFrontDialog],
     props: ['KSDepartmentalPlanData'],
     // inject: ['reload'],
     components: {

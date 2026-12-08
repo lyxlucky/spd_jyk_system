@@ -1,11 +1,13 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     title="计划收货明细"
     :visible.sync="innerVisible"
     width="92%"
     top="4vh"
     append-to-body
     @open="onOpen"
+    @opened="liftFrontDialog"
   >
     <el-form size="mini" :inline="true" @submit.native.prevent>
       <el-form-item label="收货单号">
@@ -48,9 +50,11 @@ import {
   commitDeptTwoGoodsOperateDtl,
   getDeptTwoGoodsOperateDtl
 } from '@/api/KSInventory/KSDepartmentalPlan';
+import liftFrontDialog from '../liftFrontDialog';
 
 export default {
   name: 'ApplyPlanReceiveDialog',
+  mixins: [liftFrontDialog],
   props: { visible: Boolean },
   data() {
     return {

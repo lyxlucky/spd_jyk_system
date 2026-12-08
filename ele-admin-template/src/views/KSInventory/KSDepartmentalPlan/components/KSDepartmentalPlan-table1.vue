@@ -11,6 +11,7 @@
       </div>
       <KSDepartmentalPlan-search
         @search="reload"
+        @created="reloadCreated"
         @exportData="exportData"
         @showReceive="showReceiveVisible = true"
         ref="search"
@@ -117,49 +118,20 @@
           row.BZ
         }}</el-tag>
       </template>
-      <!-- 操作列 -->
-      <!-- 操作列：只外露一个主操作（打印，各状态都有），其余全部折叠进「更多」 -->
-      <!--
-        操作列：只外露一个主操作，其余折叠进「更多」。
-        两点约束：
-        1. 该行只有一个可用操作时，不渲染「更多」——避免出现点了没反应的死按钮；
-        2. 「更多」用 popover + append-to-body，菜单挂到 body，
-           否则会被表格单元格的 overflow:hidden 裁掉，表现为「点不开」。
-      -->
       <template v-slot:action="{ row }">
         <span class="plan-ops">
           <el-link
-            v-for="op in inlineOps(row)"
-            :key="op.key"
-            :type="op.danger ? 'danger' : 'primary'"
+            type="primary"
             :underline="false"
             class="plan-ops__btn"
-            @click="op.run(row)"
-          >
-            {{ op.label }}
-          </el-link>
-
-          <el-popover
-            v-if="moreOps(row).length"
-            trigger="click"
-            placement="bottom-end"
-            :width="120"
-            :append-to-body="true"
-            popper-class="plan-ops-pop"
-          >
-            <div
-              v-for="op in moreOps(row)"
-              :key="op.key"
-              class="plan-ops__item"
-              :class="{ 'is-danger': op.danger }"
-              @click="op.run(row)"
-            >
-              {{ op.label }}
-            </div>
-            <span slot="reference" class="plan-ops__more" title="更多操作">
-              <i class="el-icon-more"></i>
-            </span>
-          </el-popover>
+            @click="printPlan(row)"
+          >打印</el-link>
+          <el-link
+            type="danger"
+            :underline="false"
+            class="plan-ops__btn"
+            @click="confirmRemove(row)"
+          >删除</el-link>
         </span>
       </template>
         </ele-pro-table>
@@ -179,10 +151,8 @@
     SerachPlanList,
     DeletePlanList,
     SearchHistoryConsumedAndPurchaseDept,
-    ReturnInitState,
     ApplyPlanUpdateRemarks,
-    createApplyDateExcel,
-    stzxMonthPlanJYPrint
+    createApplyDateExcel
   } from '@/api/KSInventory/KSDepartmentalPlan';
   import { openExcelFile, formatPlanDateTime } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
@@ -196,11 +166,6 @@
     components: {
       KSDepartmentalPlanSearch,
       ApplyPlanReceiveDialog
-    },
-    computed: {
-      showStzxPrint() {
-        return ['stzx', 'stzl'].includes(this.$HOME_HP);
-      }
     },
     data() {
       return {
@@ -225,8 +190,7 @@
           {
             columnKey: 'action',
             label: '操作',
-            // 原 188px 平铺 4 个带图标的链接；现在只放 1~2 个文字操作，超出的折叠，宽度收到 108
-            width: 120,
+            width: 88,
             align: 'center',
             resizable: false,
             slot: 'action',
@@ -389,7 +353,9 @@
         key: 0,
         RenderTabel: true,
         showReceiveVisible: false,
-        lastWhere: null
+        lastWhere: null,
+        listQuerySeq: 0,
+        preferNewest: false
       };
     },
     mounted() {
@@ -468,33 +434,50 @@
           ...(where || {})
         });
         this.lastWhere = where;
-        let data = SerachPlanList({ page, limit, where, order }).then((res) => {
-          var tData = {
-            count: res.total,
-            list: res.result
-          };
-          if (
-            this.current &&
-            Array.isArray(res.result) &&
-            res.result.length > 0
-          ) {
+        // 列表 SQL 很重。创建成功后的刷新若和进页时的查询重叠，
+        // 先发出的那次后返回会把新单盖掉，所以只采纳最后一次请求。
+        const seq = ++this.listQuerySeq;
+        const selectNewest = this.preferNewest;
+        this.preferNewest = false;
+        return SerachPlanList({ page, limit, where, order }).then((res) => {
+          if (seq !== this.listQuerySeq) return new Promise(() => {});
+          const list = Array.isArray(res.result) ? res.result : [];
+          if (selectNewest && list.length) {
+            const newest = list[0];
+            this.$nextTick(() => {
+              if (seq !== this.listQuerySeq) return;
+              if (this.$refs.table && this.$refs.table.setCurrentRow) {
+                this.$refs.table.setCurrentRow(newest);
+              }
+              this.onCurrentChange(newest);
+            });
+          } else if (this.current && list.length) {
             let tmp = null;
-            res.result.forEach((item, index) => {
+            list.forEach((item) => {
               if (this.current.PlanNum == item.PlanNum) {
                 tmp = item;
               }
             });
             this.onCurrentChange(tmp);
           }
-
-          return tData;
+          return {
+            count: res.total,
+            list
+          };
+        }).catch((err) => {
+          if (seq !== this.listQuerySeq) return new Promise(() => {});
+          return Promise.reject(err);
         });
-        return data;
       },
       /* 刷新表格 */
       reload(where) {
         const nextWhere = where || this.lastWhere || this.$refs.search?.where;
         this.$refs.table.reload({ page: 1, where: nextWhere });
+      },
+      /* 创建成功后刷新，并选中按申领时间倒序的第一条 */
+      reloadCreated(where) {
+        this.preferNewest = true;
+        this.reload(where);
       },
       exportData(where) {
         const loading = this.$messageLoading('正在导出数据...');
@@ -597,51 +580,10 @@
         this.current = current;
         this.$emit('getCurrent', current);
       },
-      /**
-       * 单行的可用操作列表。第一个作为外露的主操作，其余进「更多」。
-       * 打印是所有状态都有的非破坏性动作，固定排第一，保证每行都有可见操作。
-       */
-      rowOps(row) {
-        const ops = [
-          { key: 'print', label: '打印', run: (r) => this.printPlan(r) }
-        ];
-        if (this.showStzxPrint) {
-          ops.push({
-            key: 'printJhd',
-            label: '计划单打印',
-            run: (r) => this.printPlanJhd(r)
-          });
-        }
-        if (row.State == 1) {
-          ops.push({
-            key: 'unsubmit',
-            label: '取消提交',
-            run: (r) => this.ReturnStateBtn(r)
-          });
-        }
-        if (row.State == 0) {
-          ops.push({
-            key: 'del',
-            label: '删除',
-            danger: true,
-            run: (r) => {
-              this.$confirm('确定删除该申领单？', '提示', { type: 'warning' })
-                .then(() => this.remove(r))
-                .catch(() => {});
-            }
-          });
-        }
-        return ops;
-      },
-      /** 直接显示的按钮：≤2 个全显示，≥3 个只留第一个（打印），其余折叠 */
-      inlineOps(row) {
-        const ops = this.rowOps(row);
-        return ops.length > 2 ? ops.slice(0, 1) : ops;
-      },
-      /** 折叠进「更多」的按钮 */
-      moreOps(row) {
-        const ops = this.rowOps(row);
-        return ops.length > 2 ? ops.slice(1) : [];
+      confirmRemove(row) {
+        this.$confirm('确定删除该申领单？', '提示', { type: 'warning' })
+          .then(() => this.remove(row))
+          .catch(() => {});
       },
       /* 删除数据 */
       remove(row) {
@@ -696,25 +638,6 @@
           })
           .finally(() => loading.close());
       },
-      printPlanJhd(row) {
-        if (!row?.PlanNum) {
-          this.$message.warning('请先选择申领单');
-          return;
-        }
-        const loading = this.$loading({ lock: true, text: '生成中...' });
-        stzxMonthPlanJYPrint(row.PlanNum)
-          .then((res) => {
-            if (res.code == 301) {
-              this.$alert(res.msg || '打印失败', '提示');
-              return;
-            }
-            openExcelFile(res.msg);
-          })
-          .catch((err) => {
-            this.$message.error(err.message || '打印失败');
-          })
-          .finally(() => loading.close());
-      },
       OpenUpdateRemarksBox(row) {
         this.$prompt('请输入备注信息', '提示', {
           confirmButtonText: '确定',
@@ -743,31 +666,6 @@
               message: '取消备注'
             });
           });
-      },
-      ReturnStateBtn(data) {
-        // var IDs = data.PlanNum;
-        // var IDStr = IDs + ',';
-        // IDs.forEach((item) => {
-        //   IDStr += item + ',';
-        // });
-        // IDStr.substring(0, IDStr.length - 1);
-
-        var data2 = {
-          IDs: data.PlanNum
-        };
-        const loading = this.$messageLoading('正在保存。。。');
-        ReturnInitState(data2)
-          .then((res) => {
-            loading.close();
-            this.$message.success(res.msg);
-            this.reload();
-            // this.$forceUpdate();
-            // this.key += 1;
-          })
-          .catch((err) => {
-            loading.close();
-            this.$message.error(err);
-          });
       }
     },
     watch: {
@@ -779,10 +677,6 @@
     },
     created() {
       localStorage.setItem('KSDepartmentalPlanMainTable_v2Size', JSON.stringify('mini'));
-      if (this.showStzxPrint) {
-        const actionCol = this.columns.find((col) => col.columnKey === 'action');
-        if (actionCol) actionCol.width = 360;
-      }
       // this.getdatasource();
       this.GetConsume();
     },
@@ -884,8 +778,7 @@
 
 .ks-dept-plan-main >>> .action-col .cell {
   line-height: 23px;
-  padding-top: 0;
-  padding-bottom: 0;
+  padding: 0 4px;
   white-space: nowrap;
 }
 
@@ -898,68 +791,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .plan-ops__btn {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
-}
-
-.plan-ops__more {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  margin-left: 2px;
-  border-radius: 3px;
-  color: #909399;
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1;
-}
-
-.plan-ops__more:hover {
-  background: #f2f3f5;
-  color: #409eff;
-}
-</style>
-
-<style>
-/*
-  以下是全局样式：操作列的「更多」菜单通过 append-to-body 挂到 body 上，
-  scoped 样式覆盖不到，所以放在非 scoped 块里，并用 popper-class 限定作用域。
-*/
-.plan-ops-pop.el-popover {
-  min-width: 0;
-  padding: 4px 0;
-  border-radius: 4px;
-}
-
-.plan-ops-pop .plan-ops__item {
-  padding: 0 14px;
-  height: 32px;
-  line-height: 32px;
-  font-size: 13px;
-  color: #303133;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.plan-ops-pop .plan-ops__item:hover {
-  background: #f2f3f5;
-  color: #14ae78;
-}
-
-.plan-ops-pop .plan-ops__item.is-danger {
-  color: #e34d4f;
-}
-
-.plan-ops-pop .plan-ops__item.is-danger:hover {
-  background: #fdf0f0;
-  color: #c93b3d;
 }
 </style>
 
