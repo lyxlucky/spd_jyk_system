@@ -134,7 +134,7 @@
           </span>
         </el-tooltip>
         <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
+          v-if="$hasPermission(auditPermission)"
           :content="tipAudit"
           placement="top"
           :open-delay="300"
@@ -152,7 +152,7 @@
           </span>
         </el-tooltip>
         <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
+          v-if="$hasPermission(approvePermission)"
           :content="tipApprove"
           placement="top"
           :open-delay="300"
@@ -614,6 +614,12 @@
     varietyFilter: '-1'
   });
 
+  /** 深圳市二三个院区：本部、龙华、大鹏。新环境都归到 se2，老编码是 szse / szse_lh / szse_dp */
+  function isShenzhenSecondHospital(hp) {
+    const code = String(hp || '');
+    return code === 'se2' || code.startsWith('szse');
+  }
+
   export default {
     mixins: [liftFrontDialog],
     props: ['KSDepartmentalPlanDataSearch', 'selection', 'datasourceList'],
@@ -843,6 +849,21 @@
       },
       HOME_HP() {
         return HOME_HP;
+      },
+      /**
+       * 对齐老系统 ApplyPlan.cshtml 的对调规则。
+       * 市二三个院区按名称对齐：审核看 ApplyPlan_审核、审批看 ApplyPlan_审批；
+       * 其余医院权限与按钮对调。
+       */
+      auditPermission() {
+        return isShenzhenSecondHospital(HOME_HP)
+          ? 'ApplyPlan_审核'
+          : 'ApplyPlan_审批';
+      },
+      approvePermission() {
+        return isShenzhenSecondHospital(HOME_HP)
+          ? 'ApplyPlan_审批'
+          : 'ApplyPlan_审核';
       },
       canExportDetail() {
         return hasExportPermission('export-ApplyPlan-slddc');
