@@ -53,6 +53,12 @@
           <el-button slot="reference" type="warning" size="mini" icon="el-icon-s-goods">消耗</el-button>
         </el-popconfirm>
         <el-button type="primary" size="mini" icon="el-icon-goods" @click="addFromInventory">从库存中挑选</el-button>
+        <el-button
+          type="primary"
+          size="mini"
+          icon="el-icon-full-screen"
+          @click="openMultiUdiDialog"
+        >多段UDI扫码录入</el-button>
         <el-popconfirm title="确定删除？" @confirm="removeBatch()">
           <el-button slot="reference" type="danger" size="mini" icon="el-icon-delete">删除</el-button>
         </el-popconfirm>
@@ -94,6 +100,44 @@
     </div>
 
     <KSInventoryQuery :visible.sync="KSInventoryQueryShow" @added="onInventoryAdded" />
+
+    <el-dialog
+      title="多段UDI扫码录入"
+      :visible.sync="multiUdiDialogVisible"
+      width="480px"
+      :close-on-click-modal="false"
+      :close-on-press-escape="!multiUdiLoading"
+      :show-close="!multiUdiLoading"
+      append-to-body
+      @opened="$refs.firstUdiInput.focus()"
+    >
+      <el-form size="mini" label-width="86px" @submit.native.prevent="submitMultiUdi">
+        <el-form-item label="第一段UDI">
+          <el-input
+            ref="firstUdiInput"
+            v-model.trim="firstUdi"
+            placeholder="请扫描或输入第一段UDI"
+            autocomplete="off"
+            :disabled="multiUdiLoading"
+            @keydown.enter.native.prevent="$refs.secondUdiInput.focus()"
+          />
+        </el-form-item>
+        <el-form-item label="第二段UDI">
+          <el-input
+            ref="secondUdiInput"
+            v-model.trim="secondUdi"
+            placeholder="请扫描或输入第二段UDI"
+            autocomplete="off"
+            :disabled="multiUdiLoading"
+            @keydown.enter.native.prevent="submitMultiUdi"
+          />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="mini" :disabled="multiUdiLoading" @click="multiUdiDialogVisible = false">取消</el-button>
+        <el-button type="primary" size="mini" :loading="multiUdiLoading" @click="submitMultiUdi">录入</el-button>
+      </div>
+    </el-dialog>
 
     <el-dialog
       title="解锁定数码"
@@ -206,6 +250,10 @@ export default {
         Token: sessionStorage['Token']
       },
       KSInventoryQueryShow: false,
+      multiUdiDialogVisible: false,
+      firstUdi: '',
+      secondUdi: '',
+      multiUdiLoading: false,
       unlockDialogVisible: false,
       unlockDefNoPkgCode: '',
       unlockConfirming: false,
@@ -352,6 +400,40 @@ export default {
         .catch(() => {
           this.$message.info('取消输入');
         });
+    },
+    openMultiUdiDialog() {
+      this.firstUdi = '';
+      this.secondUdi = '';
+      this.multiUdiDialogVisible = true;
+    },
+    async submitMultiUdi() {
+      if (this.multiUdiLoading) return;
+      if (!this.firstUdi || !this.secondUdi) {
+        this.$message.warning('请录入两段UDI');
+        const input = this.firstUdi ? this.$refs.secondUdiInput : this.$refs.firstUdiInput;
+        input.focus();
+        return;
+      }
+
+      const scan = ++this.latestScan;
+      this.multiUdiLoading = true;
+      try {
+        const res = await insertScanDef({
+          defNoPkgCode: this.firstUdi + this.secondUdi,
+          bindMachine: this.where.bindMachine
+        });
+        this.multiUdiDialogVisible = false;
+        if (scan === this.latestScan) {
+          this.msgTip = (res.msgTip || '').trim();
+          this.$emit('getMsgTip', this.msgTip);
+        }
+        this.search();
+        this.$message.success(res.msg);
+      } catch (err) {
+        this.$message.error(err.message || 'UDI录入失败');
+      } finally {
+        this.multiUdiLoading = false;
+      }
     },
     addScanDef() {
       const scan = ++this.latestScan;

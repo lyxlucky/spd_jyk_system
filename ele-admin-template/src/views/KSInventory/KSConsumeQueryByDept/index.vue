@@ -43,7 +43,7 @@
             :datasource="datasource"
             :page-size="20"
             :page-sizes="[20, 50, 100, 150, 300]"
-            cache-key="KSConsumeQueryByDeptTable"
+            cache-key="KSConsumeQueryByDeptTable_v4"
           />
         </div>
       </div>
