@@ -578,6 +578,7 @@
   } from '@/api/KSInventory/KSDepartmentalPlan';
   import {
     hasExportPermission,
+    isSzsePlanTwoStepReview,
     CONTRACT_EXPIRE_DAYS_CONFIG_KEY,
     parseContractExpireDays,
     collectContractExpireWarnLines
@@ -793,12 +794,21 @@
         }
         return `仅「新增」时可保存并提交`;
       },
+      /** 市二院区且该单所属科室开启了科室计划审核审批（需两步审批） */
+      isTwoStepReviewPlan() {
+        return isSzsePlanTwoStepReview(
+          this.KSDepartmentalPlanDataSearch,
+          this.HOME_HP
+        );
+      },
       tipAudit() {
         if (this.planState == null) {
           return '请先在上方列表选择一条申领单';
         }
         if (this.IsPutInListDeta) {
-          return '审核已提交的申领单';
+          return this.isTwoStepReviewPlan
+            ? '审核已提交的申领单（当前科室已开启两步审批，审核后需再审批）'
+            : '审核已提交的申领单';
         }
         return `仅「已提交」时可审核`;
       },
@@ -807,7 +817,9 @@
           return '请先在上方列表选择一条申领单';
         }
         if (this.IsToExamine) {
-          return '对已审核的申领单进行审批';
+          return this.isTwoStepReviewPlan
+            ? '对已审核的申领单进行最终审批（两步审批第二步）'
+            : '对已审核的申领单进行审批';
         }
         return `仅「已审核」时可审批`;
       },
@@ -1309,7 +1321,7 @@
             this.$message.error(err);
           });
       },
-      /* 审批申领单  */
+      /* 审核申领单  */
       subToExamine() {
         // console.log(this.$store.state.user);
         var loading = this.$messageLoading('保存中..');
@@ -1326,7 +1338,7 @@
           })
           .catch((err) => {
             loading.close();
-            this.$message.error(err);
+            this.$message.error((err && err.message) || err || '审核失败');
           });
       },
       /* 其他模板弹出框状态 */

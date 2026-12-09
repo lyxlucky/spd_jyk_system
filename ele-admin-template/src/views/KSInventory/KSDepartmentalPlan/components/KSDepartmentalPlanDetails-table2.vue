@@ -803,20 +803,19 @@
             } else {
               this.$message({
                 type: 'error',
-                message: res.message
+                message: res.msg || res.message || '审批失败'
               });
             }
-            this.ClickReload();
-            let where = {
+            this.ClickReload(true);
+            this.reload({
               PlanNum: this.KSDepartmentalPlanData.PlanNum
-            };
-            this.reload({ page: 1, where: where });
+            });
           })
           .catch((err) => {
             loading.close();
             this.$message({
               type: 'error',
-              message: err
+              message: (err && err.message) || err || '审批失败'
             });
           });
       },
@@ -877,7 +876,7 @@
         this.$refs.table.reload({ page: 1, where: where });
       },
       ClickReload(IsReload) {
-        this.$emit('IsReload', IsReload);
+        this.$emit('clickReload', IsReload);
         this.$emit('clickReload2');
       },
       remove(row) {

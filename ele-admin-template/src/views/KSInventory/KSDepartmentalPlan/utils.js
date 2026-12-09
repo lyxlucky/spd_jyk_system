@@ -4,6 +4,30 @@ import { BACK_BASE_URL, HOME_HP } from '@/config/setting';
 
 export const CONTRACT_EXPIRE_DAYS_CONFIG_KEY = 'APPLY_PLAN_CONTRACT_EXPIRE_DAYS';
 
+const SZSE_HOSPITAL_CODES = ['se2', 'szse', 'szse_lh', 'szse_dp'];
+
+/**
+ * 判断当前是否市二及其分院（sebb/selh/sedp 均映射为 se2，同时兼容 szse/szse_lh/szse_dp）。
+ */
+export function isSzseHospital(homeHp = HOME_HP) {
+  const normalized = String(homeHp || '')
+    .trim()
+    .toLowerCase();
+  if (!normalized) return false;
+  return (
+    SZSE_HOSPITAL_CODES.includes(normalized) || normalized.startsWith('se2')
+  );
+}
+
+/**
+ * 判断当前申领单在市二院区是否开启科室计划两步审批（IS_APPLY_PLAN_REVIEW === '1'）。
+ * 非市二院区或开关未开启均返回 false（保持默认流程）。
+ */
+export function isSzsePlanTwoStepReview(planRow, homeHp = HOME_HP) {
+  if (!isSzseHospital(homeHp) || !planRow) return false;
+  return String(planRow.IS_APPLY_PLAN_REVIEW) === '1';
+}
+
 export function openExcelFile(fileName) {
   const base = (BACK_BASE_URL || '').replace(/\/$/, '');
   const url = `${base}/Excel/files/${encodeURIComponent(fileName)}`;
