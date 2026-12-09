@@ -29,20 +29,18 @@
                   style="width: 100px"
                 />
               </el-form-item>
-              <el-form-item>
+              <el-form-item class="paperless-barcode-actions">
                 <el-button type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
                 <el-button icon="el-icon-refresh" @click="handleReset">重置</el-button>
+                <el-button
+                  type="warning"
+                  icon="el-icon-refresh-right"
+                  :disabled="!selection.length"
+                  @click="handleBatchRegenerate"
+                  @keyup.enter.native.stop
+                >批量重新生成</el-button>
               </el-form-item>
             </el-form>
-            <div class="paperless-barcode-action-row">
-              <el-button
-                type="warning"
-                size="mini"
-                icon="el-icon-refresh-right"
-                :disabled="!selection.length"
-                @click="handleBatchRegenerate"
-              >批量重新生成</el-button>
-            </div>
           </div>
         </div>
       </div>
@@ -385,26 +383,15 @@ $muted: #606266;
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding-bottom: 2px;
-  border-bottom: 1px solid #ebeef5;
 }
 
-.paperless-barcode-filter-row >>> .el-form-item {
+.paperless-barcode-filter-row ::v-deep .el-form-item {
   flex-shrink: 0;
   margin: 0 8px 2px 0;
 }
 
-.paperless-barcode-action-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  width: 100%;
-  padding-top: 4px;
-}
-
-.paperless-barcode-action-row >>> .el-button {
-  margin: 0;
+.paperless-barcode-actions {
+  white-space: nowrap;
 }
 
 .paperless-barcode-pane__body > .spd-table-panel {

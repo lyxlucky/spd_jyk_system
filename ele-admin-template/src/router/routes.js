@@ -93,6 +93,14 @@ export function getMenuRoutes(menus, homePath) {
       meta: { title: '库房库区三级库库存' }
     });
   }
+  // 肿瘤 HIS 计费管理（补数/缺口/清理）；菜单未配时也能直达，避免 404
+  if (!routes.some((route) => route.path === '/Inventory/StzlHisChargeManage')) {
+    routes.push({
+      path: '/Inventory/StzlHisChargeManage',
+      component: () => import('@/views/Inventory/StzlHisChargeManage/index.vue'),
+      meta: { title: '肿瘤HIS计费管理' }
+    });
+  }
   // 仅开发环境：便于未在库里配菜单时联调「暂存库查询(新)」。生产构建 NODE_ENV=production 不会注入。
   // 正式环境仍以 /Commons/login 返回的 permission_group + 后台菜单为准。
   if (process.env.NODE_ENV === 'development') {

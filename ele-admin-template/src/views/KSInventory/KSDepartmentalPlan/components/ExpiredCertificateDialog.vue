@@ -1,10 +1,12 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     title="证件到期提醒"
     :visible="visible"
     width="80%"
     :close-on-click-modal="false"
     append-to-body
+    @opened="liftFrontDialog"
     @close="handleClose"
   >
     <div class="expired-certificate-content">
@@ -114,9 +116,11 @@
 
 <script>
   import { HOME_HP } from '@/config/setting';
+  import liftFrontDialog from '../liftFrontDialog';
 
   export default {
     name: 'ExpiredCertificateDialog',
+    mixins: [liftFrontDialog],
     props: {
       visible: {
         type: Boolean,

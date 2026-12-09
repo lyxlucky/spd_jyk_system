@@ -85,8 +85,19 @@
           </el-dropdown-menu>
         </el-dropdown>
         <el-button type="primary" size="mini" icon="el-icon-question" v-permission="'shenlinzhiyin'" @click="DownloadGuide">申领指引</el-button>
-        <el-button type="primary" size="mini" icon="el-icon-upload" @click="dialogTableVisible2 = true">导入模板</el-button>
-        <el-button type="success" size="mini" icon="el-icon-download" @click="exportData">导出</el-button>
+        <el-dropdown trigger="click" placement="bottom-start">
+          <el-button type="primary" size="mini" icon="el-icon-sort">
+            导入导出<i class="el-icon-arrow-down el-icon--right" />
+          </el-button>
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item icon="el-icon-upload" @click.native="dialogTableVisible2 = true">
+              导入模板
+            </el-dropdown-item>
+            <el-dropdown-item icon="el-icon-download" @click.native="exportData">
+              导出
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
     </div>
     <el-dialog
       title="导入模板品种"

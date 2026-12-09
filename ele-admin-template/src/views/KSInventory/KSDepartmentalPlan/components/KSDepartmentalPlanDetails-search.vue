@@ -70,7 +70,7 @@
               <el-button type="success" size="mini" icon="el-icon-plus" :disabled="!canEditPlanDetail">
                 新增<i class="el-icon-arrow-down el-icon--right"></i>
               </el-button>
-              <el-dropdown-menu slot="dropdown" class="ks-dept-plan-dropdown-menu">
+              <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
                 <el-dropdown-item
                   command="custom"
                   :disabled="!canEditPlanDetail"
@@ -134,7 +134,7 @@
           </span>
         </el-tooltip>
         <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
+          v-if="$hasPermission(auditPermission)"
           :content="tipAudit"
           placement="top"
           :open-delay="300"
@@ -152,7 +152,7 @@
           </span>
         </el-tooltip>
         <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
+          v-if="$hasPermission(approvePermission)"
           :content="tipApprove"
           placement="top"
           :open-delay="300"
@@ -171,7 +171,7 @@
         </el-tooltip>
         <el-tooltip content="查看当前申领单的操作与流转详情" placement="top" :open-delay="300">
           <span class="btn-tip-wrap">
-            <el-button type="primary" size="mini" icon="el-icon-view" @click="ApplyOperateTipShow = true">
+            <el-button type="primary" size="mini" icon="el-icon-view" @click="openApplyOperateTip">
               查看订单详情
             </el-button>
           </span>
@@ -244,7 +244,7 @@
             导入/导出<i class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
           <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
-            <el-dropdown-item icon="el-icon-upload" @click.native="dialogTableVisible2 = true">
+            <el-dropdown-item icon="el-icon-upload" @click.native="openImportDialog">
               导入模板
             </el-dropdown-item>
             <el-dropdown-item v-if="canExportDetail" icon="el-icon-download" @click.native="exportData">
@@ -362,7 +362,10 @@
     />
     <IntroduceDefinedTemp :visible.sync="showEdit2" />
     <BidVarInfoDept :visible.sync="BidListShowEdit" />
-    <ApplyOperateTip :visible.sync="ApplyOperateTipShow" />
+    <ApplyOperateTip
+      :visible.sync="ApplyOperateTipShow"
+      :plan-number="(KSDepartmentalPlanDataSearch && KSDepartmentalPlanDataSearch.PlanNum) || ''"
+    />
     <VarietyDataLzhLook :visible.sync="VarietyDataLzhLookShow" :plan-number="KSDepartmentalPlanDataSearch?.PlanNum || ''" :catalog-pending="true" />
     <DpetOneAuthWithDept :visible.sync="DpetOneAuthWithDeptShow" />
     <HistoryCycleConsumeDialog
@@ -371,6 +374,7 @@
       @done="historyCycleConsumeDone"
     />
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="引入模板"
       :visible.sync="ApplyTempPage"
       width="96%"
@@ -379,6 +383,7 @@
       append-to-body
       destroy-on-close
       custom-class="ks-dept-plan-apply-temp-dialog"
+      @opened="liftFrontDialog"
     >
       <!-- ApplyTemp 已改成整页高度布局，弹窗必须给死高度，否则表格高度算成 0 -->
       <ApplyTemp
@@ -432,12 +437,14 @@
 
     <!-- 绑定费用项对话框 -->
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="绑定费用项"
       :visible.sync="bindBudgetDialogVisible"
       width="80%"
       :close-on-click-modal="false"
       append-to-body
       top="5vh"
+      @opened="liftFrontDialog"
     >
       <ele-pro-table
         ref="budgetTable"
@@ -597,6 +604,7 @@
   import HistoryCycleConsumeDialog from './HistoryCycleConsumeDialog.vue';
   import MergeApplyPlanOrderDialog from './MergeApplyPlanOrderDialog.vue';
   import { TOKEN_STORE_NAME } from '@/config/setting';
+  import liftFrontDialog from '../liftFrontDialog';
 
   const defaultWhere = () => ({
     PlanNum: '',
@@ -607,7 +615,14 @@
     varietyFilter: '-1'
   });
 
+  /** 深圳市二三个院区：本部、龙华、大鹏。新环境都归到 se2，老编码是 szse / szse_lh / szse_dp */
+  function isShenzhenSecondHospital(hp) {
+    const code = String(hp || '');
+    return code === 'se2' || code.startsWith('szse');
+  }
+
   export default {
+    mixins: [liftFrontDialog],
     props: ['KSDepartmentalPlanDataSearch', 'selection', 'datasourceList'],
     components: {
       IntroduceUserDefinedTemp,
@@ -847,6 +862,21 @@
       HOME_HP() {
         return HOME_HP;
       },
+      /**
+       * 对齐老系统 ApplyPlan.cshtml 的对调规则。
+       * 市二三个院区按名称对齐：审核看 ApplyPlan_审核、审批看 ApplyPlan_审批；
+       * 其余医院权限与按钮对调。
+       */
+      auditPermission() {
+        return isShenzhenSecondHospital(HOME_HP)
+          ? 'ApplyPlan_审核'
+          : 'ApplyPlan_审批';
+      },
+      approvePermission() {
+        return isShenzhenSecondHospital(HOME_HP)
+          ? 'ApplyPlan_审批'
+          : 'ApplyPlan_审核';
+      },
       canExportDetail() {
         return hasExportPermission('export-ApplyPlan-slddc');
       },
@@ -872,6 +902,14 @@
       }
     },
     methods: {
+      openApplyOperateTip() {
+        const planNum = this.KSDepartmentalPlanDataSearch && this.KSDepartmentalPlanDataSearch.PlanNum;
+        if (!planNum) {
+          this.$message.warning('请先在上方列表选择一条申领单');
+          return;
+        }
+        this.ApplyOperateTipShow = true;
+      },
       Approval() {
         this.$emit('Approval', this.where);
       },
@@ -1496,6 +1534,13 @@
           }
           this.$message.warning('只能选择一个费用项');
         }
+      },
+      openImportDialog() {
+        if (!(this.currentPlanNum || '').trim()) {
+          this.$message.warning('请先选择计划单号');
+          return;
+        }
+        this.dialogTableVisible2 = true;
       },
       onImportDialogClosed() {
         if (this.$refs.importFileInput) {

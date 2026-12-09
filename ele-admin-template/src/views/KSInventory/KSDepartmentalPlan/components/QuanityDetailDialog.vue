@@ -1,6 +1,7 @@
 <template lang="">
   <div>
     <ele-modal
+      class="ks-dept-plan-front-dialog"
       width="40%"
       :visible="visible"
       :destroy-on-close="true"
@@ -9,6 +10,7 @@
       custom-class="ele-dialog-form"
       title="收货详情"
       @update:visible="updateVisible"
+      @opened="liftFrontDialog"
     >
       <ele-pro-table
         highlight-current-row
@@ -35,8 +37,10 @@
 </template>
 <script>
   import { GetOrderNumById } from '@/api/KSInventory/KSDepartmentalPlan';
+  import liftFrontDialog from '../liftFrontDialog';
   export default {
     name: 'QuanityDetailDialog',
+    mixins: [liftFrontDialog],
     props: ['visible', 'quanityInlineCurrent'],
     data() {
       const defaultWhere = {};

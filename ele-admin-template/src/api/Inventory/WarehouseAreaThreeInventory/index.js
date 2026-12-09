@@ -426,3 +426,124 @@ export async function syncSpdInStockRecords(params) {
   });
   return unwrap(res, '同步失败');
 }
+
+/** 肿瘤 HIS 计费视图：查询/预览/补数共用参数 */
+function buildStzlHisChargeParams(params = {}) {
+  const codes = Array.isArray(params.AREA_CODES)
+    ? params.AREA_CODES.join(',')
+    : params.AREA_CODES || '';
+  return {
+    Token: token(),
+    AREA_CODES: codes,
+    START_TIME: params.START_TIME || '',
+    END_TIME: params.END_TIME || '',
+    DEPT_CODE: params.DEPT_CODE || '',
+    CHARGE_CODE: params.CHARGE_CODE || '',
+    JF_ID: params.JF_ID || '',
+    PATIENT_NUMBER: params.PATIENT_NUMBER || '',
+    HOSPITALIZATION_NUMBER: params.HOSPITALIZATION_NUMBER || '',
+    ONLY_MISSING: params.ONLY_MISSING ? '1' : '0',
+    ONLY_ABNORMAL_AREA: params.ONLY_ABNORMAL_AREA ? '1' : '0',
+    PAGE: params.PAGE || 1,
+    SIZE: params.SIZE || 50
+  };
+}
+
+/** 肿瘤：分页查询 HIS 计费视图 */
+export async function queryStzlHisChargeView(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/QueryStzlHisChargeView',
+    buildStzlHisChargeParams(params)
+  );
+  return unwrap(res, '查询失败');
+}
+
+/** 肿瘤：预览 HIS 计费视图待补记录 */
+export async function previewStzlHisChargeSync(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/PreviewStzlHisChargeSync',
+    buildStzlHisChargeParams(params)
+  );
+  return unwrap(res, '预览失败');
+}
+
+/** 肿瘤：确认补数 */
+export async function syncStzlHisChargeRecords(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/SyncStzlHisChargeRecords',
+    buildStzlHisChargeParams(params)
+  );
+  return unwrap(res, '同步失败');
+}
+
+/** 肿瘤日快照共用参数 */
+function buildStzlHisChargeSnapParams(params = {}) {
+  return {
+    Token: token(),
+    SNAP_DATE: params.SNAP_DATE || '',
+    BEFORE_DATE: params.BEFORE_DATE || '',
+    FORCE_OVERWRITE: params.FORCE_OVERWRITE ? '1' : '0',
+    AUTO_COMPARE: params.AUTO_COMPARE === false ? '0' : '1',
+    DEPT_CODE: params.DEPT_CODE || '',
+    CHARGE_CODE: params.CHARGE_CODE || '',
+    JF_ID: params.JF_ID || '',
+    COMPARE_STATUS: params.COMPARE_STATUS || '',
+    KEEP_DAYS: params.KEEP_DAYS || 15,
+    BATCH_SIZE: params.BATCH_SIZE || 50,
+    PAGE: params.PAGE || 1,
+    SIZE: params.SIZE || 50
+  };
+}
+
+/** 肿瘤：单日拉取 HIS 计费快照 */
+export async function pullStzlHisChargeSnapDay(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/PullStzlHisChargeSnapDay',
+    buildStzlHisChargeSnapParams(params)
+  );
+  return unwrap(res, '拉取失败');
+}
+
+/** 肿瘤：对照日快照 */
+export async function compareStzlHisChargeSnap(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/CompareStzlHisChargeSnap',
+    buildStzlHisChargeSnapParams(params)
+  );
+  return unwrap(res, '对照失败');
+}
+
+/** 肿瘤：查询日快照 */
+export async function queryStzlHisChargeSnap(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/QueryStzlHisChargeSnap',
+    buildStzlHisChargeSnapParams(params)
+  );
+  return unwrap(res, '查询快照失败');
+}
+
+/** 肿瘤：按日快照缺失补数 */
+export async function syncStzlHisChargeFromSnap(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/SyncStzlHisChargeFromSnap',
+    buildStzlHisChargeSnapParams(params)
+  );
+  return unwrap(res, '快照补数失败');
+}
+
+/** 肿瘤：清理过期日快照 */
+export async function cleanupStzlHisChargeSnap(params) {
+  const res = await postForm(
+    '/WarehouseAreaThreeInventory/CleanupStzlHisChargeSnap',
+    buildStzlHisChargeSnapParams(params)
+  );
+  return unwrap(res, '清理失败');
+}
+
+/** 肿瘤：启用日 vs 首扣时间线缺口报告 */
+export async function queryStzlHisChargeGapReport() {
+  const res = await postForm('/WarehouseAreaThreeInventory/QueryStzlHisChargeGapReport', {
+    Token: token()
+  });
+  return unwrap(res, '查询缺口报告失败');
+}

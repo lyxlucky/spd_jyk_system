@@ -39,7 +39,7 @@
           :datasource="datasource"
           :selection.sync="selection"
           :needPage="false"
-          :height="tableHeight"
+          :height="164"
           cache-key="KSDepartmentalPlanScienceMainTable"
           @current-change="onCurrentChange"
           @expand-change="handleTableExpandChange"
@@ -150,10 +150,8 @@
     ReturnInitState
   } from '@/api/KSInventory/KSDepartmentalPlan';
   import { getBudgets, bindBudget } from '@/api/pekingApplication';
-  import paneTableHeight from '../paneTableHeight';
   export default {
     name: 'KSDepartmentalPlanTable',
-    mixins: [paneTableHeight],
     props: ['IsReload'],
     components: {
       KSDepartmentalPlanSearch,
@@ -620,7 +618,6 @@
   max-width: 100%;
   min-width: 0;
   min-height: 0;
-  height: 100%;
   overflow: hidden;
 }
 
@@ -665,10 +662,6 @@
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
-}
-
-.ks-dept-plan-main >>> .ele-pro-table {
-  height: 100%;
 }
 
 .ks-dept-plan-main >>> .el-table th .cell {

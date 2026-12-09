@@ -1,11 +1,13 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     title="按历史周期申领"
     :visible.sync="innerVisible"
     width="92%"
     top="4vh"
     append-to-body
     :close-on-click-modal="false"
+    @opened="liftFrontDialog"
     @closed="handleClosed"
   >
     <el-form class="history-cycle-search" inline size="mini">
@@ -145,9 +147,11 @@
     SearchHistoryCycleConsumedVar,
     KeeptListDeta
   } from '@/api/KSInventory/KSDepartmentalPlan';
+  import liftFrontDialog from '../liftFrontDialog';
 
   export default {
     name: 'HistoryCycleConsumeDialog',
+    mixins: [liftFrontDialog],
     props: {
       visible: Boolean,
       planData: Object

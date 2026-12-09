@@ -37,10 +37,8 @@
           <el-option label="包含" value="1" />
         </el-select>
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-      </el-form-item>
-      <el-form-item>
+      <el-form-item class="ks-query-actions">
+        <el-button type="primary" icon="el-icon-search" @keyup.enter.native.stop @click="search">查询</el-button>
         <el-button @keyup.enter.native.stop @click="$emit('reset-all')">返回查看全部</el-button>
       </el-form-item>
     </el-form>

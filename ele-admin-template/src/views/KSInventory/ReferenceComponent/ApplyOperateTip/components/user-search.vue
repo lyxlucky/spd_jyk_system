@@ -129,6 +129,12 @@
   import {getSTORAGE} from "@/api/login";
 
   export default {
+    props: {
+      planNumber: {
+        type: String,
+        default: ''
+      }
+    },
     data() {
       // 默认表单数据
       const defaultWhere = {
@@ -155,6 +161,26 @@
       }
     },
     methods: {
+      applyRecentWeek() {
+        const pad = (n) => (n < 10 ? '0' + n : '' + n);
+        const endDate = new Date();
+        const startDate = new Date(endDate.getTime() - 7 * 24 * 3600 * 1000);
+        this.where.PLAN_TIME_START =
+          startDate.getFullYear() + '-' + pad(startDate.getMonth() + 1) + '-' + pad(startDate.getDate());
+        this.where.PLAN_TIME_END =
+          endDate.getFullYear() + '-' + pad(endDate.getMonth() + 1) + '-' + pad(endDate.getDate());
+      },
+      applyPlanFilter() {
+        if (this.planNumber) {
+          this.where.PLAN_NUMBER = this.planNumber;
+          this.where.PLAN_TIME_START = '';
+          this.where.PLAN_TIME_END = '';
+          return;
+        }
+        if (!this.where.PLAN_TIME_START && !this.where.PLAN_TIME_END) {
+          this.applyRecentWeek();
+        }
+      },
       /* 搜索 */
       search() {
         this.$emit('search', { ...this.where });
@@ -165,21 +191,20 @@
       /*  重置 */
       reset() {
         this.where = { ...this.defaultWhere };
+        this.applyPlanFilter();
         this.search();
       }
     },
+    watch: {
+      planNumber: {
+        immediate: true,
+        handler() {
+          this.applyPlanFilter();
+        }
+      }
+    },
     created() {
-      // 初始化日期范围为最近7天，并同步开始/结束时间
-      const pad = (n) => (n < 10 ? '0' + n : '' + n);
-      const endDate = new Date();
-      const startDate = new Date(endDate.getTime() - 7 * 24 * 3600 * 1000);
-      const endStr =
-        endDate.getFullYear() + '-' + pad(endDate.getMonth() + 1) + '-' + pad(endDate.getDate());
-      const startStr =
-        startDate.getFullYear() + '-' + pad(startDate.getMonth() + 1) + '-' + pad(startDate.getDate());
-      this.where.PLAN_TIME_START = startStr;
-      this.where.PLAN_TIME_END = endStr;
-      // 在 created 阶段仅初始化数据，不触发查询
+      this.applyPlanFilter();
 
       getSTORAGE().then(res => {
         if (res && res.result) {

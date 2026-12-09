@@ -1,5 +1,6 @@
 <template>
   <ele-modal
+    class="ks-dept-plan-front-dialog"
     top="10vh"
     :destroy-on-close="true"
     width="90%"
@@ -10,6 +11,7 @@
     custom-class="ele-dialog-form"
     title="授权品种目录"
     @update:visible="updateVisible"
+    @opened="liftFrontDialog"
   >
     <div class="">
       <el-card shadow="never">
@@ -63,12 +65,14 @@
 
       <!-- 图片对话框 -->
       <el-dialog
+        class="ks-dept-plan-front-dialog"
         title="图片查看"
         :visible.sync="imageDialogVisible"
         top="1vh"
         width="90%"
         :append-to-body="true"
         :before-close="closeImageDialog"
+        @opened="liftFrontDialog"
       >
         <ImageViewComponent
           v-if="imageDialogVisible"
@@ -99,8 +103,10 @@
     KeeptListDeta
   } from '@/api/KSInventory/IntroduceUserDefinedTemp';
   import KeeptListErrorDialog from '../KSDepartmentalPlan/components/KeeptListErrorDialog.vue';
+  import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
   export default {
     name: 'IntroduceUserDefinedTemp',
+    mixins: [liftFrontDialog],
     props: {
       // 弹窗是否打开
       visible: Boolean,

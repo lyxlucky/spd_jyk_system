@@ -166,13 +166,22 @@
             初始化库存
           </el-button>
           <el-button
-            v-if="mode === 'warehouse'"
+            v-if="mode === 'warehouse' && !isStzl"
             type="danger"
             icon="el-icon-connection"
             :loading="syncingHisCharge"
             @click="openHisChargePreview"
           >
             同步HIS计费记录
+          </el-button>
+          <el-button
+            v-if="mode === 'warehouse' && isStzl"
+            type="primary"
+            plain
+            icon="el-icon-search"
+            @click="openStzlHisChargeSync"
+          >
+            HIS计费查询(肿瘤)
           </el-button>
           <el-button
             v-if="mode === 'warehouse'"
@@ -197,6 +206,13 @@
 
     <ThreeKcFilterDrawer :visible.sync="filterConfigVisible" />
     <ChargeCodeAlignDrawer :visible.sync="alignIssueVisible" />
+    <StzlHisChargeSyncDialog
+      :visible.sync="stzlHisSyncVisible"
+      variant="staff"
+      :warehouse-options="warehouseOptions"
+      :default-area-codes="where.AREA_CODE"
+      @success="onStzlHisSyncSuccess"
+    />
 
     <el-dialog
       :visible.sync="hisPreviewVisible"
@@ -511,6 +527,7 @@
 import ThreeKcFilterDrawer from './ThreeKcFilterDrawer.vue';
 import ChargeCodeAlignDrawer from './ChargeCodeAlignDrawer.vue';
 import WarehouseAreaMultiSelect from './WarehouseAreaMultiSelect.vue';
+import StzlHisChargeSyncDialog from './StzlHisChargeSyncDialog.vue';
 import {
   importInitialInventory,
   previewHisChargeRecords,
@@ -528,6 +545,7 @@ import {
   HIGH_OR_LOW_CLASS_OPTIONS
 } from '../utils';
 import { downloadWarehouseAreaThreeStockTemplate } from '@/utils/three-stock-template';
+import { isStzlHospital } from '@/utils/stzl-area-three-stock';
 
 const defaultWhere = () => ({
   AREA_CODE: [],
@@ -562,15 +580,22 @@ const defaultSpdInStockQuery = () => ({
 
 export default {
   name: 'WarehouseAreaThreeInventorySearch',
-  components: { ThreeKcFilterDrawer, ChargeCodeAlignDrawer, WarehouseAreaMultiSelect },
+  components: {
+    ThreeKcFilterDrawer,
+    ChargeCodeAlignDrawer,
+    WarehouseAreaMultiSelect,
+    StzlHisChargeSyncDialog
+  },
   props: {
     exporting: Boolean,
     mode: { type: String, default: 'material' }
   },
   data() {
     return {
+      isStzl: isStzlHospital(),
       filterConfigVisible: false,
       alignIssueVisible: false,
+      stzlHisSyncVisible: false,
       where: defaultWhere(),
       warehouseOptions: [],
       warehouseLoading: false,
@@ -813,6 +838,15 @@ export default {
         this.importing = false;
         e.target.value = '';
       }
+    },
+    openStzlHisChargeSync() {
+      this.stzlHisSyncVisible = true;
+    },
+    onStzlHisSyncSuccess() {
+      this.$emit('import-success', {
+        ...this.getWhere(),
+        AREA_CODES: this.where.AREA_CODE.slice()
+      });
     },
     // 打开HIS计费同步预览弹窗，并默认带入当前库房/库区。
     async openHisChargePreview() {

@@ -1,11 +1,13 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     :title="`${mainOrder || ''} 选择合并申领计划单号`"
     :visible.sync="innerVisible"
     width="80%"
     top="6vh"
     append-to-body
     @open="onOpen"
+    @opened="liftFrontDialog"
   >
     <ele-pro-table
       ref="table"
@@ -47,9 +49,11 @@
 <script>
 import { hbApplyPlanOrder, SerachPlanList } from '@/api/KSInventory/KSDepartmentalPlan';
 import { buildUserDeptCodes } from '../utils';
+import liftFrontDialog from '../liftFrontDialog';
 
 export default {
   name: 'MergeApplyPlanOrderDialog',
+  mixins: [liftFrontDialog],
   props: {
     visible: Boolean,
     mainOrder: { type: String, default: '' }

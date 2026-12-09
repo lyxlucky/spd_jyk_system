@@ -1,14 +1,17 @@
 <template>
   <ele-modal
+    class="apply-operate-tip-wrap ks-dept-plan-front-dialog"
     :destroy-on-close="true"
-    width="1800px"
+    width="92%"
     :centered="true"
     :visible="visible"
     :append-to-body="true"
+    :modal-append-to-body="true"
     :close-on-click-modal="true"
-    custom-class="ele-dialog-form"
-    title="计划收货情况"
+    custom-class="ele-dialog-form apply-operate-tip-dialog"
+    :title="dialogTitle"
     @update:visible="updateVisible"
+    @opened="liftFrontDialog"
   >
     <div class="">
       <el-card shadow="never">
@@ -29,7 +32,11 @@
           cache-key="ApplyOperateTip"
         >
           <template v-slot:toolbar>
-            <user-search @exportData="handleNewExportData" @search="reload" />
+            <user-search
+              :plan-number="planNumber"
+              @exportData="handleNewExportData"
+              @search="reload"
+            />
           </template>
           <!-- 操作列 -->
           <template v-slot:APPLY_QTY="{ row }">
@@ -70,6 +77,7 @@
     SerachPlanList,
     KeeptListDeta
   } from '@/api/KSInventory/IntroduceUserDefinedTemp';
+  import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
 
   /** Excel 列宽单位下估算文本显示宽度（中文约 2，ASCII 约 1） */
   function excelTextWidth(text) {
@@ -93,12 +101,23 @@
   }
   export default {
     name: 'ApplyOperateTip',
+    mixins: [liftFrontDialog],
     props: {
       // 弹窗是否打开
       visible: Boolean,
       // 修改回显的数据
       data: Object,
-      IntroduceUserDefinedTempSearch: Object
+      IntroduceUserDefinedTempSearch: Object,
+      // 当前选中的申领单号；传入后只查这一张
+      planNumber: {
+        type: String,
+        default: ''
+      }
+    },
+    computed: {
+      dialogTitle() {
+        return this.planNumber ? `计划收货情况（${this.planNumber}）` : '计划收货情况';
+      }
     },
     components: {
       UserSearch,
@@ -309,6 +328,13 @@
       },
       buildRequestWhere(where = {}) {
         const nextWhere = { ...where };
+        if (!nextWhere.PLAN_NUMBER && this.planNumber) {
+          nextWhere.PLAN_NUMBER = this.planNumber;
+        }
+        // 指定了申领单号就只查这一张，不再套默认近 7 天
+        if (nextWhere.PLAN_NUMBER) {
+          return nextWhere;
+        }
         if (!nextWhere.PLAN_TIME_START && !nextWhere.PLAN_TIME_END) {
           Object.assign(nextWhere, this.getDefaultPlanTimeRange());
         }

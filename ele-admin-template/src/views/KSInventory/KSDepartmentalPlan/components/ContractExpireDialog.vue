@@ -1,5 +1,6 @@
 <template>
   <el-dialog
+    class="ks-dept-plan-front-dialog"
     :title="dialogTitle"
     :visible="visible"
     width="90%"
@@ -7,6 +8,7 @@
     custom-class="contract-expire-dialog"
     :close-on-click-modal="false"
     append-to-body
+    @opened="liftFrontDialog"
     @close="handleClose"
   >
     <div class="expired-certificate-content">
@@ -83,8 +85,11 @@
 </template>
 
 <script>
+  import liftFrontDialog from '../liftFrontDialog';
+
   export default {
     name: 'ContractExpireDialog',
+    mixins: [liftFrontDialog],
     props: {
       visible: {
         type: Boolean,

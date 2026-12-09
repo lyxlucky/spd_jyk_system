@@ -120,12 +120,11 @@ $muted: #606266;
 }
 
 .ks-dept-plan-pane--top {
-  flex: 0 0 30%;
-  max-height: 34%;
+  flex: none;
 }
 
 .ks-dept-plan-pane--bottom {
-  flex: 1 1 70%;
+  flex: 1 1 0;
   border-top: none;
 }
 
@@ -138,65 +137,69 @@ $muted: #606266;
   overflow: hidden;
 }
 
-.ks-dept-plan-science-page >>> .spd-panel {
+.ks-dept-plan-science-page ::v-deep .spd-panel {
   border: none;
   border-radius: 0;
   background: transparent;
 }
 
-.ks-dept-plan-science-page >>> .spd-panel--search {
+.ks-dept-plan-science-page ::v-deep .spd-panel--search {
   border-bottom: 1px solid $line;
 }
 
-.ks-dept-plan-science-page >>> .spd-panel__head {
+.ks-dept-plan-science-page ::v-deep .spd-panel__head {
   padding: 4px 10px;
   background: $head-bg;
   border-bottom: 1px solid $line;
 }
 
-.ks-dept-plan-science-page >>> .spd-panel__body {
+.ks-dept-plan-science-page ::v-deep .spd-panel__head-meta {
+  font-weight: 700;
+}
+
+.ks-dept-plan-science-page ::v-deep .spd-panel__body {
   padding: 4px 8px 2px;
 }
 
-.ks-dept-plan-pane--top >>> .ele-form-search.el-form--inline {
+.ks-dept-plan-pane--top ::v-deep .ele-form-search.el-form--inline {
   display: flex !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
+  gap: 4px 8px;
   align-items: center;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
   margin: 0;
 }
 
-.ks-dept-plan-pane--top >>> .ele-form-search .el-form-item {
+.ks-dept-plan-pane--top ::v-deep .ele-form-search .el-form-item {
   flex-shrink: 0;
-  margin: 0 6px 0 0;
+  margin: 0;
 }
 
-.ks-dept-plan-science-page >>> .el-button--mini {
+.ks-dept-plan-science-page ::v-deep .el-button--mini {
   padding: 5px 8px;
 }
 
-.ks-dept-plan-science-page >>> .el-table th.el-table__cell,
-.ks-dept-plan-science-page >>> .el-table td.el-table__cell {
+.ks-dept-plan-science-page ::v-deep .el-table th.el-table__cell,
+.ks-dept-plan-science-page ::v-deep .el-table td.el-table__cell {
   padding: 1px 0;
 }
 
-.ks-dept-plan-science-page >>> .el-table th .cell,
-.ks-dept-plan-science-page >>> .el-table td .cell {
+.ks-dept-plan-science-page ::v-deep .el-table th .cell,
+.ks-dept-plan-science-page ::v-deep .el-table td .cell {
   line-height: 18px;
   padding-left: 6px;
   padding-right: 6px;
   white-space: nowrap;
 }
 
-.ks-dept-plan-science-page >>> .el-table th {
+.ks-dept-plan-science-page ::v-deep .el-table th {
   background: #fafbfc;
   color: $muted;
   font-weight: 600;
 }
 
-.ks-dept-plan-science-page >>> .ele-pro-table .el-pagination {
+.ks-dept-plan-science-page ::v-deep .ele-pro-table .el-pagination {
   margin: 0;
   padding: 0 4px;
   font-size: 11px;
@@ -208,54 +211,54 @@ $muted: #606266;
   overflow: hidden;
 }
 
-.ks-dept-plan-science-page >>> .ele-pro-table .el-pagination > * {
+.ks-dept-plan-science-page ::v-deep .ele-pro-table .el-pagination > * {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   vertical-align: middle;
 }
 
-.ks-dept-plan-science-page >>> .el-pagination button,
-.ks-dept-plan-science-page >>> .el-pagination span:not([class*='suffix']),
-.ks-dept-plan-science-page >>> .el-pagination .el-pager li {
+.ks-dept-plan-science-page ::v-deep .el-pagination button,
+.ks-dept-plan-science-page ::v-deep .el-pagination span:not([class*='suffix']),
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-pager li {
   height: 18px;
   min-width: 18px;
   line-height: 18px;
   font-size: 11px;
 }
 
-.ks-dept-plan-science-page >>> .el-pagination .el-input__inner {
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-input__inner {
   height: 18px;
   line-height: 18px;
   font-size: 11px;
 }
 
-.ks-dept-plan-science-page >>> .el-pagination .el-select .el-input {
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-select .el-input {
   width: 78px;
   margin: 0 2px;
 }
 
-.ks-dept-plan-science-page >>> .el-pagination .el-select .el-input__inner {
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-select .el-input__inner {
   height: 18px;
   line-height: 18px;
   font-size: 11px;
 }
 
-.ks-dept-plan-science-page >>> .el-pagination .el-pagination__sizes,
-.ks-dept-plan-science-page >>> .el-pagination .el-pagination__jump {
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-pagination__sizes,
+.ks-dept-plan-science-page ::v-deep .el-pagination .el-pagination__jump {
   margin: 0 2px;
   height: 18px;
   line-height: 18px;
 }
 
-.ks-dept-plan-science-page >>> .spd-table-panel__wrap {
+.ks-dept-plan-science-page ::v-deep .spd-table-panel__wrap {
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
 }
 
-.ks-dept-plan-science-page >>> .ele-pro-table .el-table,
-.ks-dept-plan-science-page >>> .data-table .el-table {
+.ks-dept-plan-science-page ::v-deep .ele-pro-table .el-table,
+.ks-dept-plan-science-page ::v-deep .data-table .el-table {
   width: 100% !important;
   min-width: 100%;
 }
