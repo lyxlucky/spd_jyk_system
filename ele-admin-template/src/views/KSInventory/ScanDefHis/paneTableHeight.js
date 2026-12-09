@@ -13,15 +13,6 @@ export function measureTableHeight(root) {
   }
 
   let used = 0;
-  const head = pane.querySelector('.spd-panel__head');
-  if (head) {
-    const hs = window.getComputedStyle(head);
-    used +=
-      head.offsetHeight +
-      (parseFloat(hs.marginTop) || 0) +
-      (parseFloat(hs.marginBottom) || 0);
-  }
-
   const tool = pro.querySelector('.ele-table-tool');
   const pager = pro.querySelector('.el-pagination');
   [tool, pager].forEach((node) => {

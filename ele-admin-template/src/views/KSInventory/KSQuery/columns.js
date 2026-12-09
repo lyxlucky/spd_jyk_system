@@ -2,7 +2,11 @@ import { HOME_HP } from '@/config/setting';
 
 const isYzrm = HOME_HP === 'yzrm';
 const quantityFormat = new Intl.NumberFormat('zh-CN');
-const priceFormat = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' });
+const priceFormat = new Intl.NumberFormat('zh-CN', {
+  style: 'currency',
+  currency: 'CNY',
+  maximumFractionDigits: 6
+});
 
 function formatNumber(value, format) {
   return value != null && String(value).trim() !== '' && Number.isFinite(Number(value))
@@ -50,6 +54,7 @@ export function getMainColumns() {
     {
       prop: 'Specification_Or_Type',
       label: '型号/规格',
+      align: 'left',
       minWidth: 160,
       showOverflowTooltip: true
     },
@@ -84,9 +89,10 @@ export function getMainColumns() {
     },
     {
       prop: 'PRICE',
-      label: '中标价',
+      label: '单价',
       align: 'right',
       width: 100,
+      showOverflowTooltip: true,
       formatter: (row, column, value) => formatNumber(value, priceFormat)
     },
     {
@@ -165,12 +171,6 @@ export function getDetailColumns(showSettle = true) {
       showOverflowTooltip: true
     },
     {
-      prop: 'JYK_YQM',
-      label: '仪器名称',
-      width: 120,
-      showOverflowTooltip: true
-    },
-    {
       prop: 'Manufacturing_Ent_Name',
       label: '生产企业名称',
       minWidth: 150,
@@ -206,12 +206,6 @@ export function getDetailColumns(showSettle = true) {
           }
         ]
       : []),
-    {
-      prop: 'Supplier_Name',
-      label: '供应商',
-      minWidth: 140,
-      showOverflowTooltip: true
-    },
     {
       prop: 'Batch',
       label: '生产批号',
@@ -296,5 +290,11 @@ export function getDetailColumns(showSettle = true) {
       slot: 'settleState'
     });
   }
+  cols.push({
+    prop: 'Supplier_Name',
+    label: '供应商',
+    minWidth: 140,
+    showOverflowTooltip: true
+  });
   return cols;
 }

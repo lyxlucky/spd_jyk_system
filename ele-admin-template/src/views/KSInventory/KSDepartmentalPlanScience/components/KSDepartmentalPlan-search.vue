@@ -32,7 +32,7 @@
           type="date"
           value-format="yyyy-MM-dd"
           placeholder="开始"
-          style="width: 130px"
+          class="plan-date-filter"
         />
       </el-form-item>
       <el-form-item label="结束日期">
@@ -41,7 +41,7 @@
           type="date"
           value-format="yyyy-MM-dd"
           placeholder="结束"
-          style="width: 130px"
+          class="plan-date-filter"
         />
       </el-form-item>
       <el-form-item label="状态">
@@ -75,13 +75,13 @@
       </el-form-item>
       <el-form-item class="ele-form-actions">
         <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
+        <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
         <el-button
           type="primary"
           icon="el-icon-s-grid"
           @click="$emit('bindBudget')"
           :disabled="!selection || selection.length === 0"
         >绑定费用项</el-button>
-        <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -186,3 +186,17 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+.plan-date-filter.el-date-editor {
+  width: 130px;
+}
+
+.plan-date-filter ::v-deep .el-input__inner {
+  padding: 0 22px 0 24px;
+}
+
+.plan-date-filter ::v-deep .el-input__icon {
+  width: 18px;
+}
+</style>

@@ -27,13 +27,9 @@
           <el-option label="包含0的库存" :value="true" />
         </el-select>
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="search">查询</el-button>
-      </el-form-item>
-      <el-form-item>
+      <el-form-item class="ks-query-actions">
+        <el-button type="primary" icon="el-icon-search" @keyup.enter.native.stop @click="search">查询</el-button>
         <el-button icon="el-icon-edit" @keyup.enter.native.stop @click="$emit('up-down')">上下限修改</el-button>
-      </el-form-item>
-      <el-form-item>
         <el-button icon="el-icon-full-screen" @keyup.enter.native.stop @click="$emit('scan-inbound')">扫单入库</el-button>
       </el-form-item>
     </el-form>
