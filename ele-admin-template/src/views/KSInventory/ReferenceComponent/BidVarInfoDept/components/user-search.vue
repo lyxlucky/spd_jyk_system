@@ -92,12 +92,11 @@
         style="width: 130px"
       />
     </el-form-item>
-    <el-form-item>
+    <el-form-item label="在用状态">
       <el-select
-        style="width: 120px"
+        style="width: 100px"
         v-model="where.IS_HAVE"
-        clearable
-        placeholder="在用状态"
+        placeholder="全部"
         @change="search"
       >
         <el-option label="全部" value="" />
@@ -105,6 +104,39 @@
         <el-option label="已申请" value="2" />
         <el-option label="未使用" value="0" />
       </el-select>
+    </el-form-item>
+    <el-form-item label="是否高值">
+      <el-select
+        style="width: 80px"
+        v-model="where.HIGH_OR_LOW_CLASS"
+        placeholder="全部"
+        @change="search"
+      >
+        <el-option label="全部" value="" />
+        <el-option label="否" value="0" />
+        <el-option label="是" value="1" />
+      </el-select>
+    </el-form-item>
+    <el-form-item label="重点治理">
+      <el-select
+        style="width: 80px"
+        v-model="where.IS_IN_COUNTRY_IMPORT"
+        placeholder="全部"
+        @change="search"
+      >
+        <el-option label="全部" value="" />
+        <el-option label="否" value="0" />
+        <el-option label="是" value="1" />
+      </el-select>
+    </el-form-item>
+    <el-form-item label="重点治理序号">
+      <el-input
+        style="width: 120px"
+        clearable
+        v-model="where.HIGH_CLASS_XH"
+        placeholder="重点治理序号"
+        @keyup.enter.native="search"
+      />
     </el-form-item>
     <el-form-item>
       <el-button type="primary" icon="el-icon-search" class="ele-btn-icon" @click="search">
