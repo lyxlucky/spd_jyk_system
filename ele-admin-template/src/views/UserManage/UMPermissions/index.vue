@@ -117,7 +117,13 @@ import {
   upPermissionSort
 } from '@/api/UserManage/UMPermissions';
 import { finishPageTab } from '@/utils/page-tab-util';
-import { exportPermissionExcel, formatRemark, formatPermissionType, isDeleteOk } from './utils';
+import {
+  exportPermissionExcel,
+  formatRemark,
+  formatPermissionType,
+  isDeleteOk,
+  permissionErrorMessage
+} from './utils';
 import { isButtonPermission } from '@/utils/permissionType';
 
 const MANAGE_PASSWORD = '199411Abc';
@@ -513,7 +519,7 @@ export default {
         this.reload();
       } catch (e) {
         row.SORT = prev;
-        this.$message.error(e.message || '更新失败');
+        if (!e.msg) this.$message.error(permissionErrorMessage(e, '更新排序'));
       }
     },
     openRemark(row) {
@@ -547,10 +553,14 @@ export default {
           this.$message.success('删除权限成功');
           this.reload();
         } else {
-          this.$message.warning('该权限存在权限组关联，无法删除');
+          const tip =
+            res === '0' || res === 0
+              ? '该权限已被权限组使用，请先在权限组管理中取消授权'
+              : (typeof res === 'string' && res.trim()) || '删除失败，请刷新后重试';
+          this.$message.warning(tip);
         }
       } catch (e) {
-        this.$message.error(e.message || '删除失败');
+        if (!e.msg) this.$message.error(permissionErrorMessage(e, '删除权限'));
       }
     },
     async handleExport() {

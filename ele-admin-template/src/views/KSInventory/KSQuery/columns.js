@@ -3,8 +3,8 @@ import { HOME_HP } from '@/config/setting';
 const isYzrm = HOME_HP === 'yzrm';
 const quantityFormat = new Intl.NumberFormat('zh-CN');
 const priceFormat = new Intl.NumberFormat('zh-CN', {
-  style: 'currency',
-  currency: 'CNY',
+  useGrouping: false,
+  minimumFractionDigits: 2,
   maximumFractionDigits: 6
 });
 

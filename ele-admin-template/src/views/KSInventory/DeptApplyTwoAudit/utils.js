@@ -44,6 +44,17 @@ export function buildPlanColumns() {
       align: 'center',
       showOverflowTooltip: true
     },
+    {
+      prop: 'PLAN_APP_STATE',
+      label: '审批状态',
+      width: 100,
+      align: 'center',
+      formatter: (row, column, value) => {
+        if (value === '3') return '部分审批';
+        if (value === '4') return '部分通过';
+        return formatSecondAppState(value);
+      }
+    },
     { prop: 'detailCount', label: '本页明细数', width: 105, align: 'right' }
   ];
 }
