@@ -21,12 +21,13 @@ function formatDateTime(v) {
 function formatDateOnly(v) {
   if (!v) return '';
   const s = String(v);
-  if (s.includes('T')) return s.substring(0, 10);
-  return s.length >= 10 ? s.substring(0, 10) : s;
+  const day = s.includes('T') ? s.substring(0, 10) : s.length >= 10 ? s.substring(0, 10) : s;
+  return day.indexOf('0001') === 0 ? '' : day;
 }
 
 const DATE_FIELDS = new Set([
   'YG_SEND_BEGIN_TIME',
+  'JC_START_TIME',
   'MEDICAL_TERMINATION_DATE',
   'HIS_PROD_END_TIME',
   'EXPIRE_TIME'
@@ -137,6 +138,7 @@ export function buildUpdatePayload(detail, meta = {}) {
     YG_ZH_COUNT: str(d.YG_ZH_COUNT != null && d.YG_ZH_COUNT !== '' ? d.YG_ZH_COUNT : '1'),
     YG_IS_CAN_SEND: str(d.YG_IS_CAN_SEND),
     YG_SEND_BEGIN_TIME: formatDateTime(d.YG_SEND_BEGIN_TIME),
+    JC_START_TIME: formatDateOnly(d.JC_START_TIME),
     DEF_POSITION: str(d.DEF_POSITION) || '无',
     HIGH_CLASS_XH: str(d.HIGH_CLASS_XH),
     IMPORT_DUAL_VAR_NAME: str(d.IMPORT_DUAL_VAR_NAME),
