@@ -38,6 +38,14 @@
           <span :class="{ 'text-frozen': String(row.Is_Delete) === '0' }">{{ formatNickname(row) }}</span>
         </template>
         <template v-slot:deptNames="{ row }">{{ formatDeptNames(row.userDept) }}</template>
+        <template v-slot:viewAllDeptPlan="{ row }">
+          <el-tag
+            size="mini"
+            :type="String(row.IS_VIEW_ALL_DEPT_PLAN) === '1' ? 'success' : 'info'"
+          >
+            {{ String(row.IS_VIEW_ALL_DEPT_PLAN) === '1' ? '是' : '否' }}
+          </el-tag>
+        </template>
         <template v-slot:action="{ row }">
           <div class="um-actions">
             <el-button type="text" size="mini" @click="openPassword(row)">修改密码</el-button>
@@ -61,6 +69,7 @@
       :visible.sync="editVisible"
       :user-id="currentUser?.ID"
       :user-name="currentUser?.UserName"
+      :user-data="currentUser"
       @success="reload"
     />
     <PasswordDialog
@@ -166,6 +175,13 @@ export default {
         { label: '所属供应商', prop: 'Supplier_Name', minWidth: 140, showOverflowTooltip: true },
         { label: '权限组', prop: 'Group_Name', width: 120, showOverflowTooltip: true },
         { label: '所属科室', minWidth: 160, slot: 'deptNames', showOverflowTooltip: true },
+        {
+          label: '全科室计划',
+          prop: 'IS_VIEW_ALL_DEPT_PLAN',
+          width: 96,
+          align: 'center',
+          slot: 'viewAllDeptPlan'
+        },
         { label: '职位', prop: 'POSITION', width: 100, showOverflowTooltip: true },
         { label: '备注', prop: 'MARK', minWidth: 110, showOverflowTooltip: true },
         { label: '最近登录时间', prop: 'UPDATE_TIME', width: 150 },

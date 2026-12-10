@@ -21,6 +21,23 @@
           创建
         </el-button>
       </el-form-item>
+      <el-form-item v-if="canViewAllAuthDept" label="科室">
+        <el-select
+          class="plan-dept-filter"
+          v-model="where.deptScope"
+          filterable
+          @change="search()"
+        >
+          <el-option label="全部授权科室" :value="DEPT_SCOPE_ALL" />
+          <el-option label="当前科室" :value="DEPT_SCOPE_CURRENT" />
+          <el-option
+            v-for="item in authDeptOptions"
+            :key="item.Dept_Two_Code"
+            :label="item.Dept_Two_Name"
+            :value="String(item.Dept_Two_Code)"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="申领单">
         <el-input
           clearable
@@ -110,18 +127,24 @@
     getResearchProjects,
     getApplyPlanIsCanAdd
   } from '@/api/KSInventory/KSDepartmentalPlan';
-  import { hasExportPermission } from '../utils';
+  import {
+    hasExportPermission,
+    DEPT_SCOPE_ALL,
+    DEPT_SCOPE_CURRENT,
+    canViewAllAuthDeptPlans
+  } from '../utils';
   import ProjectTypeDialog from './ProjectTypeDialog.vue';
 
   // 默认近三个月申领单；接口层会对 End 再 +1 天以包容当天记录
-  const defaultWhere = () => ({
+  const defaultWhere = (canViewAll = false) => ({
     SerachName: '',
     PlanNum: '',
     Start: moment().subtract(3, 'months').format('YYYY-MM-DD'),
     End: moment().format('YYYY-MM-DD'),
     State: '-1',
     props: '',
-    isTwoApp: ''
+    isTwoApp: '',
+    deptScope: canViewAll ? DEPT_SCOPE_ALL : DEPT_SCOPE_CURRENT
   });
 
   export default {
@@ -129,9 +152,12 @@
       ProjectTypeDialog
     },
     data() {
+      const canViewAll = canViewAllAuthDeptPlans(this.$store?.state?.user?.info);
       return {
+        DEPT_SCOPE_ALL,
+        DEPT_SCOPE_CURRENT,
         // 表单数据
-        where: defaultWhere(),
+        where: defaultWhere(canViewAll),
         BZ: '',
         showProjectTypeDialog: false,
         applyPlanBlocked: false
@@ -141,6 +167,12 @@
       // 是否开启响应式布局
       styleResponsive() {
         return this.$store.state.theme.styleResponsive;
+      },
+      canViewAllAuthDept() {
+        return canViewAllAuthDeptPlans(this.$store.state.user.info);
+      },
+      authDeptOptions() {
+        return this.$store.state.user.info?.userDept || [];
       },
       isBDRM() {
         return this.$HOME_HP == 'bdrm';
@@ -155,6 +187,12 @@
         return hasExportPermission('export-ApplyPlan-slddc');
       }
     },
+    watch: {
+      canViewAllAuthDept(enabled) {
+        this.where.deptScope = enabled ? DEPT_SCOPE_ALL : DEPT_SCOPE_CURRENT;
+        this.search();
+      }
+    },
     methods: {
       /* 搜索 */
       search() {
@@ -166,7 +204,7 @@
       },
       /*  重置 */
       reset() {
-        this.where = defaultWhere();
+        this.where = defaultWhere(this.canViewAllAuthDept);
         this.search();
       },
       /* 创建申领单 */
@@ -192,6 +230,20 @@
         }
         if (this.where.Start && this.where.Start > today) {
           this.where.Start = moment().subtract(3, 'months').format('YYYY-MM-DD');
+        }
+        if (this.canViewAllAuthDept) {
+          const currentDept = String(
+            this.$store.state.user.info?.DeptNow?.Dept_Two_Code ?? ''
+          ).trim();
+          const scope = this.where.deptScope;
+          if (
+            scope &&
+            scope !== DEPT_SCOPE_ALL &&
+            scope !== DEPT_SCOPE_CURRENT &&
+            String(scope).trim() !== currentDept
+          ) {
+            this.where.deptScope = DEPT_SCOPE_CURRENT;
+          }
         }
         this.$emit('created', { ...this.where });
       },
@@ -281,6 +333,10 @@
 
 .plan-state-filter.el-select {
   width: 80px;
+}
+
+.plan-dept-filter.el-select {
+  width: 150px;
 }
 
 .plan-state-filter ::v-deep .el-input__inner {

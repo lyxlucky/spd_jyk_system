@@ -48,7 +48,7 @@
 
 <script>
 import { hbApplyPlanOrder, SerachPlanList } from '@/api/KSInventory/KSDepartmentalPlan';
-import { buildUserDeptCodes } from '../utils';
+import { buildCurrentDeptCode } from '../utils';
 import liftFrontDialog from '../liftFrontDialog';
 
 export default {
@@ -108,7 +108,7 @@ export default {
           Start: '',
           End: '',
           isTwoApp: '',
-          DeptCode: buildUserDeptCodes()
+          DeptCode: buildCurrentDeptCode(this.$store.state.user.info)
         }
       })
         .then((res) => {

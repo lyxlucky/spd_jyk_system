@@ -74,7 +74,9 @@ export async function addUser(data) {
     AesKey: data.AesKey,
     POSITION: data.POSITION ?? '',
     jypass: data.jypass,
-    isForce: data.isForce ?? '0'
+    isForce: data.isForce ?? '0',
+    IS_VIEW_ALL_DEPT_PLAN:
+      String(data.IS_VIEW_ALL_DEPT_PLAN ?? '0') === '1' ? '1' : '0'
   }));
   return unwrap(res);
 }
@@ -88,7 +90,9 @@ export async function updateUser(data) {
       ID: data.ID,
       Nickname: data.Nickname,
       Supplier_ID: data.Supplier_ID ?? '0',
-      POSITION: data.POSITION ?? ''
+      POSITION: data.POSITION ?? '',
+      IS_VIEW_ALL_DEPT_PLAN:
+        String(data.IS_VIEW_ALL_DEPT_PLAN ?? '0') === '1' ? '1' : '0'
     })
   );
   return res.data;
