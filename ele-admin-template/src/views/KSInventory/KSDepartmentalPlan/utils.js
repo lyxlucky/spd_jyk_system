@@ -73,6 +73,13 @@ export function buildUserDeptCodes() {
     .join(',');
 }
 
+export function buildCurrentDeptCode(userInfo = store?.state?.user?.info) {
+  const deptNow = userInfo?.DeptNow?.Dept_Two_Code;
+  if (deptNow === null || deptNow === undefined) return '';
+  const code = String(deptNow).trim();
+  return code ? `${code},` : '';
+}
+
 export function formatPlanDateTime(cellValue) {
   if (!cellValue) return '';
   const raw = String(cellValue).trim();

@@ -221,7 +221,7 @@ export default {
       }
     },
     getCurrent(data) {
-      this.KSDepartmentalPlanData = data;
+      this.KSDepartmentalPlanData = data || {};
     },
     reload() {
       this.isActive = false;

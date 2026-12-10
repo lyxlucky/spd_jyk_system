@@ -154,7 +154,11 @@
     ApplyPlanUpdateRemarks,
     createApplyDateExcel
   } from '@/api/KSInventory/KSDepartmentalPlan';
-  import { openExcelFile, formatPlanDateTime } from '../utils';
+  import {
+    openExcelFile,
+    formatPlanDateTime,
+    buildCurrentDeptCode
+  } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
   import { exportToExcel } from '@/utils/excel-util';
   import tableFullscreen from '@/mixins/table-fullscreen';
@@ -359,18 +363,7 @@
       };
     },
     mounted() {
-      this.$bus.$on('handleCommand', (data) => {
-        // this.RenderTabel = !this.RenderTabel;
-
-        this.reload();
-        this.RenderTabel = false;
-        // 建议加上 nextTick 微任务
-        // 否则在同一事件内同时将tableShow设置false和true有可能导致组件渲染失败
-        this.$nextTick(function () {
-          // 加载
-          this.RenderTabel = true;
-        });
-      });
+      this.$bus.$on('handleCommand', this.handleDeptChange);
     },
     methods: {
       getPlanStateText(row) {
@@ -409,20 +402,24 @@
         }
         return row.State;
       },
+      handleDeptChange() {
+        this.lastWhere = null;
+        this.onCurrentChange(null);
+        this.RenderTabel = false;
+        // 建议加上 nextTick 微任务
+        // 否则在同一事件内同时将tableShow设置false和true有可能导致组件渲染失败
+        this.$nextTick(() => {
+          // 加载
+          this.RenderTabel = true;
+          this.$nextTick(() => {
+            this.GetConsume();
+          });
+        });
+      },
       getSearchWhere(where = {}) {
-        var Dept_Two_CodeStr = '';
-        var userDeptList = this.$store.state.user.info.userDept || [];
-        for (let i = 0; i < userDeptList.length; i++) {
-          Dept_Two_CodeStr =
-            Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
-        }
-        if (!Dept_Two_CodeStr) {
-          const deptNow = this.$store.state.user.info?.DeptNow?.Dept_Two_Code;
-          if (deptNow) Dept_Two_CodeStr = deptNow + ',';
-        }
         return {
           ...where,
-          DeptCode: Dept_Two_CodeStr
+          DeptCode: buildCurrentDeptCode(this.$store.state.user.info)
         };
       },
       /* 表格数据源 */
@@ -451,7 +448,7 @@
               }
               this.onCurrentChange(newest);
             });
-          } else if (this.current && list.length) {
+          } else if (this.current) {
             let tmp = null;
             list.forEach((item) => {
               if (this.current.PlanNum == item.PlanNum) {
@@ -603,12 +600,18 @@
       },
       GetConsume() {
         var data = {
-          deptTwoCode: this.$store.state.user.info.DeptNow.Dept_Two_Code
+          deptTwoCode: this.$store.state.user.info?.DeptNow?.Dept_Two_Code || ''
         };
         SearchHistoryConsumedAndPurchaseDept(data)
           .then((res) => {
             const row = res.result?.[0];
-            if (!row) return;
+            if (!row) {
+              this.applyPlanSbz = 0;
+              this.applyPlanXhz = 0;
+              this.applyPlanBl = '0%';
+              this.$refs.search?.checkApplyLimit(0, 0);
+              return;
+            }
             this.applyPlanSbz = row.Purchase_Cost.toFixed(2);
             this.applyPlanXhz = row.Consumed_Cost.toFixed(2);
             if (row.Purchase_Cost > 0) {
@@ -683,7 +686,7 @@
     // 取消监听bus事件
     destroyed() {
       // 取消对handleCommand事件的监听
-      this.$bus.$off('handleCommand');
+      this.$bus.$off('handleCommand', this.handleDeptChange);
     }
   };
 </script>

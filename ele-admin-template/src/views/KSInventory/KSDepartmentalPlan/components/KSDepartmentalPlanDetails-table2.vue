@@ -343,7 +343,7 @@
     getVarietieSku,
     upPlanListDelCount
   } from '@/api/KSInventory/KSDepartmentalPlan';
-  import { filterPlanDetailByVariety } from '../utils';
+  import { filterPlanDetailByVariety, buildCurrentDeptCode } from '../utils';
   import { utils, writeFile } from 'xlsx';
   import { HOME_HP } from '@/config/setting';
   import tableFullscreen from '@/mixins/table-fullscreen';
@@ -826,13 +826,7 @@
       },
       /* 表格数据源 */
       datasource({ page, limit, where, order }) {
-        var Dept_Two_CodeStr = '';
-        var userDeptList = this.$store.state.user.info.userDept;
-        for (let i = 0; i < userDeptList.length; i++) {
-          Dept_Two_CodeStr =
-            Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
-        }
-        where.DeptCode = Dept_Two_CodeStr;
+        where.DeptCode = buildCurrentDeptCode(this.$store.state.user.info);
         let data = SerachPlanListDeta({ page, limit, where, order }).then(
           (res) => {
             const processedResult = res.result.map((item) => ({
@@ -950,12 +944,9 @@
         console.log(data);
         const loading = this.$messageLoading('正在导出数据...');
 
-        var Dept_Two_CodeStr = '';
-        var userDeptList = this.$store.state.user.info.userDept;
-        for (let i = 0; i < userDeptList.length; i++) {
-          Dept_Two_CodeStr =
-            Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
-        }
+        const Dept_Two_CodeStr = buildCurrentDeptCode(
+          this.$store.state.user.info
+        );
 
         this.$refs.table.doRequest(({ where, order }) => {
           where.DeptCode = Dept_Two_CodeStr;
