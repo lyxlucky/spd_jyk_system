@@ -161,6 +161,14 @@ export default {
     setDeptNowInfoCode(state, info) {
       state.info.DeptNow.Dept_Two_Code = info;
     },
+    setViewAllDeptPlan(state, value) {
+      if (state.info) {
+        state.info = {
+          ...state.info,
+          IS_VIEW_ALL_DEPT_PLAN: String(value) === '1' ? '1' : '0'
+        };
+      }
+    },
     // 设置科室申报审批上表格ID
     setDeptDeclarAndApprovalMainId(state, info) {
       state.DeptDeclarAndApprovalMainId = info;

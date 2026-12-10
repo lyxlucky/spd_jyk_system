@@ -157,7 +157,7 @@
   import {
     openExcelFile,
     formatPlanDateTime,
-    buildCurrentDeptCode
+    resolvePlanQueryDeptCode
   } from '../utils';
   import { getDeptAuthVarNew } from '@/api/KSInventory/KSInventoryBasicData';
   import { exportToExcel } from '@/utils/excel-util';
@@ -419,7 +419,10 @@
       getSearchWhere(where = {}) {
         return {
           ...where,
-          DeptCode: buildCurrentDeptCode(this.$store.state.user.info)
+          DeptCode: resolvePlanQueryDeptCode(
+            this.$store.state.user.info,
+            where.deptScope
+          )
         };
       },
       /* 表格数据源 */

@@ -26,6 +26,13 @@
       <el-form-item label="职位">
         <el-input v-model="form.POSITION" />
       </el-form-item>
+      <el-form-item label="查看全科室计划">
+        <el-switch
+          v-model="form.IS_VIEW_ALL_DEPT_PLAN"
+          active-value="1"
+          inactive-value="0"
+        />
+      </el-form-item>
     </el-form>
     </div>
     <div slot="footer">
@@ -58,7 +65,8 @@ export default {
         jypass: '',
         Supplier_ID: '0',
         POSITION: '',
-        isForce: 1
+        isForce: 1,
+        IS_VIEW_ALL_DEPT_PLAN: '0'
       },
       rules: {
         UserName: [{ required: true, message: '请输入用户账号', trigger: 'blur' }],
@@ -97,7 +105,8 @@ export default {
         jypass: '',
         Supplier_ID: '0',
         POSITION: '',
-        isForce: 1
+        isForce: 1,
+        IS_VIEW_ALL_DEPT_PLAN: '0'
       };
       this.$refs.form?.clearValidate();
     },

@@ -67,6 +67,9 @@ export function hasExportPermission(permissionUrl) {
   );
 }
 
+export const DEPT_SCOPE_ALL = '__ALL__';
+export const DEPT_SCOPE_CURRENT = '__CURRENT__';
+
 export function buildUserDeptCodes() {
   return (store?.state?.user?.info?.userDept || [])
     .map((d) => d.Dept_Two_Code)
@@ -78,6 +81,61 @@ export function buildCurrentDeptCode(userInfo = store?.state?.user?.info) {
   if (deptNow === null || deptNow === undefined) return '';
   const code = String(deptNow).trim();
   return code ? `${code},` : '';
+}
+
+export function canViewAllAuthDeptPlans(userInfo = store?.state?.user?.info) {
+  return String(userInfo?.IS_VIEW_ALL_DEPT_PLAN ?? '0') === '1';
+}
+
+export function buildUserDeptCodeList(userInfo = store?.state?.user?.info) {
+  const seen = new Set();
+  const codes = [];
+  (userInfo?.userDept || []).forEach((d) => {
+    if (!d || d.Dept_Two_Code === null || d.Dept_Two_Code === undefined) return;
+    const code = String(d.Dept_Two_Code).trim();
+    if (code && !seen.has(code)) {
+      seen.add(code);
+      codes.push(code);
+    }
+  });
+  return codes.length ? `${codes.join(',')},` : buildCurrentDeptCode(userInfo);
+}
+
+/**
+ * 解析科室申领计划主表查询与导出使用的 DeptCode（带尾部逗号）：
+ * - 未开启全科室查看开关：固定返回当前科室 DeptNow；
+ * - 已开启开关：支持全部授权科室（默认）、当前科室或单个授权科室。
+ */
+export function resolvePlanQueryDeptCode(
+  userInfo = store?.state?.user?.info,
+  deptScope
+) {
+  if (!canViewAllAuthDeptPlans(userInfo)) {
+    return buildCurrentDeptCode(userInfo);
+  }
+  if (deptScope === DEPT_SCOPE_CURRENT) {
+    return buildCurrentDeptCode(userInfo);
+  }
+  if (!deptScope || deptScope === DEPT_SCOPE_ALL) {
+    return buildUserDeptCodeList(userInfo);
+  }
+  const target = String(deptScope).trim();
+  if (!target) {
+    return buildUserDeptCodeList(userInfo);
+  }
+  const currentCode =
+    userInfo?.DeptNow?.Dept_Two_Code != null
+      ? String(userInfo.DeptNow.Dept_Two_Code).trim()
+      : '';
+  const allowed =
+    target === currentCode ||
+    (userInfo?.userDept || []).some(
+      (d) =>
+        d &&
+        d.Dept_Two_Code != null &&
+        String(d.Dept_Two_Code).trim() === target
+    );
+  return allowed ? `${target},` : buildCurrentDeptCode(userInfo);
 }
 
 export function formatPlanDateTime(cellValue) {
