@@ -150,17 +150,12 @@
             width: 80
           },
           {
-            prop: 'VAR_REMARK',
-            label: '品种备注',
+            prop: 'DEPT_TWO_QTY',
+            label: '科室库存',
+            sortable: 'custom',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 120,
-            formatter: (_row, _column, cellValue) => {
-              if (cellValue == null) {
-                cellValue = '无';
-              }
-              return cellValue;
-            }
+            minWidth: 120
           },
           // {
           //   columnKey: 'action',
@@ -185,20 +180,6 @@
             align: 'center',
             showOverflowTooltip: true,
             minWidth: 120
-          },
-          {
-            prop: 'IS_CHARGE',
-            label: '是否收费',
-            sortable: 'custom',
-            align: 'center',
-            showOverflowTooltip: true,
-            minWidth: 120,
-            formatter: (_row, _column, cellValue) => {
-              if (cellValue == null) {
-                cellValue = '未定义';
-              }
-              return cellValue == 1 ? "是" : "否";
-            }
           },
           {
             prop: 'CHARGING_CODE',
@@ -226,7 +207,8 @@
             prop: 'VARIETIE_NAME',
             label: '品种全称',
             sortable: 'custom',
-            align: 'center',
+            align: 'left',
+            headerAlign: 'center',
             showOverflowTooltip: true,
             minWidth: 192
           },
@@ -241,9 +223,17 @@
             prop: 'SPECIFICATION_OR_TYPE',
             label: '型号/规格',
             sortable: 'custom',
-            align: 'center',
+            align: 'left',
+            headerAlign: 'center',
             showOverflowTooltip: true,
             minWidth: 180
+          },
+          {
+            prop: 'MANUFACTURING_ENT_NAME',
+            label: '生产企业名称',
+            width: 220,
+            align: 'center',
+            showOverflowTooltip: true
           },
           {
             prop: 'UNIT',
@@ -285,13 +275,6 @@
             }
           },
           {
-            prop: 'MANUFACTURING_ENT_NAME',
-            label: '生产企业名称',
-            width: 220,
-            align: 'center',
-            showOverflowTooltip: true
-          },
-          {
             prop: 'SUPPLIER_NAME',
             label: '合同供应商',
             width: 220,
@@ -306,12 +289,17 @@
             showOverflowTooltip: true
           },
           {
-            prop: 'DEPT_TWO_QTY',
-            label: '科室库存',
-            sortable: 'custom',
+            prop: 'VAR_REMARK',
+            label: '品种备注',
             align: 'center',
             showOverflowTooltip: true,
-            minWidth: 120
+            minWidth: 120,
+            formatter: (_row, _column, cellValue) => {
+              if (cellValue == null) {
+                cellValue = '无';
+              }
+              return cellValue;
+            }
           },
           {
             prop: 'ZB',
