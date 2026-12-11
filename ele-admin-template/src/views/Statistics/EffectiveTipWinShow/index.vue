@@ -89,6 +89,7 @@
         </template>
         <template v-if="showStockFilters">
           <el-input
+            v-if="departmentStockCode === null"
             v-model="stockFilter.sourceFrom"
             size="small"
             clearable
@@ -463,7 +464,8 @@ export default {
     /** 弹窗/嵌入场景，压缩表格高度 */
     embedded: { type: Boolean, default: false },
     /** 嵌入时启用 fszxy 系检索条 */
-    enableStockFilters: { type: Boolean, default: false }
+    enableStockFilters: { type: Boolean, default: false },
+    departmentStockCode: { type: String, default: null }
   },
   data() {
     const { start, end } = getMonthStartEnd();
@@ -816,7 +818,7 @@ export default {
     buildKcxqWhere({ forExport = false, field = '', order = '' } = {}) {
       let storageId = this.storageIdKcxq;
       if (HOME_HP !== 'stse') {
-        storageId = forExport ? '1' : '';
+        storageId = forExport && this.departmentStockCode === null ? '1' : '';
       }
       const extra = {
         validDateTo: inventoryValidDateTo180Days(),
@@ -837,9 +839,13 @@ export default {
         } else {
           extra.validDateTo = '';
         }
-        extra.sourceFrom = this.stockFilter.sourceFrom || '';
         extra.varietie = this.stockFilter.varietie || '';
         extra.Up_Shelf_State = this.stockFilter.Up_Shelf_State || '';
+      }
+      if (this.departmentStockCode !== null) {
+        extra.departmentStockCode = this.departmentStockCode;
+      } else if (this.showStockFilters) {
+        extra.sourceFrom = this.stockFilter.sourceFrom || '';
       } else if (HOME_HP === 'fszxy' && this.isDeptGroup) {
         extra.sourceFrom = this.info?.DeptNow?.Dept_Two_Code || '';
       }
@@ -971,6 +977,7 @@ export default {
       }
     },
     async dsKcxq({ page, limit }) {
+      if (this.departmentStockCode === '') return { count: 0, list: [] };
       try {
         const { field, order } = this.getSectionSort('kcxq');
         const w = this.buildKcxqWhere({ field, order });
@@ -1277,6 +1284,10 @@ export default {
       ];
     },
     async exportKcxq() {
+      if (this.departmentStockCode === '') {
+        Message.warning('请先选择二级科室');
+        return;
+      }
       this.exporting.kcxq = true;
       try {
         const w = this.buildKcxqWhere({ forExport: true });

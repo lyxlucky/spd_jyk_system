@@ -1,8 +1,13 @@
 <template>
   <div class="ele-body spd-page ks-expiration-reminder-page">
-    <!-- fszxy 系：中心库库存效期在上（对齐老 KSRemind） -->
     <el-card v-if="isFszxyStockFirst" shadow="never" class="ks-expiration-reminder-card stock-embed-card">
-      <effective-tip-win-show only-stock-expiry embedded enable-stock-filters />
+      <effective-tip-win-show
+        :key="currentDeptCode"
+        :department-stock-code="currentDeptCode"
+        only-stock-expiry
+        embedded
+        enable-stock-filters
+      />
     </el-card>
 
     <el-card shadow="never" class="ks-expiration-reminder-card">
@@ -23,6 +28,7 @@
         </div>
         <div class="spd-table-panel__wrap">
           <ele-pro-table
+            :key="currentDeptCode"
             ref="table"
             class="data-table"
             size="mini"
@@ -48,9 +54,13 @@
       </div>
     </el-card>
 
-    <!-- 非 fszxy：中心库库存效期嵌在二级库下方（对齐老 KSRemind only=stockExpiry） -->
     <el-card v-if="!isFszxyStockFirst" shadow="never" class="ks-expiration-reminder-card stock-embed-card">
-      <effective-tip-win-show only-stock-expiry embedded />
+      <effective-tip-win-show
+        :key="currentDeptCode"
+        :department-stock-code="currentDeptCode"
+        only-stock-expiry
+        embedded
+      />
     </el-card>
 
     <user-edit :visible.sync="showEdit" :data="current" @done="reload" />
@@ -299,22 +309,25 @@ export default {
       data: []
     };
   },
+  computed: {
+    currentDeptCode() {
+      const code = String(this.$store.state.user.info?.DeptNow?.Dept_Two_Code ?? '').trim();
+      return /^\d+$/.test(code) ? code.replace(/^0+/, '') : '';
+    }
+  },
   methods: {
     /* 表格数据源 */
     datasource({ page, limit, where, order }) {
-      where = where || {};
-      where.sourceFrom = this.$store.state.user.info.DeptNow.Dept_Two_Code;
+      const deptCode = this.currentDeptCode;
+      if (!deptCode) return Promise.resolve({ count: 0, list: [] });
+      where = { ...where, sourceFrom: deptCode };
       if (!where.jxqSatte || where.jxqSatte === '-1') {
         where.jxqSatte = '1';
       }
-      let data = SearchDefRemind({ page, limit, where, order }).then((res) => {
-        var tData = {
-          count: res.total,
-          list: res.result
-        };
-        return tData;
-      });
-      return data;
+      return SearchDefRemind({ page, limit, where, order, deptCodes: deptCode }).then((res) => ({
+        count: res.total,
+        list: res.result
+      }));
     },
     getRowClassName({ row }) {
       const remainDays = this.$moment(row.Batch_Validity_Period).diff(
@@ -343,16 +356,21 @@ export default {
       this.showImport = true;
     },
 exportData(data) {
+  const deptCode = this.currentDeptCode;
+  if (!deptCode) {
+    this.$message.warning('请先选择二级科室');
+    return;
+  }
   const loading = this.$messageLoading('正在导出数据...');
   this.$refs.table.doRequest(({ where, order }) => {
-    where = data || where;
-    where.sourceFrom = this.$store.state.user.info.DeptNow.Dept_Two_Code;
+    where = { ...(data || where), sourceFrom: deptCode };
     
     SearchDefRemind({
       page: 1,
       limit: 9999999,
       where: where,
-      order: order
+      order: order,
+      deptCodes: deptCode
     })
       .then((res) => {
         loading.close();

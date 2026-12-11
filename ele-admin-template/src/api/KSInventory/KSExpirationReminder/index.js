@@ -19,7 +19,7 @@ export async function SearchDefRemind(data) {
     data2.condition1 = data.where.condition1 ? data.where.condition1 : '';
     data2.jxqSatte = data.where.jxqSatte ? data.where.jxqSatte : '3';
     data2.isHaveTh = data.where.isHaveTh ? data.where.isHaveTh : '-1';
-    data2.deptCodes = store.state.user.info.userDept.map((item) => item.Dept_Two_Code).join(',');
+    data2.deptCodes = data.deptCodes ?? store.state.user.info.userDept.map((item) => item.Dept_Two_Code).join(',');
 
     const res = await request.get('/DeptTwoDefNoPackageStock/SearchJYkDefRemind', {
         params: data2,
