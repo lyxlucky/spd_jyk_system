@@ -23,6 +23,7 @@
 
 <script>
 import { upPermissionRemark } from '@/api/UserManage/UMPermissions';
+import { permissionErrorMessage } from '../utils';
 
 export default {
   name: 'RemarkDialog',
@@ -62,7 +63,7 @@ export default {
         this.dialogVisible = false;
         this.$emit('success');
       } catch (e) {
-        this.$message.error(e.message || '更新失败');
+        if (!e.msg) this.$message.error(permissionErrorMessage(e, '更新备注'));
       } finally {
         this.submitting = false;
       }

@@ -43,28 +43,28 @@
         <!-- 操作列 -->
 
         <template v-slot:Varietie_Pic="{ row }">
-          <div style="display: flex">
-            <img
-              style="width: 20px;height: 20px;"
-              v-if="row?.PIC_URL_1 != undefined"
-              @click="showImage(row.PIC_URL_1)"
-              :src="BACK_BASE_URL + '/Upload/ProPic/' + row.PIC_URL_1"
-              alt="品种注册证"
-            />
-            <img
-              style="width: 20px;height: 20px;"
-              v-if="row?.PIC_URL_2 != undefined"
-              @click="showImage(row.PIC_URL_2)"
-              :src="BACK_BASE_URL + '/Upload/ProPic/' + row.PIC_URL_2"
-              alt="品种说明书"
-            />
-            <img
-              style="width: 20px;height: 20px;"
-              v-if="row?.PIC_URL_3 != undefined"
-              @click="showImage(row.PIC_URL_3)"
-              :src="BACK_BASE_URL + '/Upload/ProPic/' + row.PIC_URL_3"
-              alt="品种包装"
-            />
+          <div class="variety-attachments">
+            <template v-for="{ field, label } in varietyAttachments">
+              <a
+                v-if="row[field] && isPdf(row[field])"
+                :key="field"
+                :href="attachmentUrl(row[field])"
+                :title="label"
+                :aria-label="label + ' PDF'"
+                class="el-link el-link--primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click.stop
+              >PDF</a>
+              <img
+                v-else-if="row[field]"
+                :key="field"
+                class="variety-thumbnail"
+                :src="attachmentUrl(row[field])"
+                :alt="label"
+                @click.stop="showImage(row[field])"
+              />
+            </template>
           </div>
         </template>
 
@@ -126,6 +126,11 @@
     },
     data() {
       return {
+        varietyAttachments: [
+          { field: 'PIC_URL_1', label: '品种注册证' },
+          { field: 'PIC_URL_2', label: '品种说明书' },
+          { field: 'PIC_URL_3', label: '品种包装' }
+        ],
         // 表格列配置
         columns: [
           {
@@ -367,11 +372,6 @@
         currentpage: 1
       };
     },
-    computed: {
-      BACK_BASE_URL() {
-        return BACK_BASE_URL;
-      }
-    },
     methods: {
       /* 表格数据源 */
       datasource({ page, limit, where, order }) {
@@ -388,11 +388,18 @@
         );
         return data;
       },
+      isPdf(path) {
+        return /\.pdf$/i.test(path.split(/[?#]/, 1)[0]);
+      },
+      attachmentUrl(path) {
+        if (/^https?:\/\//i.test(path)) return path;
+        const base = (BACK_BASE_URL || '').replace(/\/$/, '');
+        return `${base}/Upload/ProPic/${path}`;
+      },
       showImage(src) {
-        let imageSrc = BACK_BASE_URL + '/Upload/ProPic/' + src;
         this.$viewerApi({
-          images: [imageSrc]
-        })
+          images: [this.attachmentUrl(src)]
+        });
       },
       /* 刷新表格 */
       reload(where) {
@@ -628,6 +635,18 @@
 </script>
 
 <style scoped>
+.variety-attachments {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.variety-thumbnail {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
 .ks-inventory-basic-data-card :deep(.el-card__body) {
   display: flex;
   flex-direction: column;

@@ -134,7 +134,7 @@ import {
   updateNewSystemPermission,
   updatePrimaryRout
 } from '@/api/UserManage/UMPermissions';
-import { isOkCode } from '../utils';
+import { isOkCode, permissionErrorMessage } from '../utils';
 
 function emptyForm() {
   return {
@@ -384,6 +384,7 @@ export default {
         }
         this.submitting = true;
         const editing = this.isEdit;
+        const action = editing ? '修改权限' : '新增权限';
         try {
           let res;
           if (this.form.SCOPE === 'primary') {
@@ -421,10 +422,10 @@ export default {
             this.dialogVisible = false;
             this.$emit('success');
           } else {
-            this.$message.error(res?.msg || (editing ? '修改失败' : '添加失败'));
+            this.$message.error(res?.msg || `${action}失败，请重试`);
           }
         } catch (e) {
-          this.$message.error(e.message || (editing ? '修改失败' : '添加失败'));
+          if (!e.msg) this.$message.error(permissionErrorMessage(e, action));
         } finally {
           this.submitting = false;
         }

@@ -27,7 +27,7 @@
 
 <script>
 import { addPermission } from '@/api/UserManage/UMPermissions';
-import { isOkCode } from '../utils';
+import { isOkCode, permissionErrorMessage } from '../utils';
 
 export default {
   name: 'AddPermissionDialog',
@@ -80,7 +80,7 @@ export default {
             this.$message.error(res?.msg || '添加失败');
           }
         } catch (e) {
-          this.$message.error(e.message || '添加失败');
+          if (!e.msg) this.$message.error(permissionErrorMessage(e, '新增权限'));
         } finally {
           this.submitting = false;
         }

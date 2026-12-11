@@ -236,7 +236,7 @@ export default {
       this.detailWhere = {
         ...this.detailWhere,
         ...this.$refs.detailSearch.getWhere(),
-        sourceFrom: deptCode,
+        sourceFrom: row.Source_From || deptCode,
         varietieCode: row.Varietie_Code,
         coefficient: row.Coefficient,
         currUpShelfState: row.Up_Shelf_State,
