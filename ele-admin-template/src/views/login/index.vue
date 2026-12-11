@@ -2,11 +2,22 @@
   <div class="login-page">
     <header class="login-topbar">
       <div class="login-brand">
-        <img :src="logo" alt="医院标识" />
+        <img
+          class="login-fade-img"
+          :class="{ 'is-ready': logoReady }"
+          :src="logo"
+          alt="医院标识"
+        />
       </div>
     </header>
 
-    <div class="login-stage" :style="stageStyle">
+    <div class="login-stage">
+      <div
+        v-if="backgroundUrl"
+        class="login-stage-bg"
+        :class="{ 'is-ready': bgReady }"
+        :style="bgLayerStyle"
+      />
       <div class="login-card-shell">
         <el-form
           ref="form"
@@ -18,8 +29,8 @@
         >
           <div class="login-card-head">
             <img
-              class="login-mark"
-              :class="{ 'is-seal': !!seal }"
+              class="login-mark login-fade-img"
+              :class="{ 'is-seal': !!seal, 'is-ready': markReady }"
               :src="seal || logo"
               alt="医院标识"
             />
@@ -98,6 +109,29 @@ import { getHospitalLogo, getHospitalSeal } from '@/config/setting';
 import sphLogoImg from '@/assets/logoSph.jpg';
 import { getLoginPageConfig } from '@/config/login-page';
 
+const loginPageStatic = getLoginPageConfig();
+const hospitalLogoUrl = getHospitalLogo();
+const hospitalSealUrl = getHospitalSeal();
+
+/** 提前拉图，解码完成后再淡入，避免底色突变 */
+function preloadImage(url) {
+  return new Promise((resolve) => {
+    if (!url) {
+      resolve(false);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+// 模块一加载就开始请求，尽量赶在 Vue 挂载前
+const bgPreload = preloadImage(loginPageStatic.background);
+const logoPreload = preloadImage(hospitalLogoUrl);
+const markPreload = preloadImage(hospitalSealUrl || hospitalLogoUrl);
+
 export default {
   // eslint-disable-next-line vue/multi-word-component-names
   name: 'Login',
@@ -111,8 +145,11 @@ export default {
         code: ''
       },
       captcha: '',
-      contact: getLoginPageConfig(),
-      sphLogo: sphLogoImg
+      contact: loginPageStatic,
+      sphLogo: sphLogoImg,
+      bgReady: false,
+      logoReady: false,
+      markReady: false
     };
   },
   computed: {
@@ -145,22 +182,20 @@ export default {
       };
     },
     logo() {
-      return getHospitalLogo();
+      return hospitalLogoUrl;
     },
     seal() {
-      return getHospitalSeal();
+      return hospitalSealUrl;
     },
-    stageStyle() {
-      const background = this.contact && this.contact.background;
-      if (!background) {
+    backgroundUrl() {
+      return (this.contact && this.contact.background) || '';
+    },
+    bgLayerStyle() {
+      if (!this.backgroundUrl) {
         return {};
       }
-      // 仅中间区域展示背景，按中间区域宽高比例完整缩放（不裁切）
       return {
-        backgroundImage: `url(${background})`,
-        backgroundSize: '100% 100%',
-        backgroundPosition: 'center center',
-        backgroundRepeat: 'no-repeat'
+        backgroundImage: `url(${this.backgroundUrl})`
       };
     },
     phoneText() {
@@ -172,6 +207,7 @@ export default {
   },
   created() {
     document.body.classList.add('spd-login-body');
+    this.waitHospitalImages();
     this.loadContactFromConfig();
     this.form.username =
       localStorage.username != undefined
@@ -193,6 +229,23 @@ export default {
     document.body.classList.remove('spd-login-body');
   },
   methods: {
+    waitHospitalImages() {
+      bgPreload.then((ok) => {
+        if (ok) {
+          this.bgReady = true;
+        }
+      });
+      logoPreload.then((ok) => {
+        if (ok) {
+          this.logoReady = true;
+        }
+      });
+      markPreload.then((ok) => {
+        if (ok) {
+          this.markReady = true;
+        }
+      });
+    },
     loadContactFromConfig() {
       getLoginPageContact()
         .then((res) => {
@@ -349,6 +402,15 @@ export default {
   }
 }
 
+.login-fade-img {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+
+  &.is-ready {
+    opacity: 1;
+  }
+}
+
 .login-stage {
   position: relative;
   flex: 1;
@@ -358,9 +420,22 @@ export default {
   justify-content: flex-end;
   padding: 18px 14vw 18px 24px;
   background-color: #5b9fd4;
+}
+
+.login-stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background-size: 100% 100%;
   background-position: center center;
   background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+
+  &.is-ready {
+    opacity: 1;
+  }
 }
 
 /* 外粗框 + 内外间距 + 中间阴影光晕 */

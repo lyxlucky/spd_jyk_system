@@ -75,7 +75,8 @@ function hospitalAssetUrl(asset) {
   if (path == null || path === '') {
     return '';
   }
-  return `${String(path)}?_t=${new Date().getTime()}`;
+  // 走 webpack 内容 hash 文件名即可缓存；勿加时间戳，否则每次进页都重新拉图
+  return String(path);
 }
 
 /** 当前医院院标（构建 alias，不打其它医院 logo） */

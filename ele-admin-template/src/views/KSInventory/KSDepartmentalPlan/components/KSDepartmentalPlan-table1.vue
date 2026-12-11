@@ -127,6 +127,7 @@
             @click="printPlan(row)"
           >打印</el-link>
           <el-link
+            v-if="canDeletePlan(row)"
             type="danger"
             :underline="false"
             class="plan-ops__btn"
@@ -579,6 +580,11 @@
       onCurrentChange(current) {
         this.current = current;
         this.$emit('getCurrent', current);
+      },
+      /** 删除接口只接受新增(0)、已提交(1)、已审核(5)；已审批(6)等不显示 */
+      canDeletePlan(row) {
+        const state = String(row?.State ?? '');
+        return state === '0' || state === '1' || state === '5';
       },
       confirmRemove(row) {
         this.$confirm('确定删除该申领单？', '提示', { type: 'warning' })
