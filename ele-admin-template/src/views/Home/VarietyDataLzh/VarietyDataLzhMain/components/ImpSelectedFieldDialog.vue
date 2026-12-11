@@ -173,6 +173,29 @@ export default {
       if (HOME_HP === 'szse' || HOME_HP === 'szse_lh' || HOME_HP === 'szse_dp') {
         opts.push({ value: '96', label: '本院品种编码' });
       }
+      const jcStartHp = [
+        'ybyy',
+        'fsdwrmyy',
+        'fsdl',
+        'bd',
+        'nyd',
+        'szlh',
+        'lg',
+        'lgls',
+        'szse',
+        'szse_lh',
+        'szse_dp',
+        'se2',
+        'szhn',
+        'szlhfy',
+        'szsmyl',
+        'zq',
+        'szss',
+        'xh'
+      ];
+      if (jcStartHp.includes(HOME_HP)) {
+        opts.push({ value: '106', label: '集采开始时间' });
+      }
       return opts.sort((a, b) => Number(a.value) - Number(b.value));
     }
   },
