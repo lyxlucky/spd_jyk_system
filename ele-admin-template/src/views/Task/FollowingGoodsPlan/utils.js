@@ -1,4 +1,35 @@
+import store from '@/store';
 import { HOME_HP } from '@/config/setting';
+
+/**
+ * 导出权限（对齐旧系统 Home.cshtml 的 export-permission）
+ * 非市二：export-* 默认可见；市二(szse*)需有对应 Permission_Url；开发环境始终可见
+ */
+export function hasExportPermission(permissionUrl) {
+  if (!permissionUrl) return true;
+  const isSzse = String(HOME_HP || '').startsWith('szse');
+  if (!isSzse && String(permissionUrl).startsWith('export-')) {
+    return true;
+  }
+  if (process.env.NODE_ENV === 'development') {
+    return true;
+  }
+  const authorities = store?.state?.user?.authorities || [];
+  if (authorities.includes(permissionUrl)) return true;
+  const list = store?.state?.user?.info?.permission_group || [];
+  return list.some((p) =>
+    [
+      p.Permission_Url,
+      p.PERMISSION_URL,
+      p.permission_name,
+      p.PERMISSION_NAME,
+      p.Permission_Name,
+      p.component,
+      p.path,
+      p.title
+    ].some((v) => v === permissionUrl)
+  );
+}
 
 /** B2B 院区编码（剔除品种等） */
 const B2B_HOSPITAL_MAP = {

@@ -141,14 +141,8 @@
           <el-form-item>
             <el-button type="primary" @click="openMonitoring">监控详情</el-button>
           </el-form-item>
-          <el-form-item>
-            <el-button
-              v-permission="'export-FollowingGoodsPlan-bhjhddc'"
-              type="primary"
-              @click="exportCurrentOrder"
-            >
-              导出
-            </el-button>
+          <el-form-item v-if="canExportDetail">
+            <el-button type="primary" @click="exportCurrentOrder">导出</el-button>
           </el-form-item>
           <el-form-item>
             <el-button type="danger" :disabled="!canDelete" @click="handleDelete">
@@ -276,7 +270,8 @@ import MonitoringDialog from './MonitoringDialog.vue';
 import {
   getB2bHospitalCode,
   isSaveAddDisabledByHrp,
-  canDeleteVariety
+  canDeleteVariety,
+  hasExportPermission
 } from '../utils';
 
 export default {
@@ -501,6 +496,9 @@ export default {
       const row3 = this.currentTableRow3;
       if (!row3) return false;
       return canDeleteVariety(row3.SEND_STATE);
+    },
+    canExportDetail() {
+      return hasExportPermission('export-FollowingGoodsPlan-bhjhddc');
     }
   },
   methods: {
