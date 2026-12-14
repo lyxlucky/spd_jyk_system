@@ -402,12 +402,14 @@ export async function initPPContract(payload) {
   return unwrap(res);
 }
 
-export async function rebackDeliveryNumber(number) {
+export async function rebackDeliveryNumber(number, id) {
   const res = await request.post(
     '/PekingApplication/rebackDeliveryNumber',
-    formdataify({ Token: token(), b2bUrl: B2B_BASE_URL, number })
+    formdataify({ Token: token(), number, id }),
+    { suppressTimeoutMessage: true }
   );
-  return unwrap(res);
+  // Preserve the endpoint's business status and pending operation metadata.
+  return res.data;
 }
 
 export async function updateVarSku(batchId, skuId, deliveryNoteNumber) {

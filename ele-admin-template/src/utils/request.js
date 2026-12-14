@@ -73,7 +73,7 @@ service.interceptors.response.use(
           }
         });
       }
-      return Promise.reject(new Error(tip));
+      return Promise.reject(Object.assign(new Error(tip), { code: 301 }));
     }
 
     const isHaveToken = getToken();
@@ -92,7 +92,7 @@ service.interceptors.response.use(
     const isTimeout =
       error?.code === 'ECONNABORTED' ||
       /timeout/i.test(error?.message || '');
-    if (isTimeout) {
+    if (isTimeout && !error.config?.suppressTimeoutMessage) {
       // 统一成中文提示，避免各页面直接显示 timeout of xxx ms exceeded
       error.msg = '请求超时，请刷新重试';
       Message.error(error.msg);

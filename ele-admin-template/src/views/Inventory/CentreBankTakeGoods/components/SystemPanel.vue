@@ -48,6 +48,7 @@
             </div>
             <div class="take-table-box">
           <el-table
+            ref="receiptTable"
             v-loading="receiptLoading"
             :data="receiptList"
             border
@@ -614,20 +615,23 @@ export default {
       if (!row) {
         this.receiptHeader = null;
         this.detailRows = [];
+        this.detailLoading = false;
         this.qtySum = '';
         this.moneySum = '';
+        this.dirty = false;
+        this.goodsSaved = true;
         return;
       }
-      await this.loadReceiptHeader(row.Goods_Var_Cargo_Receipt_Id);
-      await this.loadDetails();
+      await this.loadReceiptHeader(row);
+      if (this.currentReceipt === row) await this.loadDetails();
     },
-    async loadReceiptHeader(receiptId) {
+    async loadReceiptHeader(row) {
       try {
-        const res = await getSystemReceiptExtend(receiptId);
+        const res = await getSystemReceiptExtend(row.Goods_Var_Cargo_Receipt_Id);
         const list = res.result || [];
-        this.receiptHeader = list.length ? list[0] : null;
+        if (this.currentReceipt === row) this.receiptHeader = list.length ? list[0] : null;
       } catch (_) {
-        this.receiptHeader = null;
+        if (this.currentReceipt === row) this.receiptHeader = null;
       }
     },
     validateSystemReceiptSku() {
@@ -672,15 +676,17 @@ export default {
       return true;
     },
     async loadDetails() {
-      if (!this.currentReceipt) return;
+      const receipt = this.currentReceipt;
+      if (!receipt) return;
       this.detailLoading = true;
       try {
         const res = await searchSystemVarieties(
-          this.currentReceipt.Goods_Var_Cargo_Receipt_Id,
+          receipt.Goods_Var_Cargo_Receipt_Id,
           this.detailSearch,
           1,
           300
         );
+        if (this.currentReceipt !== receipt) return;
         const raw = res.result || [];
         this.detailRows = raw.map((r) => this.mapDetailRow(r));
         this.qtySum =
@@ -697,16 +703,16 @@ export default {
         this.goodsSaved = true;
         this.$nextTick(() => {
           const tb = this.$refs.detailTable;
-          if (!tb) return;
+          if (!tb || this.currentReceipt !== receipt) return;
           this.detailRows.forEach((r) => {
             tb.toggleRowSelection(r, true);
           });
           this.layoutDetailTable();
         });
       } catch (e) {
-        Message.error(e.message || '加载明细失败');
+        if (this.currentReceipt === receipt) Message.error(e.message || '加载明细失败');
       } finally {
-        this.detailLoading = false;
+        if (this.currentReceipt === receipt) this.detailLoading = false;
       }
     },
     async onAutoSave() {
@@ -789,14 +795,43 @@ export default {
       }
     },
     async onReback(row) {
+      const number = row.Delivery_Note_Number;
       try {
-        await MessageBox.confirm(`确认是否打回收货单号 "${row.Delivery_Note_Number}"？`, '打回确认', { type: 'warning' });
-        const res = await rebackDeliveryNumber(row.Delivery_Note_Number);
-        Message.success(res.msg || '操作成功');
-        await this.loadReceipts();
-      } catch (e) {
-        if (e !== 'cancel') Message.error(e.message || '打回失败');
+        await MessageBox.confirm(`确认是否打回收货单号 "${number}"？`, '打回确认', { type: 'warning' });
+      } catch (_) {
+        return;
       }
+
+      let res;
+      try {
+        res = await rebackDeliveryNumber(number, row.Goods_Var_Cargo_Receipt_Id);
+      } catch (e) {
+        if (e?.code === 301) return; // The shared interceptor already shows the login prompt.
+        Message.warning('未收到打回结果，无法确认是否已处理。请核对收货单状态，勿重复提交。');
+        await this.refreshAfterReback(number);
+        return;
+      }
+
+      const code = String(res?.code);
+      if (code === '200') {
+        Message.success(res.msg || '打回成功');
+      } else if (code === '601' && res?.data?.LocalCommitted === true) {
+        let msg = res.msg || '本地已打回，B2B同步待处理';
+        const operationId = String(res.data.OperationId ?? '');
+        if (operationId && !msg.includes(operationId)) msg += `（操作编号：${operationId}）`;
+        MessageBox.alert(msg, 'B2B同步待处理', { type: 'warning' }).catch(() => {});
+      } else {
+        Message.error(res?.msg || '打回失败');
+        return;
+      }
+      await this.refreshAfterReback(number);
+    },
+    async refreshAfterReback(number) {
+      if (this.currentReceipt?.Delivery_Note_Number === number) {
+        this.$refs.receiptTable?.setCurrentRow();
+        if (this.currentReceipt) this.onReceiptSelect(null);
+      }
+      await this.loadReceipts();
     },
     printBlocked() {
       const stOrBdrm = HOME_HP === 'bdrm' || ST_PRINT_BLOCK.includes(HOME_HP);

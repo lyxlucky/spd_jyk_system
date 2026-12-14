@@ -213,6 +213,16 @@ export async function ImportTempExcel(data) {
   }
 }
 
+/* 更新模板品种自定义编码（导入） */
+export async function UpTempVarExcel(data) {
+  const res = await request.post('/DeptApplyPlan/UpTempVarExcel', data);
+  if (res.data.code == 200) {
+    return res.data;
+  } else {
+    return Promise.reject(new Error(res.data.msg));
+  }
+}
+
 // 重命名模板
 export async function EditTempName(data) {
   const formatData = {
