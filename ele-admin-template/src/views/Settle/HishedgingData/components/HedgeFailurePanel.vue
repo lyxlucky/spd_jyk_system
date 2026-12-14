@@ -70,7 +70,7 @@
     </div>
 
     <div class="spd-panel spd-table-panel">
-      <div class="spd-table-panel__wrap table-shell">
+      <div ref="tableWrap" class="spd-table-panel__wrap table-shell">
         <el-table
           ref="table"
           v-loading="loading"
@@ -78,7 +78,7 @@
           border
           stripe
           size="mini"
-          height="100%"
+          :height="tableHeight"
           highlight-current-row
           @selection-change="(s) => (selected = s)"
           @current-change="onRowSelect"
@@ -166,7 +166,7 @@ export default {
       rows: [],
       total: 0,
       page: 1,
-      pageSize: 10,
+      pageSize: 30,
       sortField: '',
       sortOrder: '',
       selected: [],
@@ -176,7 +176,8 @@ export default {
       editCodeVisible: false,
       newChargingCode: '',
       editLoading: false,
-      exporting: false
+      exporting: false,
+      tableHeight: 320
     };
   },
   computed: {
@@ -191,11 +192,36 @@ export default {
   },
   mounted() {
     this.load(1);
+    this.scheduleHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => this.scheduleHeight());
+      this._ro.observe(this.$el);
+      this.$nextTick(() => {
+        if (this.$refs.tableWrap) this._ro.observe(this.$refs.tableWrap);
+      });
+    }
+    window.addEventListener('resize', this.scheduleHeight);
+  },
+  beforeDestroy() {
+    if (this._ro) this._ro.disconnect();
+    window.removeEventListener('resize', this.scheduleHeight);
+    if (this._heightTimer) cancelAnimationFrame(this._heightTimer);
   },
   methods: {
     fmtIsComplete,
     fmtIsDelete,
     fmtIsHedge,
+    scheduleHeight() {
+      if (this._heightTimer) cancelAnimationFrame(this._heightTimer);
+      this._heightTimer = requestAnimationFrame(() => this.updateHeight());
+    },
+    updateHeight() {
+      const h = this.$refs.tableWrap?.clientHeight;
+      if (h && h >= 80 && h !== this.tableHeight) {
+        this.tableHeight = h;
+      }
+      this.$nextTick(() => this.$refs.table?.doLayout?.());
+    },
     onRowSelect(row) {
       this.currentRow = row || null;
     },
@@ -222,6 +248,7 @@ export default {
         this.rows = d.result || [];
         this.total = d.total || 0;
         this.currentRow = null;
+        this.$nextTick(() => this.scheduleHeight());
       } catch (e) {
         Message.error(e.message || '查询失败');
       } finally {
@@ -414,13 +441,37 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.hedge-failure {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.spd-panel--search {
+  flex: none;
+}
+
+.spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0 !important; /* 覆盖全局 .spd-table-panel 的 min-height:320px */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
 .table-shell {
-  min-height: 400px;
-  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .pager {
-  margin-top: 8px;
+  flex: none;
+  margin: 6px 0 0;
   text-align: right;
 }
 
@@ -431,7 +482,7 @@ export default {
 
 .toolbar :deep(.el-form-item) {
   margin-right: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .toolbar :deep(.el-form-item.ele-form-actions) {
@@ -456,5 +507,15 @@ export default {
 
 .hedge-failure >>> .col-highlight {
   background: rgba(0, 150, 136, 0.12);
+}
+
+:deep(.el-table th.el-table__cell),
+:deep(.el-table td.el-table__cell) {
+  padding: 1px 0;
+}
+
+:deep(.el-table th .cell),
+:deep(.el-table td .cell) {
+  line-height: 18px;
 }
 </style>
