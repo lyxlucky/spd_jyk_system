@@ -1,14 +1,17 @@
 <template>
   <ele-modal
+    class="ks-dept-plan-front-dialog"
     top="10vh"
     :destroy-on-close="true"
     width="92%"
     height="80%"
     :visible="visible"
+    :append-to-body="true"
     :close-on-click-modal="false"
     custom-class="ele-dialog-form"
     title="授权品种目录"
     @update:visible="updateVisible"
+    @opened="liftFrontDialog"
   >
     <div class="">
       <el-card shadow="never">
@@ -30,7 +33,7 @@
           :datasource="datasource"
           :selection.sync="selection"
           @selection-change="onSelectionChange"
-          cache-key="YZIntroduceUserDefinedTempCoefTable"
+          cache-key="YZIntroduceUserDefinedTempCoefTable_v3"
         >
           <!-- 系数选择列 -->
           <template v-slot:COEFFICIENT="{ row }">
@@ -39,6 +42,8 @@
               size="mini"
               style="width: 80px"
               placeholder="选择系数"
+              :popper-append-to-body="true"
+              popper-class="ks-dept-plan-popper"
               @change="onCoefficientChange(row)"
             >
               <el-option
@@ -92,12 +97,14 @@
 
       <!-- 图片对话框 -->
       <el-dialog
+        class="ks-dept-plan-front-dialog"
         title="图片查看"
         :visible.sync="imageDialogVisible"
         top="1vh"
         width="90%"
         :append-to-body="true"
         :before-close="closeImageDialog"
+        @opened="liftFrontDialog"
       >
         <ImageViewComponent
           v-if="imageDialogVisible"
@@ -107,6 +114,11 @@
           <el-button @click="closeImageDialog">关 闭</el-button>
         </span>
       </el-dialog>
+
+      <KeeptListErrorDialog
+        :visible.sync="errorDialogVisible"
+        :message="errorDialogMessage"
+      />
     </div>
   </ele-modal>
 </template>
@@ -115,6 +127,8 @@
 import UserSearch from '@/views/KSInventory/IntroduceUserDefinedTemp/components/user-search.vue';
 import UserEdit from '@/views/KSInventory/IntroduceUserDefinedTemp/components/user-edit.vue';
 import ImageViewComponent from '@/views/KSInventory/KSDepartmentalPlan/components/ImageViewComponent.vue';
+import KeeptListErrorDialog from '@/views/KSInventory/KSDepartmentalPlan/components/KeeptListErrorDialog.vue';
+import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
 import {
   SerachAuthVarWithCoef,
   KeeptListDeta
@@ -161,6 +175,7 @@ function parseCoefficientOptions(row) {
 
 export default {
   name: 'YZIntroduceUserDefinedTempCoef',
+  mixins: [liftFrontDialog],
   props: {
     visible: Boolean,
     data: Object,
@@ -169,7 +184,8 @@ export default {
   components: {
     UserSearch,
     UserEdit,
-    ImageViewComponent
+    ImageViewComponent,
+    KeeptListErrorDialog
   },
   data() {
     return {
@@ -192,6 +208,88 @@ export default {
           fixed: 'left'
         },
         {
+          prop: 'VARIETIE_CODE_NEW',
+          label: '材料编码',
+          sortable: 'custom',
+          align: 'center',
+          showOverflowTooltip: true,
+          minWidth: 120
+        },
+        {
+          prop: 'VARIETIE_NAME',
+          label: '品种全称',
+          sortable: 'custom',
+          align: 'left',
+          headerAlign: 'center',
+          showOverflowTooltip: true,
+          minWidth: 192
+        },
+        {
+          prop: 'SPECIFICATION_OR_TYPE',
+          label: '型号/规格',
+          sortable: 'custom',
+          align: 'left',
+          headerAlign: 'center',
+          showOverflowTooltip: true,
+          minWidth: 180
+        },
+        {
+          prop: 'MANUFACTURING_ENT_NAME',
+          label: '生产企业名称',
+          width: 220,
+          align: 'left',
+          headerAlign: 'center',
+          showOverflowTooltip: true
+        },
+        {
+          prop: 'Supply_Price',
+          label: '结算价',
+          width: 90,
+          align: 'right',
+          headerAlign: 'center',
+          showOverflowTooltip: true,
+          formatter: (_row, _column, cellValue) => {
+            return Number(cellValue).toFixed(2);
+          }
+        },
+        {
+          prop: 'UNIT',
+          label: '单位',
+          align: 'center',
+          sortable: 'custom',
+          showOverflowTooltip: true,
+          minWidth: 70
+        },
+        {
+          prop: 'DEPT_TWO_QTY',
+          label: '科室库存',
+          sortable: 'custom',
+          align: 'center',
+          showOverflowTooltip: true,
+          minWidth: 120
+        },
+        {
+          prop: 'STOCK_QTY',
+          slot: 'STOCK_QTY',
+          align: 'center',
+          label: '中心库剩余库存',
+          minWidth: 120
+        },
+        {
+          prop: 'StockQty',
+          label: '散货库存',
+          width: 90,
+          align: 'center',
+          showOverflowTooltip: true
+        },
+        {
+          prop: 'USED_NAME',
+          label: '常用名',
+          align: 'center',
+          showOverflowTooltip: true,
+          minWidth: 140
+        },
+        {
           prop: 'IMAGE_BUTTON',
           slot: 'IMAGE_BUTTON',
           label: '图片',
@@ -212,43 +310,6 @@ export default {
           }
         },
         {
-          prop: 'STOCK_QTY',
-          slot: 'STOCK_QTY',
-          align: 'center',
-          label: '中心库剩余库存',
-          minWidth: 120
-        },
-        {
-          prop: 'VARIETIE_CODE_NEW',
-          label: '材料编码',
-          sortable: 'custom',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 120
-        },
-        {
-          prop: 'IS_CHARGE',
-          label: '是否收费',
-          sortable: 'custom',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 100,
-          formatter: (_row, _column, cellValue) => {
-            if (cellValue == null) {
-              return '未定义';
-            }
-            return cellValue == 1 ? '是' : '否';
-          }
-        },
-        {
-          prop: 'CHARGING_CODE',
-          label: '计费编码',
-          sortable: 'custom',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 120
-        },
-        {
           prop: 'DEPT_ZDY_VARIETIE_CODE',
           label: '自定义编码',
           sortable: 'custom',
@@ -263,35 +324,12 @@ export default {
           }
         },
         {
-          prop: 'VARIETIE_NAME',
-          label: '品种全称',
+          prop: 'CHARGING_CODE',
+          label: '计费编码',
           sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 300
-        },
-        {
-          prop: 'USED_NAME',
-          label: '常用名',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 140
-        },
-        {
-          prop: 'SPECIFICATION_OR_TYPE',
-          label: '型号/规格',
-          sortable: 'custom',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 180
-        },
-        {
-          prop: 'UNIT',
-          label: '单位',
-          align: 'center',
-          sortable: 'custom',
-          showOverflowTooltip: true,
-          minWidth: 70
+          minWidth: 120
         },
         {
           prop: 'BIG_BOX_COUNT',
@@ -315,43 +353,11 @@ export default {
           showOverflowTooltip: true
         },
         {
-          prop: 'Supply_Price',
-          label: '结算价',
-          width: 90,
-          align: 'center',
-          showOverflowTooltip: true,
-          formatter: (_row, _column, cellValue) => {
-            return Number(cellValue).toFixed(2);
-          }
-        },
-        {
-          prop: 'MANUFACTURING_ENT_NAME',
-          label: '生产企业名称',
-          width: 200,
-          align: 'center',
-          showOverflowTooltip: true
-        },
-        {
           prop: 'SUPPLIER_NAME',
           label: '合同供应商',
-          width: 200,
+          width: 208,
           align: 'center',
           showOverflowTooltip: true
-        },
-        {
-          prop: 'StockQty',
-          label: '散货库存',
-          width: 90,
-          align: 'center',
-          showOverflowTooltip: true
-        },
-        {
-          prop: 'DEPT_TWO_QTY',
-          label: '科室库存',
-          sortable: 'custom',
-          align: 'center',
-          showOverflowTooltip: true,
-          minWidth: 100
         },
         {
           prop: 'ZB',
@@ -443,7 +449,9 @@ export default {
       autoSelectAfterSearch: false,
       accumulatedSelection: {},
       selectedCodeMap: {},
-      tableReloading: false
+      tableReloading: false,
+      errorDialogVisible: false,
+      errorDialogMessage: ''
     };
   },
   methods: {
@@ -671,7 +679,10 @@ export default {
           this.$message.success(res.msg);
         })
         .catch((err) => {
-          this.$message.error(err);
+          this.errorDialogMessage =
+            (err && typeof err === 'object' ? err.message : err) ||
+            '添加失败，请重试';
+          this.errorDialogVisible = true;
         })
         .finally(() => {
           loading.close();

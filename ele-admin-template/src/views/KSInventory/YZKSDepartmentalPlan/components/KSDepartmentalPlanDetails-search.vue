@@ -1,15 +1,21 @@
-<!-- 搜索表单 -->
+<!-- 搜索表单：筛选一行 + 功能按钮一行 -->
 <template>
-  <div class="spd-panel__body">
+  <div class="spd-panel__body ks-dept-plan-detail-search">
     <el-form
       size="mini"
       :inline="true"
-      class="ele-form-search"
+      class="ele-form-search ks-dept-plan-detail-filter-row"
       @keyup.enter.native="search"
       @submit.native.prevent
     >
       <el-form-item label="品种筛选">
-        <el-select v-model="where.varietyFilter" style="width: 180px" @change="search">
+        <el-select
+          v-model="where.varietyFilter"
+          style="width: 180px"
+          :popper-append-to-body="true"
+          popper-class="ks-dept-plan-popper"
+          @change="search"
+        >
           <el-option label="显示所有申领品种" value="-1" />
           <el-option label="仅显示实际申领为空品种" value="0" />
           <el-option label="仅显示实际申领非空品种" value="1" />
@@ -22,6 +28,8 @@
           value-format="yyyy-MM-dd"
           placeholder="开始日期"
           style="width: 140px"
+          :append-to-body="true"
+          popper-class="ks-dept-plan-popper"
         />
       </el-form-item>
       <el-form-item label="至">
@@ -31,256 +39,272 @@
           value-format="yyyy-MM-dd"
           placeholder="结束日期"
           style="width: 140px"
+          :append-to-body="true"
+          popper-class="ks-dept-plan-popper"
         />
       </el-form-item>
-      <el-form-item label="品种">
-        <el-input
-          style="width: 200px"
-          v-model="where.SerachName"
-          placeholder="品名/常用名/编码/型号规格/生产企业搜索"
-          clearable
-        />
-      </el-form-item>
-      <el-form-item class="ele-form-actions ks-dept-plan-detail-actions">
-        <el-button type="primary" icon="el-icon-search" @click="search" title="按条件查询明细">
-          查询
-        </el-button>
-        <el-button icon="el-icon-refresh" @click="reset" title="清空筛选条件">重置</el-button>
-        <el-tooltip :content="tipEditPlanDetail" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-dropdown :disabled="!canEditPlanDetail">
-              <el-button type="success" icon="el-icon-plus" :disabled="!canEditPlanDetail">
-                新增<i class="el-icon-arrow-down el-icon--right"></i>
-              </el-button>
-              <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipCustomAdd">
-                  <el-button
-                    type="text"
-                    icon="el-icon-plus"
-                    @click="openIntroduceUserDefinedTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    自定义新增
-                  </el-button>
-                </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipCommonTemp">
-                  <el-button
-                    type="text"
-                    icon="el-icon-document-copy"
-                    @click="introduceCommonTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    引用常规模板
-                  </el-button>
-                </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipApplyTemp">
-                  <el-button
-                    type="text"
-                    icon="el-icon-upload"
-                    @click="showApplyTemp"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    引入模板
-                  </el-button>
-                </el-dropdown-item>
-                <el-dropdown-item :disabled="!canEditPlanDetail" :title="tipHistoryCycle">
-                  <el-button
-                    type="text"
-                    icon="el-icon-time"
-                    @click="openHistoryCycleConsume"
-                    :disabled="!canEditPlanDetail"
-                  >
-                    按历史周期申领
-                  </el-button>
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </el-dropdown>
-          </span>
-        </el-tooltip>
-        <el-tooltip :content="tipKeepDraft" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button
-              type="success"
-              icon="el-icon-s-check"
-              @click="KeeptApplyDate"
-              :disabled="!canEditPlanDetail"
-            >
-              暂存申领单
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip :content="tipSaveAndSubmit" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button
-              type="success"
-              icon="el-icon-finished"
-              @click="addPutInListDeta2"
-              :disabled="!canSaveAndSubmit"
-            >
-              保存并提交
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
-          :content="tipAudit"
-          placement="top"
-          :open-delay="300"
-        >
-          <span class="btn-tip-wrap">
-            <el-button
-              type="success"
-              icon="el-icon-s-order"
-              @click="subToExamine"
-              :disabled="!IsPutInListDeta"
-            >
-              审核申领单
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip
-          v-if="$hasPermission('ApplyPlan_审核')"
-          :content="tipApprove"
-          placement="top"
-          :open-delay="300"
-        >
-          <span class="btn-tip-wrap">
-            <el-button
-              type="success"
-              icon="el-icon-s-cooperation"
-              @click="Approval"
-              :disabled="!IsToExamine"
-            >
-              审批申领单
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip content="查看当前申领单的操作与流转详情" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-view" @click="ApplyOperateTipShow = true">
-              查看订单详情
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip :content="tipMergeOrder" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button
-              type="primary"
-              icon="el-icon-connection"
-              :disabled="!KSDepartmentalPlanDataSearch?.PlanNum"
-              @click="mergeOrderVisible = true"
-            >
-              合并订单
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip content="查看中标/在用/科室目录" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-dropdown>
-              <el-button type="primary" icon="el-icon-s-unfold">
-                目录<i class="el-icon-arrow-down el-icon--right"></i>
-              </el-button>
-              <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item>
-                  <el-button
-                    type="text"
-                    v-permission="'zhongbiaomulu'"
-                    @click="BidListShowEdit = true"
-                  >
-                    中标目录
-                  </el-button>
-                </el-dropdown-item>
-                <el-dropdown-item>
-                  <el-button
-                    type="text"
-                    v-permission="'zaiyongmulu'"
-                    @click="VarietyDataLzhLookShow = true"
-                  >
-                    在用目录
-                  </el-button>
-                </el-dropdown-item>
-                <el-dropdown-item>
-                  <el-button
-                    type="text"
-                    v-permission="'keshimulu'"
-                    @click="DpetOneAuthWithDeptShow = true"
-                  >
-                    科室目录
-                  </el-button>
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </el-dropdown>
-          </span>
-        </el-tooltip>
-        <el-tooltip
-          v-if="$hasPermission('shenlinzhiyin')"
-          content="下载申领操作指引"
-          placement="top"
-          :open-delay="300"
-        >
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-question" @click="DownloadGuide">
-              申领指引
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip content="通过 Excel 模板批量导入明细" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-upload" @click="dialogTableVisible2 = true">
-              导入模板
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip v-if="canExportDetail" content="导出当前明细数据" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button type="primary" icon="el-icon-download" @click="exportData">
-              导出
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip :content="tipBindBudget" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-button
-              type="primary"
-              icon="el-icon-s-grid"
-              @click="handleBindBudget"
-              :disabled="!selection || selection.length === 0"
-            >
-              绑定费用项
-            </el-button>
-          </span>
-        </el-tooltip>
-        <el-tooltip :content="tipDeleteDetail" placement="top" :open-delay="300">
-          <span class="btn-tip-wrap">
-            <el-popconfirm
-              class="ele-action"
-              title="确定删除所选明细？"
-              @confirm="removeBatch()"
-            >
-              <el-button
-                slot="reference"
-                type="danger"
-                icon="el-icon-delete"
-                :disabled="!canEditPlanDetail"
-              >
-                删除
-              </el-button>
-            </el-popconfirm>
-          </span>
-        </el-tooltip>
+      <el-form-item label="品种" class="ks-dept-plan-product-filter">
+        <div class="ks-dept-plan-product-controls">
+          <el-input
+            style="width: 270px"
+            v-model="where.SerachName"
+            placeholder="品名/常用名/编码/型号规格/生产企业搜索"
+            clearable
+          />
+          <el-button type="primary" icon="el-icon-search" @click="search" title="按条件查询明细">
+            查询
+          </el-button>
+          <el-button icon="el-icon-refresh" @click="reset" title="清空筛选条件">重置</el-button>
+        </div>
       </el-form-item>
     </el-form>
+    <div class="ks-dept-plan-detail-action-row">
+      <el-tooltip :content="tipEditPlanDetail" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-dropdown
+            :disabled="!canEditPlanDetail"
+            placement="bottom-start"
+            trigger="click"
+            @command="onAddCommand"
+          >
+            <el-button type="success" size="mini" icon="el-icon-plus" :disabled="!canEditPlanDetail">
+              新增<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
+              <el-dropdown-item
+                command="custom"
+                :disabled="!canEditPlanDetail"
+                :title="tipCustomAdd"
+                icon="el-icon-plus"
+              >
+                自定义新增
+              </el-dropdown-item>
+              <el-dropdown-item
+                command="common"
+                :disabled="!canEditPlanDetail"
+                :title="tipCommonTemp"
+                icon="el-icon-document-copy"
+              >
+                引用常规模板
+              </el-dropdown-item>
+              <el-dropdown-item
+                command="applyTemp"
+                :disabled="!canEditPlanDetail"
+                :title="tipApplyTemp"
+                icon="el-icon-upload"
+              >
+                引入模板
+              </el-dropdown-item>
+              <el-dropdown-item
+                command="history"
+                :disabled="!canEditPlanDetail"
+                :title="tipHistoryCycle"
+                icon="el-icon-time"
+              >
+                按历史周期申领
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+        </span>
+      </el-tooltip>
+      <el-tooltip :content="tipKeepDraft" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-button
+            type="success"
+            size="mini"
+            icon="el-icon-s-check"
+            @click="KeeptApplyDate"
+            :disabled="!canEditPlanDetail"
+          >
+            暂存申领单
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip :content="tipSaveAndSubmit" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-button
+            type="success"
+            size="mini"
+            icon="el-icon-finished"
+            @click="addPutInListDeta2"
+            :disabled="!canSaveAndSubmit"
+          >
+            保存并提交
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip
+        v-if="$hasPermission('ApplyPlan_审核')"
+        :content="tipAudit"
+        placement="top"
+        :open-delay="300"
+      >
+        <span class="btn-tip-wrap">
+          <el-button
+            type="success"
+            size="mini"
+            icon="el-icon-s-order"
+            @click="subToExamine"
+            :disabled="!IsPutInListDeta"
+          >
+            审核申领单
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip
+        v-if="$hasPermission('ApplyPlan_审批')"
+        :content="tipApprove"
+        placement="top"
+        :open-delay="300"
+      >
+        <span class="btn-tip-wrap">
+          <el-button
+            type="success"
+            size="mini"
+            icon="el-icon-s-cooperation"
+            @click="Approval"
+            :disabled="!IsToExamine"
+          >
+            审批申领单
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip content="查看当前申领单的操作与流转详情" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-button type="primary" size="mini" icon="el-icon-view" @click="openApplyOperateTip">
+            查看订单详情
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip :content="tipMergeOrder" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-button
+            type="primary"
+            size="mini"
+            icon="el-icon-connection"
+            :disabled="!KSDepartmentalPlanDataSearch?.PlanNum"
+            @click="mergeOrderVisible = true"
+          >
+            合并订单
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip content="查看中标/在用/科室目录" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-dropdown placement="bottom-start">
+            <el-button type="primary" size="mini" icon="el-icon-s-unfold">
+              目录<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
+              <el-dropdown-item>
+                <el-button
+                  type="text"
+                  v-permission="'zhongbiaomulu'"
+                  @click="BidListShowEdit = true"
+                >
+                  中标目录
+                </el-button>
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-button
+                  type="text"
+                  v-permission="'zaiyongmulu'"
+                  @click="VarietyDataLzhLookShow = true"
+                >
+                  在用目录
+                </el-button>
+              </el-dropdown-item>
+              <el-dropdown-item>
+                <el-button
+                  type="text"
+                  v-permission="'keshimulu'"
+                  @click="DpetOneAuthWithDeptShow = true"
+                >
+                  科室目录
+                </el-button>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
+        </span>
+      </el-tooltip>
+      <el-tooltip
+        v-if="$hasPermission('shenlinzhiyin')"
+        content="下载申领操作指引"
+        placement="top"
+        :open-delay="300"
+      >
+        <span class="btn-tip-wrap">
+          <el-button type="primary" size="mini" icon="el-icon-question" @click="DownloadGuide">
+            申领指引
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-dropdown trigger="click" placement="bottom-start">
+        <el-button type="primary" size="mini">
+          导入/导出<i class="el-icon-arrow-down el-icon--right"></i>
+        </el-button>
+        <el-dropdown-menu slot="dropdown" :append-to-body="true" class="ks-dept-plan-dropdown-menu">
+          <el-dropdown-item icon="el-icon-upload" @click.native="openImportDialog">
+            导入模板
+          </el-dropdown-item>
+          <el-dropdown-item v-if="canExportDetail" icon="el-icon-download" @click.native="exportData">
+            导出
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </el-dropdown>
+      <el-tooltip :content="tipBindBudget" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-button
+            type="primary"
+            size="mini"
+            icon="el-icon-s-grid"
+            @click="handleBindBudget"
+            :disabled="!selection || selection.length === 0"
+          >
+            绑定费用项
+          </el-button>
+        </span>
+      </el-tooltip>
+      <el-tooltip :content="tipDeleteDetail" placement="top" :open-delay="300">
+        <span class="btn-tip-wrap">
+          <el-popconfirm
+            class="ele-action"
+            title="确定删除所选明细？"
+            @confirm="removeBatch()"
+          >
+            <el-button
+              slot="reference"
+              type="danger"
+              size="mini"
+              icon="el-icon-delete"
+              :disabled="!canEditPlanDetail"
+            >
+              删除
+            </el-button>
+          </el-popconfirm>
+        </span>
+      </el-tooltip>
+    </div>
 
     <el-dialog
       title="导入模板品种"
       :visible.sync="dialogTableVisible2"
       width="30%"
+      append-to-body
       @closed="onImportDialogClosed"
     >
       <div style="width: 100%; text-align: center">
         <form ref="importPlanForm" action="" id="DeptPlanImportFormYZ">
-          <input type="hidden" name="PlanNum" :value="currentPlanNum" />
-          <input type="hidden" name="Token" :value="Token" />
+          <input
+            type="hidden"
+            name="PlanNum"
+            :value="currentPlanNum"
+          />
+          <input
+            type="hidden"
+            name="Token"
+            :value="Token"
+          />
           <div class="layui-form-item">
             <label style="width: 170px">选择文件:</label>
             <input
@@ -312,7 +336,10 @@
     />
     <IntroduceDefinedTemp :visible.sync="showEdit2" />
     <BidVarInfoDept :visible.sync="BidListShowEdit" />
-    <ApplyOperateTip :visible.sync="ApplyOperateTipShow" />
+    <ApplyOperateTip
+      :visible.sync="ApplyOperateTipShow"
+      :plan-number="(KSDepartmentalPlanDataSearch && KSDepartmentalPlanDataSearch.PlanNum) || ''"
+    />
     <VarietyDataLzhLook
       :visible.sync="VarietyDataLzhLookShow"
       :plan-number="KSDepartmentalPlanDataSearch?.PlanNum || ''"
@@ -325,15 +352,20 @@
       @done="historyCycleConsumeDone"
     />
     <el-dialog
-      title="授权品种目录"
+      class="ks-dept-plan-front-dialog"
+      title="引入模板"
       :visible.sync="ApplyTempPage"
-      width="98%"
+      width="96%"
+      top="2vh"
       :close-on-click-modal="false"
       append-to-body
-      top="1vh"
-      class="apply-temp"
+      destroy-on-close
+      custom-class="ks-dept-plan-apply-temp-dialog"
+      @opened="liftFrontDialog"
     >
+      <!-- ApplyTempCoef 已改成整页高度布局，弹窗必须给死高度，否则表格高度算成 0 -->
       <ApplyTempCoef
+        v-if="ApplyTempPage"
         :IntroduceUserDefinedTempSearch="KSDepartmentalPlanDataSearch"
         @ApplyTempPageChange="ApplyTempPageChange"
       />
@@ -344,6 +376,7 @@
       :visible.sync="centerDialogVisible"
       width="30%"
       center
+      append-to-body
     >
       <span>存在申领数量为0的明细</span>
       <span slot="footer" class="dialog-footer">
@@ -364,6 +397,7 @@
     <ContractExpireDialog
       :visible="contractExpireDialogVisible"
       :expiredList="contractExpireList"
+      :warnDays="contractExpireWarnDays"
       @confirm="confirmSubmitWithContractExpire"
       @cancel="handleContractExpireCancel"
     />
@@ -375,12 +409,14 @@
     />
 
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="绑定费用项"
       :visible.sync="bindBudgetDialogVisible"
       width="80%"
       :close-on-click-modal="false"
       append-to-body
       top="5vh"
+      @opened="liftFrontDialog"
     >
       <ele-pro-table
         ref="budgetTable"
@@ -409,48 +445,61 @@
 </template>
 
 <style scoped lang="scss">
-.apply-temp {
-  :deep(.el-dialog__body) {
-    padding: 0;
-  }
+.ks-dept-plan-detail-search {
+  padding: 2px 8px 4px !important;
 }
 
 :deep(.el-form-item) {
   margin-bottom: 0;
 }
 
-.ele-form-search.el-form--inline {
+/* 第 1 行：筛选查询 */
+.ks-dept-plan-detail-filter-row.ele-form-search.el-form--inline {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center;
   width: 100%;
   max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ebeef5;
 }
 
-.ele-form-search :deep(.el-form-item) {
+.ks-dept-plan-detail-filter-row :deep(.el-form-item) {
   flex-shrink: 0;
+  margin: 0 8px 2px 0;
 }
 
-.ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
+.ks-dept-plan-detail-filter-row .ks-dept-plan-product-filter ::v-deep .el-form-item__content {
+  max-width: none;
 }
 
-.ele-form-actions :deep(.el-form-item__content) {
-  max-width: 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
+.ks-dept-plan-product-controls {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  width: 100% !important;
+  vertical-align: middle;
 }
 
-.ele-form-actions :deep(.el-button) {
+.ks-dept-plan-product-controls .el-button {
   margin: 0;
 }
 
+/* 第 2 行：功能按钮，放不下继续换行 */
+.ks-dept-plan-detail-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.ks-dept-plan-detail-action-row :deep(.el-button) {
+  margin: 0;
+}
+
+/* 包裹禁用按钮，使 el-tooltip 仍可悬停提示 */
 .btn-tip-wrap {
   display: inline-flex;
   flex-shrink: 0;
@@ -460,6 +509,32 @@
 .btn-tip-wrap :deep(.el-button.is-disabled),
 .btn-tip-wrap :deep(.el-dropdown.is-disabled) {
   pointer-events: none;
+}
+</style>
+
+<!-- 下拉/日期/引入模板弹窗都 append-to-body，scoped 盖不到，用全局样式 -->
+<style>
+.ks-dept-plan-dropdown-menu.el-dropdown-menu,
+.ks-dept-plan-popper {
+  z-index: 5000 !important;
+}
+
+/* 引入模板：给整页布局的 ApplyTempCoef 一个可用高度，否则上下表塌成一条 */
+.ks-dept-plan-apply-temp-dialog {
+  margin-bottom: 0 !important;
+}
+
+.ks-dept-plan-apply-temp-dialog .el-dialog__body {
+  padding: 0;
+  height: calc(96vh - 54px);
+  max-height: calc(96vh - 54px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ks-dept-plan-apply-temp-dialog .apply-temp-page {
+  height: 100%;
+  min-height: 0;
 }
 </style>
 
@@ -478,7 +553,14 @@ import {
   ApplyPlanUpdateRemarks,
   serachCommonDeta
 } from '@/api/KSInventory/KSDepartmentalPlan';
-import { hasExportPermission } from '@/views/KSInventory/KSDepartmentalPlan/utils';
+import {
+  hasExportPermission,
+  isSzsePlanTwoStepReview,
+  CONTRACT_EXPIRE_DAYS_CONFIG_KEY,
+  parseContractExpireDays,
+  collectContractExpireWarnLines
+} from '@/views/KSInventory/KSDepartmentalPlan/utils';
+import { getConfig } from '@/api/layout';
 import { getBudgets, bindBudget } from '@/api/pekingApplication';
 import IntroduceUserDefinedTempCoef from './IntroduceUserDefinedTempCoef.vue';
 import BidVarInfoDept from '@/views/KSInventory/ReferenceComponent/BidVarInfoDept/index.vue';
@@ -491,6 +573,7 @@ import ExpiredCertificateDialog from '@/views/KSInventory/KSDepartmentalPlan/com
 import ContractExpireDialog from '@/views/KSInventory/KSDepartmentalPlan/components/ContractExpireDialog.vue';
 import HistoryCycleConsumeDialog from '@/views/KSInventory/KSDepartmentalPlan/components/HistoryCycleConsumeDialog.vue';
 import MergeApplyPlanOrderDialog from '@/views/KSInventory/KSDepartmentalPlan/components/MergeApplyPlanOrderDialog.vue';
+import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
 
 const defaultWhere = () => ({
   PlanNum: '',
@@ -502,6 +585,7 @@ const defaultWhere = () => ({
 });
 
 export default {
+  mixins: [liftFrontDialog],
   props: ['KSDepartmentalPlanDataSearch', 'selection', 'datasourceList'],
   components: {
     IntroduceUserDefinedTempCoef,
@@ -537,6 +621,9 @@ export default {
       expiredCertificateList: [],
       contractExpireDialogVisible: false,
       contractExpireList: [],
+      contractExpireWarnDays: 0,
+      contractExpireConfigLoaded: false,
+      checkingContractExpire: false,
       bindBudgetDialogVisible: false,
       mergeOrderVisible: false,
       budgetItemList: [],
@@ -632,11 +719,11 @@ export default {
       if (!this.canEditPlanDetail) {
         return this.tipEditUnavailable;
       }
-      return '可自定义新增(按系数)、引用模板或按历史周期添加明细（新增/已提交）';
+      return '可自定义新增、引用模板或按历史周期添加明细（新增/已提交）';
     },
     tipCustomAdd() {
       return this.canEditPlanDetail
-        ? '手动选择品种与系数添加到当前申领单'
+        ? '手动选择品种添加到当前申领单'
         : this.tipEditUnavailable;
     },
     tipCommonTemp() {
@@ -672,12 +759,21 @@ export default {
       }
       return '仅「新增」时可保存并提交';
     },
+    /** 市二院区且该单所属科室开启了科室计划审核审批（需两步审批） */
+    isTwoStepReviewPlan() {
+      return isSzsePlanTwoStepReview(
+        this.KSDepartmentalPlanDataSearch,
+        this.HOME_HP
+      );
+    },
     tipAudit() {
       if (this.planState == null) {
         return '请先在上方列表选择一条申领单';
       }
       if (this.IsPutInListDeta) {
-        return '审核已提交的申领单';
+        return this.isTwoStepReviewPlan
+          ? '审核已提交的申领单（当前科室已开启两步审批，审核后需再审批）'
+          : '审核已提交的申领单';
       }
       return '仅「已提交」时可审核';
     },
@@ -686,7 +782,9 @@ export default {
         return '请先在上方列表选择一条申领单';
       }
       if (this.IsToExamine) {
-        return '对已审核的申领单进行审批';
+        return this.isTwoStepReviewPlan
+          ? '对已审核的申领单进行最终审批（两步审批第二步）'
+          : '对已审核的申领单进行审批';
       }
       return '仅「已审核」时可审批';
     },
@@ -739,6 +837,16 @@ export default {
     }
   },
   methods: {
+    openApplyOperateTip() {
+      const planNum =
+        this.KSDepartmentalPlanDataSearch &&
+        this.KSDepartmentalPlanDataSearch.PlanNum;
+      if (!planNum) {
+        this.$message.warning('请先在上方列表选择一条申领单');
+        return;
+      }
+      this.ApplyOperateTipShow = true;
+    },
     Approval() {
       this.$emit('Approval', this.where);
     },
@@ -769,10 +877,24 @@ export default {
           this.$message.error(err);
         });
     },
+    /* 新增下拉：用 command 关闭菜单后再开弹窗，避免嵌在表格内的弹层被固定列盖住 */
+    onAddCommand(cmd) {
+      const actions = {
+        custom: () => this.openIntroduceUserDefinedTemp(),
+        common: () => this.introduceCommonTemp(),
+        applyTemp: () => this.showApplyTemp(),
+        history: () => this.openHistoryCycleConsume()
+      };
+      this.$nextTick(() => actions[cmd] && actions[cmd]());
+    },
     openIntroduceUserDefinedTemp() {
       this.showEdit = true;
     },
     showApplyTemp() {
+      if (!this.KSDepartmentalPlanDataSearch?.PlanNum) {
+        this.$message.warning('请先选择申领单');
+        return;
+      }
       this.ApplyTempPage = true;
     },
     introduceCommonTemp() {
@@ -843,48 +965,56 @@ export default {
           this.$message.error(err);
         });
     },
-    addPutInListDeta2() {
-      if (HOME_HP == 'gzbj') {
-        const expiredItems = this.collectGzbjContractWarnLines();
-        if (expiredItems.length > 0) {
-          this.contractExpireList = expiredItems;
-          this.contractExpireDialogVisible = true;
-          return;
+    async loadContractExpireWarnDays() {
+      const res = await getConfig(CONTRACT_EXPIRE_DAYS_CONFIG_KEY);
+      this.contractExpireWarnDays = parseContractExpireDays(res?.data?.data);
+      this.contractExpireConfigLoaded = true;
+      return this.contractExpireWarnDays;
+    },
+    async addPutInListDeta2() {
+      if (this.checkingContractExpire) return;
+      this.checkingContractExpire = true;
+      try {
+        const warnDays = this.contractExpireConfigLoaded
+          ? this.contractExpireWarnDays
+          : await this.loadContractExpireWarnDays();
+        if (warnDays > 0) {
+          const expiredItems = collectContractExpireWarnLines(
+            this.datasourceList,
+            warnDays
+          );
+          if (expiredItems.length > 0) {
+            this.contractExpireList = expiredItems;
+            this.contractExpireDialogVisible = true;
+            return;
+          }
         }
+      } catch (err) {
+        this.$message.error(
+          (err && err.message) || '获取合同近效期配置失败，请重试'
+        );
+        return;
+      } finally {
+        this.checkingContractExpire = false;
       }
       this.continuePutInListDeta2();
     },
-    collectGzbjContractWarnLines() {
-      const expiredItems = [];
-      const today = this.$moment().startOf('day');
-      (this.datasourceList || []).forEach((element) => {
-        if (element.DTL_IS_DELETE == '0' || element.DTL_IS_DELETE == 0) return;
-        const qty = parseFloat(element.PlanQty);
-        if (!(qty > 0)) return;
-        if (!element.DET_CONTRACT_END) return;
-        const end = this.$moment(element.DET_CONTRACT_END).startOf('day');
-        if (!end.isValid()) return;
-        const diff = end.diff(today, 'days');
-        if (diff > 30) return;
-        expiredItems.push({
-          VarName: element.VarName,
-          VarID: element.VarCode,
-          GG: element.GG,
-          Manufacturing: element.Manufacturing,
-          DET_CONTRACT_END: element.DET_CONTRACT_END,
-          expired: diff < 0,
-          remainText: diff < 0 ? '已过期' : '快到期(剩' + diff + '天)'
-        });
-      });
-      return expiredItems;
-    },
     confirmSubmitWithContractExpire() {
+      if ((this.contractExpireList || []).some((item) => item && item.expired)) {
+        this.$message.error('存在合同已过期品种，不能提交');
+        return;
+      }
       this.contractExpireDialogVisible = false;
       this.continuePutInListDeta2();
     },
     handleContractExpireCancel() {
+      const hasExpired = (this.contractExpireList || []).some(
+        (item) => item && item.expired
+      );
       this.contractExpireDialogVisible = false;
-      this.$message.info('已取消提交');
+      this.$message.info(
+        hasExpired ? '存在合同已过期品种，请先处理后再提交' : '已取消提交'
+      );
     },
     continuePutInListDeta2() {
       if (HOME_HP == 'bdrm') {
@@ -1112,6 +1242,7 @@ export default {
           this.$message.error(err);
         });
     },
+    /* 审核申领单 */
     subToExamine() {
       const loading = this.$messageLoading('保存中..');
       ToExamine({
@@ -1125,7 +1256,7 @@ export default {
         })
         .catch((err) => {
           loading.close();
-          this.$message.error(err);
+          this.$message.error((err && err.message) || err || '审核失败');
         });
     },
     ApplyTempPageChange(data) {
@@ -1217,8 +1348,9 @@ export default {
               count: res.total || res.data.length || 0,
               list: res.data
             };
+          } else {
+            return { count: 0, list: [] };
           }
-          return { count: 0, list: [] };
         })
         .catch((err) => {
           this.$message.error(err.message || '获取费用项数据失败');
@@ -1235,6 +1367,13 @@ export default {
         }
         this.$message.warning('只能选择一个费用项');
       }
+    },
+    openImportDialog() {
+      if (!(this.currentPlanNum || '').trim()) {
+        this.$message.warning('请先选择计划单号');
+        return;
+      }
+      this.dialogTableVisible2 = true;
     },
     onImportDialogClosed() {
       if (this.$refs.importFileInput) {
@@ -1292,6 +1431,7 @@ export default {
       }
     }
     this.IsHide();
+    this.loadContractExpireWarnDays().catch(() => {});
   }
 };
 </script>
