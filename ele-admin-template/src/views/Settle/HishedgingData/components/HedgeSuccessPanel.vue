@@ -1,5 +1,5 @@
 <template>
-  <el-row :gutter="8" class="hedge-success">
+  <el-row :gutter="8" type="flex" class="hedge-success">
     <el-col :span="7" class="col-pane">
       <div class="spd-panel spd-panel--search">
         <div class="spd-panel__head">二级科室列表</div>
@@ -20,7 +20,7 @@
         </div>
       </div>
       <div class="spd-panel spd-table-panel dept-table-panel">
-        <div class="spd-table-panel__wrap">
+        <div ref="deptWrap" class="spd-table-panel__wrap">
           <el-table
             ref="deptTable"
             v-loading="deptLoading"
@@ -108,9 +108,10 @@
         <el-table-column prop="Coefficient" label="系数" width="60" align="right" />
       </el-table>
 
-      <div class="spd-panel spd-table-panel main-table-panel mt8">
-        <div class="spd-table-panel__wrap">
+      <div class="spd-panel spd-table-panel main-table-panel">
+        <div ref="mainWrap" class="spd-table-panel__wrap">
           <el-table
+            ref="mainTable"
             v-loading="mainLoading"
             :data="mainRows"
             border
@@ -192,29 +193,59 @@ export default {
       mainRows: [],
       mainTotal: 0,
       mainPage: 1,
-      mainSize: 10,
+      mainSize: 30,
       sortField: '',
       sortOrder: '',
       extendRow: null,
-      exporting: false
+      exporting: false,
+      deptTableHeight: 320,
+      mainTableHeight: 320
     };
   },
   mounted() {
     this.loadDepts();
+    this.scheduleHeights();
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(() => this.scheduleHeights());
+      this._ro.observe(this.$el);
+      this.$nextTick(() => {
+        if (this.$refs.deptWrap) this._ro.observe(this.$refs.deptWrap);
+        if (this.$refs.mainWrap) this._ro.observe(this.$refs.mainWrap);
+      });
+    }
+    window.addEventListener('resize', this.scheduleHeights);
   },
-  computed: {
-    deptTableHeight() {
-      return 'calc(100vh - 280px)';
-    },
-    mainTableHeight() {
-      // 顶部 Tab + 查询区 + 分页；选中行时还有两行明细表
-      const offset = this.extendRow ? 380 : 260;
-      return `calc(100vh - ${offset}px)`;
+  beforeDestroy() {
+    if (this._ro) this._ro.disconnect();
+    window.removeEventListener('resize', this.scheduleHeights);
+    if (this._heightTimer) cancelAnimationFrame(this._heightTimer);
+  },
+  watch: {
+    extendRow() {
+      this.$nextTick(() => this.scheduleHeights());
     }
   },
   methods: {
     fmtIsComplete,
     fmtIsHedge,
+    scheduleHeights() {
+      if (this._heightTimer) cancelAnimationFrame(this._heightTimer);
+      this._heightTimer = requestAnimationFrame(() => this.updateHeights());
+    },
+    updateHeights() {
+      const deptH = this.$refs.deptWrap?.clientHeight;
+      const mainH = this.$refs.mainWrap?.clientHeight;
+      if (deptH && deptH >= 80 && deptH !== this.deptTableHeight) {
+        this.deptTableHeight = deptH;
+      }
+      if (mainH && mainH >= 80 && mainH !== this.mainTableHeight) {
+        this.mainTableHeight = mainH;
+      }
+      this.$nextTick(() => {
+        this.$refs.deptTable?.doLayout?.();
+        this.$refs.mainTable?.doLayout?.();
+      });
+    },
     async loadDepts() {
       this.deptLoading = true;
       try {
@@ -237,9 +268,9 @@ export default {
       this.loadMain(1);
     },
     buildQuery() {
-      const code = this.selectedDept?.Dept_Two_Code || '';
+      const code = this.selectedDept?.Dept_Two_Code;
       return {
-        deptTwoCode: code,
+        deptTwoCode: code === undefined || code === null ? '' : String(code),
         deptTwoName: this.q.deptTwoName,
         costDeptName: '',
         defNoPkgCode: this.q.defNoPkgCode,
@@ -270,6 +301,7 @@ export default {
         });
         this.mainRows = rows;
         this.mainTotal = total;
+        this.$nextTick(() => this.scheduleHeights());
       } catch (e) {
         Message.error(e.message || '查询失败');
       } finally {
@@ -374,49 +406,63 @@ export default {
 
 <style scoped lang="scss">
 .hedge-success {
+  height: 100%;
+  margin: 0 !important;
+  display: flex;
   align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .col-pane {
   display: flex;
   flex-direction: column;
-  min-height: 480px;
-  height: auto;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.spd-panel--search {
+  flex: none;
 }
 
 .dept-table-panel,
 .main-table-panel {
-  flex: 1;
-  min-height: 400px;
+  flex: 1 1 auto;
+  min-height: 0 !important; /* 覆盖全局 .spd-table-panel 的 min-height:320px */
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  margin-top: 6px;
 }
 
 .dept-table-panel .spd-table-panel__wrap,
 .main-table-panel .spd-table-panel__wrap {
-  flex: 1;
-  min-height: 400px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 .detail-table {
+  flex: none;
   width: 100%;
+  margin-top: 6px;
 }
 
 .mt6 {
   margin-top: 6px;
 }
 
-.mt8 {
-  margin-top: 8px;
-}
-
 .pager {
-  margin-top: 8px;
+  flex: none;
+  margin: 6px 0 0;
   text-align: right;
 }
 
 :deep(.el-form-item) {
-  margin-bottom: 0;
+  margin-bottom: 4px;
 }
 
 .ele-form-actions :deep(.el-form-item__content) {
@@ -429,5 +475,15 @@ export default {
 
 .ele-form-actions :deep(.el-button) {
   margin: 0;
+}
+
+:deep(.el-table th.el-table__cell),
+:deep(.el-table td.el-table__cell) {
+  padding: 1px 0;
+}
+
+:deep(.el-table th .cell),
+:deep(.el-table td .cell) {
+  line-height: 18px;
 }
 </style>

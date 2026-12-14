@@ -72,7 +72,8 @@ const SEAL_BY_HP = {
 
 const LOGIN_BG_BY_HP = {
   szhn: 'bg-login-szhn.jpg',
-  chrmyy: 'bg-login.jpg'
+  chrmyy: 'bg-login.jpg',
+  lg: 'bg-login-lr.png'
 };
 
 function resolveHomeHp(env) {
