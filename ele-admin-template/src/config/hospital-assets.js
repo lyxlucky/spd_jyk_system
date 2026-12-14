@@ -44,7 +44,8 @@ const ENV_HP_MAP = {
   fszxy: 'fszxy',
   szssww: 'szss',
   szssnw: 'szss',
-  yzrmnw: 'yzrm'
+  yzrmnw: 'yzrm',
+  yzrmww: 'yzrm'
 };
 
 const LOGO_BY_HP = {

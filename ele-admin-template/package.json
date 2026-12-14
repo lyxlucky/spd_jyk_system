@@ -48,6 +48,7 @@
     "build:szssww": "vue-cli-service build --mode szssww",
     "build:szssnw": "vue-cli-service build --mode szssnw",
     "build:yzrmnw": "vue-cli-service build --mode yzrmnw",
+    "build:yzrmww": "vue-cli-service build --mode yzrmww",
     "lint": "vue-cli-service lint",
     "clean:lib": "rimraf node_modules"
   },

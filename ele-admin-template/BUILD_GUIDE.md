@@ -101,6 +101,7 @@ npm run build:szssnw  # 深汕内网
 #### 永州市第三人民医院环境
 ```bash
 npm run build:yzrmnw  # 永州市第三人民医院内网
+npm run build:yzrmww  # 永州市第三人民医院外网
 ```
 
 ## 环境配置说明

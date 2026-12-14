@@ -220,7 +220,12 @@ const envConfig = {
     target: 'http://192.168.102.84:17701/',
     publicPath: '/jyknw/',
     outputDir: 'jyknw'
-  }
+  },
+  yzrmww: {
+    target: 'http://222.243.207.110:17701/',
+    publicPath: '/jyk/',
+    outputDir: 'jyk'
+  },
 }
 
 const currentEnv = process.env.VUE_APP_ENV || 'local';
