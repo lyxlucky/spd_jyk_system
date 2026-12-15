@@ -59,6 +59,7 @@
           <el-option label="全部" value="" />
           <el-option label="通州院区" value="1" />
           <el-option label="西直门院区" value="2" />
+          <el-option v-if="isBdrm" label="雄安院区" value="3" />
         </el-select>
       </el-form-item>
       <el-form-item label="入库时间">
@@ -106,12 +107,14 @@
 </template>
 
 <script>
+import { HOME_HP } from '@/config/setting';
 import { utils, writeFile } from 'xlsx';
 import { GetGoodsVarReceiptDetailList } from '@/api/Inventory/Goodsshelves';
 
 function formatHospital(row) {
   if (row.STORAGE_ID == 1 || row.STORAGE_ID === '1') return '通州院区';
   if (row.STORAGE_ID == 2 || row.STORAGE_ID === '2') return '西直门院区';
+  if (HOME_HP === 'bdrm' && Number(row.STORAGE_ID) === 3) return '雄安院区';
   return '未知';
 }
 
@@ -144,6 +147,7 @@ export default {
   },
   data() {
     return {
+      isBdrm: HOME_HP === 'bdrm',
       innerVisible: false,
       where: this.emptyWhere(),
       columns: [
