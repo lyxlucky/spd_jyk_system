@@ -146,8 +146,9 @@
         );
       },
       formatStorageType(value) {
-        if (value == 0) return '普通入库';
-        if (value == 1) return '盘盈入库';
+        if (value == 0 || value === '0') return '普通入库';
+        if (value == 1 || value === '1') return '盘盈入库';
+        if (value == -1 || value === '-1') return '多种';
         return '未知';
       }
     }

@@ -52,6 +52,8 @@ export function buildThirdStockInfoRequest(data = {}, token = '') {
         enable: where.enable || '',
         excludeNegativeStock: where.excludeNegativeStock === true,
         stockZero: where.stockZero || '',
+        // 2=散货申领，3=定数包/扫码，all=全部；空则后端不过滤
+        stockMaterialType: where.stockMaterialType || '',
         statStartTime: where.statStartTime || '',
         operationChargingStartTime: where.operationChargingStartTime || '',
         operationChargingEndTime: where.operationChargingEndTime || '',
@@ -133,6 +135,7 @@ export async function getThirdStockInfoFlow(data) {
     requestData.consumer = data.where?.consumer;
     requestData.patientNumber = data.where?.patientNumber;
     requestData.hospitalizationNumber = data.where?.hospitalizationNumber;
+    requestData.stockMaterialType = data.where?.stockMaterialType || '';
     requestData.page = parseInt(data.page) || 1;
     requestData.size = parseInt(data.limit) || 10;
 
