@@ -1,4 +1,5 @@
 <template>
+  <!-- 顶部面包屑导航（主页 / 所属目录 / 当前页面） -->
   <ele-pro-layout
     ref="proLayout"
     :menus="menus"
@@ -7,6 +8,7 @@
     :side-nav-collapse="theme.sideNavCollapse"
     :body-fullscreen="theme.bodyFullscreen"
     :show-tabs="theme.showTabs"
+    :show-breadcrumb="true"
     :show-footer="theme.showFooter"
     :head-style="theme.headStyle"
     :side-style="theme.sideStyle"
@@ -725,6 +727,24 @@
   /* 顶栏接缝不发白 */
   .ele-admin-header-nav {
     overflow: hidden;
+  }
+
+  /*
+   * 顶栏横向菜单的滚动条在深色顶栏上会露出一条白线，
+   * 极端缩放时尤其明显；这里隐藏视觉滚动条，保留滚轮滚动。
+   */
+  .ele-admin-header-nav > .el-scrollbar > .el-scrollbar__bar.is-horizontal {
+    display: none !important;
+  }
+  .ele-admin-header-nav > .el-scrollbar > .el-scrollbar__wrap {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      width: 0 !important;
+      height: 0 !important;
+      display: none !important;
+    }
   }
 
   /* 去掉页签栏小房子 */
