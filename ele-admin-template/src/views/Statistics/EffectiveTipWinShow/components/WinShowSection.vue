@@ -1,6 +1,6 @@
 <template>
   <div class="win-show-section">
-    <div v-if="!inlineToolbar" class="section-head">
+    <div v-if="!useTableToolbar" class="section-head">
       <slot name="toolbar-left" />
       <el-button
         v-if="showExportBtn"
@@ -14,8 +14,8 @@
         导出
       </el-button>
     </div>
-    <h5 v-if="title && !inlineToolbar" class="section-title">{{ title }}</h5>
-    <slot name="filters" />
+    <h5 v-if="title && !useTableToolbar" class="section-title">{{ title }}</h5>
+    <slot v-if="!compactToolbar" name="filters" />
     <ele-pro-table
       ref="table"
       :height="height"
@@ -28,9 +28,11 @@
       v-bind="tableProps"
       @sort-change="onSortChange"
     >
-      <template v-if="inlineToolbar" #toolbar>
+      <template v-if="useTableToolbar" #toolbar>
         <div class="section-toolbar">
           <h5 v-if="title" class="section-toolbar-title">{{ title }}</h5>
+          <slot v-if="compactToolbar" name="toolbar-left" />
+          <slot v-if="compactToolbar" name="filters" />
           <el-button
             v-if="showExportBtn"
             class="section-toolbar-export"
@@ -43,7 +45,7 @@
           >
             导出
           </el-button>
-          <slot name="toolbar-left" />
+          <slot v-if="!compactToolbar" name="toolbar-left" />
         </div>
       </template>
       <template v-for="(_, slotName) in $scopedSlots" #[slotName]="scope">
@@ -61,6 +63,7 @@ export default {
   props: {
     title: { type: String, default: '' },
     inlineToolbar: { type: Boolean, default: false },
+    compactToolbar: { type: Boolean, default: false },
     cacheKey: { type: String, required: true },
     columns: { type: Array, required: true },
     datasource: { type: Function, required: true },
@@ -79,6 +82,9 @@ export default {
     };
   },
   computed: {
+    useTableToolbar() {
+      return this.inlineToolbar || this.compactToolbar;
+    },
     showExportBtn() {
       if (!this.exportPermission) return false;
       return hasExportPermission(this.exportPermission);
