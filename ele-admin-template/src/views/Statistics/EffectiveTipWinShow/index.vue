@@ -15,6 +15,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="blsj"
+      :compact-toolbar="compactToolbar"
       title="近三天不良事件上报提醒"
       cache-key="EffectiveTipWinShowBlsj"
       :columns="blsjColumns"
@@ -32,6 +33,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="bhjh"
+      :compact-toolbar="compactToolbar"
       title="备货计划30天内未完全收货合同（近15天）过期"
       cache-key="EffectiveTipWinShowBhjh"
       :columns="bhjhColumns"
@@ -57,6 +59,7 @@
     <!-- 3 -->
     <win-show-section
       ref="kcxq"
+      :compact-toolbar="compactToolbar"
       title="库存效期（近6个月）"
       inline-toolbar
       cache-key="EffectiveTipWinShowKcxq"
@@ -156,6 +159,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="kcht"
+      :compact-toolbar="compactToolbar"
       title="库存合同过期（近3天）"
       cache-key="EffectiveTipWinShowKcht"
       :columns="invColsContract"
@@ -209,6 +213,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="zcz"
+      :compact-toolbar="compactToolbar"
       title="注册证过期近1月"
       cache-key="EffectiveTipWinShowZcz"
       :columns="prodAuthColumns"
@@ -236,6 +241,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="gysht"
+      :compact-toolbar="compactToolbar"
       title="供应商合同过期（近1个月）"
       cache-key="EffectiveTipWinShowGysht"
       :columns="contractAuthColumns"
@@ -281,6 +287,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="gysmx"
+      :compact-toolbar="compactToolbar"
       :title="'供应商合同明细过期（' + gysmxDayLabel + '）'"
       cache-key="EffectiveTipWinShowGysmx"
       :columns="contractVarColumns"
@@ -294,7 +301,10 @@
       @sort-change="() => onSectionSort('gysmx')"
     >
       <template #filters>
-        <div style="margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <div
+          class="contract-detail-filters"
+          :class="{ 'contract-detail-filters--separate': !compactToolbar }"
+        >
           <span>开始日期</span>
           <el-date-picker
             v-model="gysmxRangeStart"
@@ -333,6 +343,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="gyszz"
+      :compact-toolbar="compactToolbar"
       title="供应商资质过期（近1个月）"
       cache-key="EffectiveTipWinShowGyszz"
       :columns="supplierAuthColumns"
@@ -385,6 +396,7 @@
     <win-show-section
       v-if="!onlyStockExpiry"
       ref="pztj"
+      :compact-toolbar="compactToolbar"
       title="品种调价信息"
       cache-key="EffectiveTipWinShowPztj"
       :columns="tjVarColumns"
@@ -463,6 +475,7 @@ export default {
     onlyStockExpiry: { type: Boolean, default: false },
     /** 弹窗/嵌入场景，压缩表格高度 */
     embedded: { type: Boolean, default: false },
+    compactToolbar: { type: Boolean, default: false },
     /** 嵌入时启用 fszxy 系检索条 */
     enableStockFilters: { type: Boolean, default: false },
     departmentStockCode: { type: String, default: null }
@@ -1548,6 +1561,15 @@ export default {
 </script>
 
 <style scoped>
+.contract-detail-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.contract-detail-filters--separate {
+  margin-bottom: 8px;
+}
 .effective-tip-win-show ::v-deep .text-expired,
 .text-expired {
   color: red;
