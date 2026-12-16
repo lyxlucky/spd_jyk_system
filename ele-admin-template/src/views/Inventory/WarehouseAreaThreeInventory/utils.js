@@ -1,3 +1,5 @@
+import { isStzlOrChrmyyHospital } from '@/utils/stzl-area-three-stock';
+
 export const STOCK_STATUS_OPTIONS = [
   { label: '全部', value: '' },
   { label: '大于等于0', value: 'HAS' },
@@ -80,25 +82,46 @@ export const MATERIAL_EXPORT_HEADERS = [
   '最近业务时间'
 ];
 
-export const WAREHOUSE_EXPORT_HEADERS = [
-  '序号',
-  '库房/库区编码',
-  '库房/库区名称',
-  '品种编码',
-  '计费编码',
-  '品种名称',
-  '规格型号',
-  '生产企业',
-  '单位',
-  '库存数量',
-  '入库数量',
-  '出库数量',
-  '手动增减数量',
-  '实际扣费数量',
-  '预扣数量',
-  '涉及SPD科室数',
-  '最近使用时间'
-];
+export const WAREHOUSE_EXPORT_HEADERS = isStzlOrChrmyyHospital()
+  ? [
+      '序号',
+      '库房/库区编码',
+      '库房/库区名称',
+      '品种编码',
+      '计费编码',
+      '品种名称',
+      '规格型号',
+      '生产企业',
+      '单位',
+      '库存数量',
+      '入库数量',
+      '出库数量',
+      '实际扣费数量',
+      '计费数量',
+      '退费数量',
+      '预扣数量',
+      '涉及SPD科室数',
+      '最近使用时间'
+    ]
+  : [
+      '序号',
+      '库房/库区编码',
+      '库房/库区名称',
+      '品种编码',
+      '计费编码',
+      '品种名称',
+      '规格型号',
+      '生产企业',
+      '单位',
+      '库存数量',
+      '入库数量',
+      '出库数量',
+      '手动增减数量',
+      '实际扣费数量',
+      '预扣数量',
+      '涉及SPD科室数',
+      '最近使用时间'
+    ];
 
 export const DEPT_EXPORT_HEADERS = [
   '序号',
@@ -115,26 +138,48 @@ export const DEPT_EXPORT_HEADERS = [
   '最近使用时间'
 ];
 
-export const DEPT_MATERIAL_EXPORT_HEADERS = [
-  '序号',
-  '库房/库区编码',
-  '库房/库区名称',
-  'SPD科室编码',
-  'SPD科室名称',
-  '品种编码',
-  '计费编码',
-  '品种名称',
-  '规格型号',
-  '生产企业',
-  '单位',
-  '库存数量',
-  '入库数量',
-  '出库数量',
-  '手动增减数量',
-  '实际扣费数量',
-  '预扣数量',
-  '最近使用时间'
-];
+export const DEPT_MATERIAL_EXPORT_HEADERS = isStzlOrChrmyyHospital()
+  ? [
+      '序号',
+      '库房/库区编码',
+      '库房/库区名称',
+      'SPD科室编码',
+      'SPD科室名称',
+      '品种编码',
+      '计费编码',
+      '品种名称',
+      '规格型号',
+      '生产企业',
+      '单位',
+      '库存数量',
+      '入库数量',
+      '出库数量',
+      '实际扣费数量',
+      '计费数量',
+      '退费数量',
+      '预扣数量',
+      '最近使用时间'
+    ]
+  : [
+      '序号',
+      '库房/库区编码',
+      '库房/库区名称',
+      'SPD科室编码',
+      'SPD科室名称',
+      '品种编码',
+      '计费编码',
+      '品种名称',
+      '规格型号',
+      '生产企业',
+      '单位',
+      '库存数量',
+      '入库数量',
+      '出库数量',
+      '手动增减数量',
+      '实际扣费数量',
+      '预扣数量',
+      '最近使用时间'
+    ];
 
 export const MATERIAL_DETAIL_EXPORT_HEADERS = [
   '序号',
@@ -188,6 +233,28 @@ export function materialRowToExportArray(row, index) {
 
 // 库房/库区汇总导出行转换。
 export function warehouseRowToExportArray(row, index) {
+  if (isStzlOrChrmyyHospital()) {
+    return [
+      index + 1,
+      row.AREA_CODE,
+      row.AREA_NAME,
+      row.VARIETIE_CODE_NEW,
+      row.CHARGE_CODE,
+      row.VARIETIE_NAME,
+      row.SPECIFICATION_OR_TYPE,
+      row.MANUFACTURING_ENT_NAME,
+      row.UNIT,
+      row.STOCK_QTY,
+      row.IN_QTY,
+      row.OUT_QTY,
+      row.REAL_DEDUCT_QTY,
+      row.CHARGE_QTY,
+      row.RETURN_QTY,
+      row.PRE_DEDUCT_QTY,
+      row.SPD_DEPT_COUNT,
+      fmtDateTime(row.LAST_OPERATE_TIME)
+    ];
+  }
   return [
     index + 1,
     row.AREA_CODE,
@@ -229,6 +296,29 @@ export function deptRowToExportArray(row, index) {
 
 // 科室耗材汇总导出行转换。
 export function deptMaterialRowToExportArray(row, index) {
+  if (isStzlOrChrmyyHospital()) {
+    return [
+      index + 1,
+      row.AREA_CODE,
+      row.AREA_NAME,
+      row.DEPT_TWO_CODE,
+      row.DEPT_TWO_NAME,
+      row.VARIETIE_CODE_NEW,
+      row.CHARGE_CODE,
+      row.VARIETIE_NAME,
+      row.SPECIFICATION_OR_TYPE,
+      row.MANUFACTURING_ENT_NAME,
+      row.UNIT,
+      row.STOCK_QTY,
+      row.IN_QTY,
+      row.OUT_QTY,
+      row.REAL_DEDUCT_QTY,
+      row.CHARGE_QTY,
+      row.RETURN_QTY,
+      row.PRE_DEDUCT_QTY,
+      fmtDateTime(row.LAST_OPERATE_TIME)
+    ];
+  }
   return [
     index + 1,
     row.AREA_CODE,

@@ -13,3 +13,8 @@ export function isStzlHospital() {
 export function isShantouHospital() {
   return SHANTOU_HOSPITALS.includes(HOME_HP);
 }
+
+/** 肿瘤 / 澄海：三级库按业务类型展示入库/计费/退费 */
+export function isStzlOrChrmyyHospital() {
+  return HOME_HP === 'stzl' || HOME_HP === 'chrmyy';
+}

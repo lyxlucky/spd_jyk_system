@@ -6,6 +6,7 @@
   fmtQty,
   stockDeductTypeName
 } from './utils';
+import { isStzlOrChrmyyHospital } from '@/utils/stzl-area-three-stock';
 
 function cellValue(row, column, value, prop) {
   if (value !== undefined) return value;
@@ -20,6 +21,29 @@ const qtyFormatter = (prop) => (row, column, value) =>
 const timeFormatter = (prop) => (row, column, value) =>
   fmtDateTime(cellValue(row, column, value, prop));
 
+function qtyColumnsForSummary() {
+  if (isStzlOrChrmyyHospital()) {
+    // 库存=入库−出库；实际扣费=计费−退费（出库与实际扣费同口径）
+    return [
+      { prop: 'STOCK_QTY', label: '库存数量', width: 100, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
+      { prop: 'IN_QTY', label: '入库数量', width: 100, align: 'right', formatter: qtyFormatter('IN_QTY') },
+      { prop: 'OUT_QTY', label: '出库数量', width: 100, align: 'right', formatter: qtyFormatter('OUT_QTY') },
+      { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 120, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
+      { prop: 'CHARGE_QTY', label: '计费数量', width: 100, align: 'right', formatter: qtyFormatter('CHARGE_QTY') },
+      { prop: 'RETURN_QTY', label: '退费数量', width: 100, align: 'right', formatter: qtyFormatter('RETURN_QTY') },
+      { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 100, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') }
+    ];
+  }
+  return [
+    { prop: 'STOCK_QTY', label: '库存数量', width: 100, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
+    { prop: 'IN_QTY', label: '入库数量', width: 100, align: 'right', formatter: qtyFormatter('IN_QTY') },
+    { prop: 'OUT_QTY', label: '出库数量', width: 100, align: 'right', formatter: qtyFormatter('OUT_QTY') },
+    { prop: 'MANUAL_ADJUST_QTY', label: '手动增减数量', width: 115, align: 'right', formatter: qtyFormatter('MANUAL_ADJUST_QTY') },
+    { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 120, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
+    { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 100, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') }
+  ];
+}
+
 // 库房/库区耗材汇总表格列（龙岗盘点版：隐藏库房/库区编码、名称、类型）。
 export function getWarehouseMaterialColumns() {
   return [
@@ -30,12 +54,7 @@ export function getWarehouseMaterialColumns() {
     { prop: 'SPECIFICATION_OR_TYPE', label: '规格型号', width: 200, align: 'center', showOverflowTooltip: true },
     { prop: 'MANUFACTURING_ENT_NAME', label: '生产企业', width: 220, align: 'center', showOverflowTooltip: true },
     { prop: 'UNIT', label: '单位', width: 70, align: 'center', showOverflowTooltip: true },
-    { prop: 'STOCK_QTY', label: '库存数量', width: 100, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
-    { prop: 'IN_QTY', label: '入库数量', width: 100, align: 'right', formatter: qtyFormatter('IN_QTY') },
-    { prop: 'OUT_QTY', label: '出库数量', width: 100, align: 'right', formatter: qtyFormatter('OUT_QTY') },
-    { prop: 'MANUAL_ADJUST_QTY', label: '手动增减数量', width: 115, align: 'right', formatter: qtyFormatter('MANUAL_ADJUST_QTY') },
-    { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 120, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
-    { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 100, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') },
+    ...qtyColumnsForSummary(),
     { prop: 'SPD_DEPT_COUNT', label: '涉及SPD科室数', width: 120, align: 'right' },
     { prop: 'LAST_OPERATE_TIME', label: '最近使用时间', width: 165, align: 'center', formatter: timeFormatter('LAST_OPERATE_TIME') },
     { columnKey: 'warehouseAction', label: '操作', width: 130, minWidth: 130, align: 'center', fixed: 'right', slot: 'warehouseAction', className: 'action-col' }
@@ -108,12 +127,7 @@ export function getDeptMaterialColumns() {
     { prop: 'SPECIFICATION_OR_TYPE', label: '规格型号', width: 220, align: 'center', showOverflowTooltip: true },
     { prop: 'MANUFACTURING_ENT_NAME', label: '生产企业', width: 240, align: 'center', showOverflowTooltip: true },
     { prop: 'UNIT', label: '单位', width: 80, align: 'center', showOverflowTooltip: true },
-    { prop: 'STOCK_QTY', label: '库存数量', width: 110, align: 'right', formatter: qtyFormatter('STOCK_QTY') },
-    { prop: 'IN_QTY', label: '入库数量', width: 110, align: 'right', formatter: qtyFormatter('IN_QTY') },
-    { prop: 'OUT_QTY', label: '出库数量', width: 110, align: 'right', formatter: qtyFormatter('OUT_QTY') },
-    { prop: 'MANUAL_ADJUST_QTY', label: '手动增减数量', width: 120, align: 'right', formatter: qtyFormatter('MANUAL_ADJUST_QTY') },
-    { prop: 'REAL_DEDUCT_QTY', label: '实际扣费数量', width: 130, align: 'right', formatter: qtyFormatter('REAL_DEDUCT_QTY') },
-    { prop: 'PRE_DEDUCT_QTY', label: '预扣数量', width: 110, align: 'right', formatter: qtyFormatter('PRE_DEDUCT_QTY') },
+    ...qtyColumnsForSummary(),
     { prop: 'LAST_OPERATE_TIME', label: '最近使用时间', width: 170, align: 'center', formatter: timeFormatter('LAST_OPERATE_TIME') },
     { columnKey: 'deptMaterialAction', label: '操作', width: 90, align: 'center', fixed: 'right', slot: 'deptMaterialAction', className: 'action-col' }
   ];

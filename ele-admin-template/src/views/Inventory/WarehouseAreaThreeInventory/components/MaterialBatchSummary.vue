@@ -60,7 +60,38 @@
           align="right"
           :formatter="formatQuantity"
         />
+        <template v-if="showBizQty">
+          <vxe-column
+            field="REAL_DEDUCT_QTY"
+            title="出库量"
+            min-width="95"
+            align="right"
+            :formatter="formatQuantity"
+          />
+          <vxe-column
+            field="REAL_DEDUCT_QTY"
+            title="实际扣费量"
+            min-width="110"
+            align="right"
+            :formatter="formatQuantity"
+          />
+          <vxe-column
+            field="CHARGE_QTY"
+            title="计费量"
+            min-width="95"
+            align="right"
+            :formatter="formatQuantity"
+          />
+          <vxe-column
+            field="RETURN_QTY"
+            title="退费量"
+            min-width="95"
+            align="right"
+            :formatter="formatQuantity"
+          />
+        </template>
         <vxe-column
+          v-else
           field="REAL_DEDUCT_QTY"
           title="实际计费量"
           min-width="110"
@@ -108,7 +139,10 @@
 
 <script>
   import { getMaterialBatchSummary } from '@/api/Inventory/WarehouseAreaThreeInventory';
-  import { isShantouHospital } from '@/utils/stzl-area-three-stock';
+  import {
+    isShantouHospital,
+    isStzlOrChrmyyHospital
+  } from '@/utils/stzl-area-three-stock';
   import { fmtQty } from '../utils';
 
   export default {
@@ -128,7 +162,8 @@
         error: '',
         requestId: 0,
         // 汕头院区直接展示结余数，避免「待确认」误解
-        showPendingConfirm: !isShantouHospital()
+        showPendingConfirm: !isShantouHospital(),
+        showBizQty: isStzlOrChrmyyHospital()
       };
     },
     computed: {
