@@ -79,6 +79,8 @@ const LOGIN_BG_BY_HP = {
 
 /** 市二各院区共用 se2，登录背景按部署环境区分 */
 const LOGIN_BG_BY_ENV = {
+  sebb: 'bg-login-sebb.png',
+  sebbww: 'bg-login-sebb.png',
   selh: 'bg-login-selh.jpg',
   selhww: 'bg-login-selh.jpg',
   sedp: 'bg-login-sedp.jpg',
