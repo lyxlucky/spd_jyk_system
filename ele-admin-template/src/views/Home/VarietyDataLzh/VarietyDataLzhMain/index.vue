@@ -1293,6 +1293,10 @@ export default {
           '最小包装单位',
           '招采管理子系统采购单位换算系数'
         ];
+        const includeJcStartTime = res.includeJcStartTime === true;
+        if (includeJcStartTime) {
+          header.push('集采开始时间');
+        }
         const yn = (v) => (v == null ? '否' : String(v).replace('1', '是').replace('0', '否'));
         const storageMap = {
           '0': '常温',
@@ -1369,7 +1373,8 @@ export default {
           r.IMPORT_DUAL_VAR_NAME,
           r.MIN_PACKAGE_COUNT,
           r.MIN_PACKAGE_UNIT,
-          r.PURCHASE_UNIT_COEFFICIENT
+          r.PURCHASE_UNIT_COEFFICIENT,
+          ...(includeJcStartTime ? [r.JC_START_TIME ?? ''] : [])
         ]);
         const sheet = utils.aoa_to_sheet([header, ...body]);
         writeFile(
@@ -2210,6 +2215,9 @@ export default {
         const exportColumns = this.tableColumns.filter(
           (col) => col.prop && col.type !== 'selection' && col.type !== 'index'
         );
+        if (res.includeJcStartTime === true) {
+          exportColumns.push({ prop: 'JC_START_TIME', label: '集采开始时间' });
+        }
         const header = exportColumns.map((col) => col.label);
         const body = rows.map((row) =>
           exportColumns.map((col) => {
