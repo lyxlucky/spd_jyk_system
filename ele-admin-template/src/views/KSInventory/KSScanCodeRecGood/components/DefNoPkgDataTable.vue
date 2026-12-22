@@ -1,13 +1,10 @@
 <template>
   <div class="ks-scan-def-pkg-table">
-    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
-      <DefNoPkgDataSearch @search="reload" />
-    </div>
     <div class="spd-panel spd-table-panel">
       <div class="spd-table-panel__wrap">
         <ele-pro-table
+          :key="tableKey"
           ref="table"
-          v-if="IsRefDefNoPkgDataTable==false"
           class="data-table"
           size="mini"
           border
@@ -16,84 +13,29 @@
           :header-overflow-hidden="false"
           :height="tableHeight"
           highlight-current-row
-          :rowClickChecked="true"
-          :pageSize="pageSize"
-          :pageSizes="pageSizes"
-          :pagerCount="pagerCount"
+          :page-size="20"
+          :pager-count="5"
           layout="total, prev, pager, next"
           :columns="columns"
+          :where="query"
           :datasource="datasource"
-          :selection.sync="selection"
-          cache-key="KSScanCodeRecGoodDefPkgTable"
+          :cache-key="cacheKey"
         >
-          <template v-slot:KC_COUNT="{ row }">
-            <el-tag size="mini" v-if="row.KC_DEF_NO_PKG_CODE == null" type="info">未收货</el-tag>
-            <el-tag size="mini" v-else-if="row.KC_COUNT>0" type="success">在库</el-tag>
-            <el-tag size="mini" v-if="row.KC_DEF_NO_PKG_CODE != null && row.KC_COUNT<=0" type="info">已消耗</el-tag>
+          <template v-slot:stockStatus="{ row }">
+            <el-tag
+              size="mini"
+              :type="row.StockStatus === '1' ? 'success' : row.StockStatus === 'pending' ? 'warning' : 'info'"
+            >
+              {{ statusLabels[row.StockStatus] || statusLabels.pending }}
+            </el-tag>
           </template>
-
-          <!-- 表头工具栏 -->
-          <!-- <template v-slot:toolbar>
-        <DefNoPkgDataSearch @search="reload" />
-      </template> -->
-
-        </ele-pro-table>
-
-        <ele-pro-table
-          ref="table2"
-          v-else
-          class="data-table"
-          size="mini"
-          border
-          stripe
-          :toolbar="false"
-          :header-overflow-hidden="false"
-          :height="tableHeight"
-          highlight-current-row
-          :rowClickChecked="true"
-          :pageSize="pageSize"
-          :pageSizes="pageSizes"
-          :pagerCount="pagerCount"
-          layout="total, prev, pager, next"
-          :columns="columns"
-          :datasource="datasource2"
-          :selection.sync="selection"
-          cache-key="KSScanCodeRecGoodDefPkgDetailTable"
-        >
-          <template v-slot:KC_COUNT="{ row }">
-            <el-tag size="mini" v-if="row.KC_DEF_NO_PKG_CODE == null" type="info">未收货</el-tag>
-            <el-tag size="mini" v-if="row.KC_COUNT>0" type="success">在库</el-tag>
-            <!-- <el-tag v-else type="info">已消耗</el-tag> -->
-            <el-tag size="mini" v-if="row.KC_DEF_NO_PKG_CODE != null && row.KC_COUNT<=0" type="info">已消耗</el-tag>
-          </template>
-          <!-- 表头工具栏 -->
-          <!-- <template v-slot:toolbar>
-        <DefNoPkgDataSearch @search="reload" />
-      </template> -->
-
         </ele-pro-table>
       </div>
     </div>
-
-    <!-- 表头工具栏 -->
-    <!-- 右表头 -->
-    <!-- <template v-slot:toolkit>
-        <el-button size="small" type="danger" icon="el-icon-delete" class="ele-btn-icon" @click="removebatch">
-          删除
-        </el-button>
-      </template> -->
-    <!-- 左表头 -->
-    <!-- <template v-slot:toolbar>
-        <ApplyTempDataSearch @search="reload" :ApplyTempTableDataSearch='ApplyTempTableDataSearch' :selection="selection" @showEditReoad="showEditReoad" />
-      </template> -->
-
-    <!-- 操作列 -->
-
   </div>
 </template>
 
 <script>
-import DefNoPkgDataSearch from './DefNoPkgDataSearch.vue';
 import {
   GetDistributeDefDetailNum,
   GetDistributeDefDetail
@@ -104,23 +46,20 @@ export default {
   name: 'DefNoPkgDataTable',
   mixins: [paneTableHeight],
   props: {
-    ReplenishGoodData: { default: null },
-    DefNoPkgDataData: { default: null },
-    hideSearch: { type: Boolean, default: false }
-  },
-  components: {
-    DefNoPkgDataSearch
+    replenishOrder: { type: Object, required: true },
+    variety: { type: Object, default: null },
+    inventoryState: { type: String, required: true }
   },
   data() {
     return {
+      statusLabels: {
+        '1': '在库',
+        '0': '已消耗',
+        empty: '无剩余库存',
+        unreceived: '未收货',
+        pending: '库存待核实'
+      },
       columns: [
-        // {
-        //   columnKey: 'selection',
-        //   type: 'selection',
-        //   width: 45,
-        //   align: 'center',
-        //   fixed: 'left'
-        // },
         {
           label: '序',
           columnKey: 'index',
@@ -130,24 +69,11 @@ export default {
           showOverflowTooltip: true,
           fixed: 'left'
         },
-        // {
-        //   columnKey: 'action',
-        //   label: '操作',
-        //   width: 80,
-        //   align: 'center',
-        //   resizable: false,
-        //   slot: 'action',
-        //   showOverflowTooltip: true,
-        //   fixed: 'left'
-        // },
         {
-          // prop: 'KC_COUNT',
-          slot: 'KC_COUNT',
+          slot: 'stockStatus',
           label: '库存状态',
-
           align: 'center',
-          showOverflowTooltip: true,
-          width: 72
+          width: 102
         },
         {
           prop: 'BATCH_VALIDITY_PERIOD',
@@ -185,135 +111,54 @@ export default {
           minWidth: 140
         }
       ],
-      toolbar: false,
-      pageSize: 20,
-      pagerCount: 5,
-      pageSizes: [20, 50, 100],
-      // 表格选中数据
-      selection: [],
-      // 当前编辑数据
-      current: null,
-      // 是否显示编辑弹窗
-      showEdit: false,
-      // 是否显示导入弹窗
-      showImport: false,
-      // datasource: [],
-      data: [],
-      IsRefDefNoPkgDataTable: false
+      tableKey: 0,
+      requestId: 0
     };
   },
-  methods: {
-    /* 表格数据源 */
-    datasource({ page, limit, where, order }) {
-      let data = GetDistributeDefDetailNum({ page, limit, where, order }).then(
-        (res) => {
-          var tData = {
-            count: res.total,
-            list: res.result
-          };
-          return tData;
-        }
-      );
-      return data;
-    },
-    datasource2({ page, limit, where, order }) {
-      var where2 = {
-        page: page,
-        limit: limit,
-        state: where.State,
-        dept_two_var_distribute_dtl_id: this.DefNoPkgDataData.ID,
-        Varietie_Code: this.DefNoPkgDataData.Varietie_Code
-      };
-      let data = GetDistributeDefDetail({
-        page,
-        limit,
-        where: where2,
-        order
-      }).then((res) => {
-        var tData = {
-          count: res.total,
-          list: res.result
-        };
-        return tData;
-      });
-      return data;
-    },
-    /* 刷新表格 */
-    reload(where) {
-      // console.log(this.ReplenishGoodData);
-      // console.log(this.$store.state.user.info);
-      if (this.IsRefDefNoPkgDataTable && this.$refs.table2) {
-        this.$refs.table2.reload({ page: 1, where: where });
-      } else if (this.$refs.table) {
-        const reloadWhere = {
-          stock_out_distribute_number:
-            this.ReplenishGoodData?.stock_out_distribute_number,
-          ...where
-        };
-        this.$refs.table.reload({ page: 1, where: reloadWhere });
-      }
-    }
-  },
   computed: {
-    ApplyTempTableDataSearch() {
-      return this.ReplenishGoodData;
+    query() {
+      return {
+        state: this.inventoryState,
+        stock_out_distribute_number: this.replenishOrder.stock_out_distribute_number,
+        dept_two_var_distribute_dtl_id: this.variety?.ID,
+        Varietie_Code: this.variety?.Varietie_Code
+      };
     },
-    DefNoPkgDataDataSearch() {
-      return this.DefNoPkgDataData;
+    cacheKey() {
+      return this.variety
+        ? 'KSScanCodeRecGoodDefPkgDetailTable'
+        : 'KSScanCodeRecGoodDefPkgTable';
     }
   },
   watch: {
-    ApplyTempTableDataSearch() {
-      this.IsRefDefNoPkgDataTable =
-        this.ReplenishGoodData.IsRefDefNoPkgDataTable;
-
-      // console.log(this.ReplenishGoodData);
-      // console.log(this.IsRefDefNoPkgDataTable);
-
-      var where = {
-        stock_out_distribute_number:
-          this.ReplenishGoodData.stock_out_distribute_number
-      };
-      if (this.IsRefDefNoPkgDataTable == false) {
-        this.$refs.table.reload({ page: 1, where: where });
+    query() {
+      // 查询条件变化时从第一页加载，清掉上一组明细。
+      this.tableKey += 1;
+    }
+  },
+  methods: {
+    async datasource({ page, limit, where }) {
+      const requestId = ++this.requestId;
+      if (!where.stock_out_distribute_number) {
+        return { count: 0, list: [] };
       }
-    },
-    DefNoPkgDataDataSearch() {
-      this.IsRefDefNoPkgDataTable =
-        this.DefNoPkgDataData.IsRefDefNoPkgDataTable;
-      var where2 = {
-        page: 1,
-        limit: this.pageSize,
-        dept_two_var_distribute_dtl_id: this.DefNoPkgDataData.ID,
-        Varietie_Code: this.DefNoPkgDataData.Varietie_Code
-      };
 
-      // console.log(this.ReplenishGoodData);
-      // console.log(this.IsRefDefNoPkgDataTable);
-      if (this.IsRefDefNoPkgDataTable == true) {
-        this.$refs.table2.reload({ page: 1, where: where2 });
+      const fetchDetails = where.dept_two_var_distribute_dtl_id
+        ? GetDistributeDefDetail
+        : GetDistributeDefDetailNum;
+      try {
+        const res = await fetchDetails({ page, limit, where });
+        if (requestId === this.requestId) {
+          return { count: res.total, list: res.result };
+        }
+      } catch (error) {
+        if (requestId === this.requestId) throw error;
       }
-      // var tData = [];
-      // var where = {
-      //   page: 1,
-      //   limit: this.pageSize,
-      //   dept_two_var_distribute_dtl_id: this.DefNoPkgDataData.ID
-      // };
-      // let data = GetDistributeDefDetail({ where: where }).then((res) => {
-      //   tData = {
-      //     count: res.total,
-      //     list: res.result
-      //   };
-      //   console.log(tData.list);
-      //   this.$refs.table.setData(tData.list);
-      //   return tData;
-      // });
     }
   },
   created() {
     localStorage.setItem('KSScanCodeRecGoodDefPkgTableSize', JSON.stringify('mini'));
     localStorage.setItem('KSScanCodeRecGoodDefPkgDetailTableSize', JSON.stringify('mini'));
-    // this.getdatasource();
   }
 };
 </script>
@@ -327,10 +172,6 @@ export default {
   min-height: 0;
   height: 100%;
   overflow: hidden;
-}
-
-.ks-scan-def-pkg-table >>> .spd-panel--search {
-  flex: none;
 }
 
 .ks-scan-def-pkg-table >>> .spd-table-panel {

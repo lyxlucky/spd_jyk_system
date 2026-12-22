@@ -35,6 +35,7 @@ export async function GetDistributeDefDetailNum(data) {
     data2.page = data.page;
     data2.size = data.limit;
     data2.stock_out_distribute_number = data.where.stock_out_distribute_number ? data.where.stock_out_distribute_number : '';
+    data2.state = data.where.state || '';
     data2.Token = sessionStorage.getItem(TOKEN_STORE_NAME);
 
     const res = await request.get('/PickDistributionmgmt/GetDistributeDefDetailNumJYK', {
@@ -49,8 +50,8 @@ export async function GetDistributeDefDetailNum(data) {
 
 export async function GetDistributeDefDetail(data) {
     var data2 = {};
-    data2.page = data.where.page;
-    data2.size = data.where.limit;
+    data2.page = data.page;
+    data2.size = data.limit;
     data2.dept_two_var_distribute_dtl_id = data.where.dept_two_var_distribute_dtl_id ? data.where.dept_two_var_distribute_dtl_id : '';
     data2.Varietie_Code = data.where.Varietie_Code ? data.where.Varietie_Code : '';
     data2.state = data.where.state ? data.where.state : '';

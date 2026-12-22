@@ -166,7 +166,6 @@ export default {
     onCurrentChange(current) {
       this.current = current;
       if (current) {
-        current.IsRefDefNoPkgDataTable = false;
         this.$emit('getCurrent', current);
       }
     }

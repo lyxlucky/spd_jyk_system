@@ -162,17 +162,17 @@ export default {
   },
   methods: {
     /* 表格数据源 */
-    datasource({ page, limit, where, order }) {
-      let data = GetDistributeDetail({ page, limit, where, order }).then(
-        (res) => {
-          var tData = {
-            count: res.total,
-            list: res.result
-          };
-          return tData;
-        }
-      );
-      return data;
+    async datasource({ page, limit, where, order }) {
+      const orderNumber = where.stock_out_distribute_number;
+      if (!orderNumber) return { count: 0, list: [] };
+
+      const res = await GetDistributeDetail({ page, limit, where, order });
+      if (orderNumber === this.ReplenishGoodData.stock_out_distribute_number) {
+        return {
+          count: res.total,
+          list: res.result.map((row) => ({ ...row, stock_out_distribute_number: orderNumber }))
+        };
+      }
     },
     /* 刷新表格 */
     reload(where) {
@@ -181,10 +181,7 @@ export default {
       this.$refs.table.reload({ page: 1, where: where });
     },
     onCurrentChange(current) {
-      // console.log(current);
-      var current2 = current;
-      current2.IsRefDefNoPkgDataTable = true;
-      this.$emit('getVarCurrent', current2);
+      this.$emit('getVarCurrent', current);
     }
   },
   computed: {
