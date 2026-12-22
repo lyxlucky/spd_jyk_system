@@ -804,7 +804,7 @@ export default {
 
       let res;
       try {
-        res = await rebackDeliveryNumber(number, row.Goods_Var_Cargo_Receipt_Id);
+        res = await rebackDeliveryNumber(number);
       } catch (e) {
         if (e?.code === 301) return; // The shared interceptor already shows the login prompt.
         Message.warning('未收到打回结果，无法确认是否已处理。请核对收货单状态，勿重复提交。');
@@ -812,18 +812,11 @@ export default {
         return;
       }
 
-      const code = String(res?.code);
-      if (code === '200') {
-        Message.success(res.msg || '打回成功');
-      } else if (code === '601' && res?.data?.LocalCommitted === true) {
-        let msg = res.msg || '本地已打回，B2B同步待处理';
-        const operationId = String(res.data.OperationId ?? '');
-        if (operationId && !msg.includes(operationId)) msg += `（操作编号：${operationId}）`;
-        MessageBox.alert(msg, 'B2B同步待处理', { type: 'warning' }).catch(() => {});
-      } else {
+      if (String(res?.code) !== '200') {
         Message.error(res?.msg || '打回失败');
         return;
       }
+      Message.success(res.msg || '打回成功');
       await this.refreshAfterReback(number);
     },
     async refreshAfterReback(number) {
