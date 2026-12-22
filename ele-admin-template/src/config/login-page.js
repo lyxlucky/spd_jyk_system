@@ -1,3 +1,4 @@
+/* global __LOGIN_LOGO_SIZE__ */
 import { HOME_HP } from '@/config/setting';
 import hospitalLoginBg from 'hospital-login-bg';
 import hospitalLoginPreview from 'hospital-login-preview';
@@ -14,17 +15,13 @@ const LOGIN_PAGE_MAP = {
   bd: {
     phone: '5032',
     address: '外科楼负一楼C区汽车出入口、门诊楼负一楼A区汽车出口'
-  },
-  // 华南院标靠近照片顶部，宽屏裁切时优先保留楼顶。
-  szhn: { backgroundPosition: 'center 4%' },
-  lg: { backgroundPosition: 'center 35%' }
+  }
 };
 
 const DEFAULT_LOGIN_PAGE = {
   phone: '',
   address: '',
   copyright: '上海医药',
-  backgroundPosition: 'center',
   version: 'V 3.0'
 };
 
@@ -45,6 +42,7 @@ export function getLoginPageConfig() {
     ...DEFAULT_LOGIN_PAGE,
     ...hospital,
     logo: assetUrl(hospitalLoginLogo),
+    logoSize: __LOGIN_LOGO_SIZE__,
     preview: assetUrl(hospitalLoginPreview),
     background: assetUrl(hospitalLoginBg)
   };

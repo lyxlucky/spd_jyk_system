@@ -2,6 +2,7 @@ const CompressionWebpackPlugin = require('compression-webpack-plugin');
 const { transformElementScss } = require('ele-admin/lib/utils/dynamic-theme');
 const path = require('path');
 const fs = require('fs');
+const imageSize = require('image-size');
 const { resolveHospitalAssetFiles } = require('./src/config/hospital-assets.js');
 
 function resolve(dir) {
@@ -294,6 +295,13 @@ module.exports = {
       .set('hospital-login-logo', hospitalAssetPaths.loginLogoPath)
       .set('hospital-login-preview', hospitalAssetPaths.loginPreviewPath)
       .set('hospital-login-bg', hospitalAssetPaths.loginBgPath);
+
+    // 登录卡片按当前院标的实际宽高预留位置，避免图片加载后推移表单。
+    config.plugin('define').tap(args => {
+      const { width, height } = imageSize(fs.readFileSync(hospitalAssetPaths.loginLogoPath));
+      args[0].__LOGIN_LOGO_SIZE__ = JSON.stringify({ width, height });
+      return args;
+    });
 
     // set svg-sprite-loader
     config.module.rule('svg').exclude.add(resolve('src/assets')).end();
