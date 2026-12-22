@@ -402,13 +402,13 @@ export async function initPPContract(payload) {
   return unwrap(res);
 }
 
-export async function rebackDeliveryNumber(number, id) {
+export async function rebackDeliveryNumber(number) {
   const res = await request.post(
     '/PekingApplication/rebackDeliveryNumber',
-    formdataify({ Token: token(), number, id }),
-    { suppressTimeoutMessage: true }
+    formdataify({ Token: token(), number }),
+    // SPD 调用 B2B 的超时是 180 秒，给接口返回留出余量。
+    { timeout: 200 * 1000, suppressTimeoutMessage: true }
   );
-  // Preserve the endpoint's business status and pending operation metadata.
   return res.data;
 }
 

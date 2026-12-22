@@ -11,7 +11,11 @@
       @closed="onEffectiveTipClosed"
     >
       <div class="login-tip-body">
-        <effective-tip-win-show v-if="effectiveTipMounted" embedded />
+        <effective-tip-win-show
+          v-if="effectiveTipMounted"
+          embedded
+          compact-toolbar
+        />
       </div>
     </ele-modal>
 

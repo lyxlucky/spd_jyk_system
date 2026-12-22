@@ -10,6 +10,7 @@
         <span v-if="['stzl', 'stzx'].includes(HOME_HP) || ENV == 'development'" style="font-size: 14px; padding-right: 20px;">当前设备： {{ bindMachine || '暂无' }}</span>
 
       <span style="font-size: 14px;">合计数量:<b>{{ sumCount }}</b></span>
+      <span style="font-size: 14px; padding-left: 16px;">合计金额:<b>{{ Number(sumPrice || 0).toFixed(2) }}</b></span>
       </template>
 
       <template v-slot:State="{ row }">
@@ -417,6 +418,7 @@ export default {
       TYPE: null,
       rowData: null,
       sumCount: 0,
+      sumPrice: 0,
       dateNow1: dayjs().format('YYYY-MM-DD'),
       dateNow2: dayjs().format('YYYY-MM-DD'),
       dateNow3: dayjs().format('YYYY-MM-DD'),
@@ -450,7 +452,8 @@ export default {
             STORAGED_DAYS_SORT: this.getStoragedDays(item)
           }))
         };
-        this.sumCount = res.sumCount;
+        this.sumCount = res.sumCount || 0;
+        this.sumPrice = res.sumPrice || 0;
         return tData;
       });
       return data;

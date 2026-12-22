@@ -1,7 +1,6 @@
 <template>
   <div class="apply-temp-data-table">
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head">品种查询</div>
+    <div v-if="!hideSearch" class="spd-panel spd-panel--search">
       <ApplyTempDataSearch
         ref="Apply"
         @search="reload"
@@ -17,13 +16,6 @@
     </div>
 
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head spd-panel__head--split">
-        <span>模板品种列表</span>
-        <span class="spd-panel__head-meta">
-          已勾选:
-          <el-tag size="mini" effect="plain">{{ selection?.length || 0 }}</el-tag>
-        </span>
-      </div>
       <div class="spd-table-panel__wrap">
         <ele-pro-table
           ref="table"
@@ -40,6 +32,8 @@
           :rowClickCheckedIntelligent="false"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
+          layout="total, prev, pager, next, sizes"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
@@ -52,6 +46,8 @@
               v-model="row.COEFFICIENT"
               size="mini"
               style="width: 70px"
+              :popper-append-to-body="true"
+              popper-class="ks-dept-plan-popper"
               @change="onRowCoefOrPackChange(row)"
             >
               <el-option
@@ -155,6 +151,7 @@
 
 <script>
 import ApplyTempDataSearch from '@/views/KSInventory/ApplyTemp/components/ApplyTempDataSearch.vue';
+import paneTableHeight from '@/views/KSInventory/ApplyTemp/paneTableHeight';
 import { utils, writeFile } from 'xlsx';
 import { HOME_HP } from '@/config/setting';
 import {
@@ -166,7 +163,12 @@ import {
 
 export default {
   name: 'ApplyTempCoefDataTable',
-  props: ['ApplyTempTableData', 'IntroduceUserDefinedTempSearch'],
+  mixins: [paneTableHeight],
+  props: {
+    ApplyTempTableData: { default: null },
+    IntroduceUserDefinedTempSearch: { default: null },
+    hideSearch: { type: Boolean, default: false }
+  },
   components: {
     ApplyTempDataSearch
   },
@@ -270,7 +272,7 @@ export default {
           label: '品种全称',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 180
+          minWidth: 192
         },
         {
           prop: 'Used_Name',
@@ -300,7 +302,7 @@ export default {
           label: '供应商',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 150
+          minWidth: 208
         },
         {
           prop: 'DeptQty',
@@ -374,15 +376,14 @@ export default {
         }
       ],
       pageSize: 9999999,
-      pagerCount: 2,
-      pageSizes: [10, 20, 50, 100, 9999999],
+      pagerCount: 5,
+      pageSizes: [20, 50, 100, 9999999],
       selection: [],
       current: null,
       showEdit: false,
       showImport: false,
       data: [],
-      isHideDeptSup: true,
-      tableHeight: '70vh'
+      isHideDeptSup: true
     };
   },
   methods: {
@@ -702,6 +703,40 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.apply-temp-data-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-data-table >>> .spd-panel--search {
+  flex: none;
+}
+
+.apply-temp-data-table >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.apply-temp-data-table >>> .spd-table-panel__wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.apply-temp-data-table >>> .ele-pro-table {
+  height: 100%;
+}
+
 .apply-temp-data-table >>> .el-table th .cell {
   white-space: nowrap;
 }
@@ -715,21 +750,8 @@ export default {
 }
 
 .apply-temp-data-table >>> .action-col .cell {
-  line-height: 23px;
+  line-height: 18px;
   padding-top: 0;
   padding-bottom: 0;
-}
-
-:deep(.el-table--mini .el-table__cell) {
-  padding: 1px 0px !important;
-}
-
-:deep(.el-table th.el-table__cell > .cell) {
-  padding-left: 1px !important;
-  padding-right: 1px !important;
-}
-
-:deep(.el-table__row .el-table__cell) {
-  padding: 1px 0px !important;
 }
 </style>

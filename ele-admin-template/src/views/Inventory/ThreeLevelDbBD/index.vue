@@ -92,6 +92,17 @@
                 <el-option label="库存数量不为零" value="2" />
               </el-select>
             </el-form-item>
+            <el-form-item label="材料类型" prop="stockMaterialType">
+              <el-select
+                v-model="form.stockMaterialType"
+                placeholder="材料类型"
+                style="width: 140px"
+              >
+                <el-option label="散货申领" value="2" />
+                <el-option label="定数包/扫码" value="3" />
+                <el-option label="全部" value="all" />
+              </el-select>
+            </el-form-item>
             <br />
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" @click="reload()">查询</el-button>
@@ -330,7 +341,8 @@
           manufacter: '', // 生产企业
           prodRegistrationCode: '', // 批准文号
           enable: '', // 品种启用状态：空=全部，1=启用，0=停用
-          stockZero: '' // 库存筛选：1-库存为0，2-库存不为0
+          stockZero: '', // 库存筛选：1-库存为0，2-库存不为0
+          stockMaterialType: '2' // 2=散货申领(默认)，3=定数包/扫码，all=全部
         },
         flowPageSize: 10,
         flowPageSizes: [10, 20, 50, 100, 9999999],
@@ -458,12 +470,10 @@
             showOverflowTooltip: true,
             minWidth: 100,
             formatter: (row, column, cellValue) => {
-              if (row?.STORAGE_TYPE == 0) {
-                return '普通入库';
-              }
-              if (row?.STORAGE_TYPE == 1) {
-                return '盘盈入库';
-              }
+              const t = row?.STORAGE_TYPE;
+              if (t == 0 || t === '0') return '普通入库';
+              if (t == 1 || t === '1') return '盘盈入库';
+              if (t == -1 || t === '-1') return '多种';
               return '未知';
             }
           },
@@ -760,7 +770,9 @@
     },
     methods: {
       datasource({ page, limit, where }) {
-        return getThirdStockInfo({ page, limit, where })
+        // 首次加载 where 可能为空，合并表单默认值（含 stockMaterialType=散货申领）
+        const queryWhere = Object.assign({}, this.form, where || {});
+        return getThirdStockInfo({ page, limit, where: queryWhere })
           .then((res) => {
             return {
               list: res.data || [],
@@ -835,7 +847,7 @@
           getThirdStockInfo({
             page: 1,
             limit: 999999,
-            where: this.form
+            where: Object.assign({}, this.form)
           })
             .then((response) => {
               loading.close();
@@ -926,7 +938,8 @@
           chargingCode: this.flowRow.CHARGE_CODE,
           DeptCode: this.flowRow.DEPT_TWO_CODE,
           startTime: this.flowForm.startTime,
-          endTime: this.flowForm.endTime
+          endTime: this.flowForm.endTime,
+          stockMaterialType: this.form.stockMaterialType
         };
         return getThirdStockInfoFlow({ page, limit, where })
           .then((res) => {
@@ -953,7 +966,8 @@
               chargingCode: this.flowRow.CHARGE_CODE,
               DeptCode: this.flowRow.DEPT_TWO_CODE,
               startTime: this.flowForm.startTime,
-              endTime: this.flowForm.endTime
+              endTime: this.flowForm.endTime,
+              stockMaterialType: this.form.stockMaterialType
             }
           })
             .then((response) => {
@@ -1132,7 +1146,9 @@
                     ? '普通入库'
                     : d.STORAGE_TYPE == 1 || d.STORAGE_TYPE === '1'
                       ? '盘盈入库'
-                      : '未知'
+                      : d.STORAGE_TYPE == -1 || d.STORAGE_TYPE === '-1'
+                        ? '多种'
+                        : '未知'
                 ]);
               });
               writeFile(

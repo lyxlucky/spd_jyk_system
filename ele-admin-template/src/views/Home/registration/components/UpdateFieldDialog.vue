@@ -27,34 +27,46 @@
 
 <script>
 import { ImpProdUpdataField } from '@/api/Home/registration/index';
+import { HOME_HP } from '@/config/setting';
 
-const FIELD_OPTIONS = [
-  { value: '1', label: '原注册证编号' },
-  { value: '2', label: '医疗器械注册人或备案人' },
-  { value: '3', label: '受托医疗器械生产企业名称' },
-  { value: '4', label: '注册证产品名称' },
-  { value: '5', label: '生产许可证号' },
-  { value: '6', label: '注册证批准日期' },
-  { value: '7', label: '生产地址' },
-  { value: '8', label: '注册证有效期至' },
-  { value: '9', label: '法人' },
-  { value: '10', label: '储存条件' },
-  { value: '11', label: '国内代理企业' },
-  { value: '12', label: '产品类别' },
-  { value: '13', label: '进口或国产' },
-  { value: '14', label: '管理类别' },
-  { value: '15', label: '品牌' },
-  { value: '16', label: '监管类别' },
-  { value: '17', label: '结构及组成' },
-  { value: '18', label: '是否灭菌' },
-  { value: '19', label: '适用范围' },
-  { value: '20', label: '医用耗材级别' },
-  { value: '21', label: '缺项备注' },
-          { value: '22', label: '是否启用' },
-          { value: '23', label: '产地信息' },
-          { value: '24', label: '投标企业' },
-          { value: '25', label: '投标企业信用代码' }
-];
+const IS_SZSE_HP = ['szse', 'szse_dp', 'szse_lh'].includes(HOME_HP);
+
+function buildFieldOptions() {
+  const opts = [
+    { value: '1', label: '原注册证编号' },
+    { value: '2', label: '医疗器械注册人或备案人' },
+    {
+      value: '3',
+      label: IS_SZSE_HP ? '代理人名称' : '受托医疗器械生产企业名称'
+    },
+    { value: '4', label: '注册证产品名称' },
+    { value: '5', label: '生产许可证号' },
+    { value: '6', label: '注册证批准日期' },
+    { value: '7', label: '生产地址' },
+    { value: '8', label: '注册证有效期至' },
+    { value: '9', label: '法人' },
+    { value: '10', label: '储存条件' },
+    { value: '11', label: '国内代理企业' },
+    { value: '12', label: '产品类别' },
+    { value: '13', label: '进口或国产' },
+    { value: '14', label: '管理类别' },
+    { value: '15', label: '品牌' },
+    { value: '16', label: '监管类别' },
+    { value: '17', label: '结构及组成' },
+    { value: '18', label: '是否灭菌' },
+    { value: '19', label: '适用范围' },
+    { value: '20', label: '医用耗材级别' },
+    { value: '21', label: '缺项备注' },
+    { value: '22', label: '是否启用' },
+    { value: '23', label: '产地信息' },
+    { value: '24', label: '投标企业' },
+    { value: '25', label: '投标企业信用代码' }
+  ];
+  if (IS_SZSE_HP) {
+    opts.push({ value: '26', label: '是否一次性使用' });
+  }
+  return opts;
+}
 
 export default {
   name: 'UpdateFieldDialog',
@@ -66,7 +78,7 @@ export default {
       updataField: '1',
       file: null,
       loading: false,
-      fieldOptions: FIELD_OPTIONS
+      fieldOptions: buildFieldOptions()
     };
   },
   watch: {

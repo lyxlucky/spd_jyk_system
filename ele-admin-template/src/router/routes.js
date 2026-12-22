@@ -101,6 +101,34 @@ export function getMenuRoutes(menus, homePath) {
       meta: { title: '肿瘤HIS计费管理' }
     });
   }
+  // 采购计划申报 / 采购计划模板：沿用老系统权限路径，
+  // 菜单未配置时也可直接访问，菜单配置了也不会重复注册。
+  let planReportRoute = routes.find(
+    (route) => route.path === '/KSInventory/PlanReport'
+  );
+  if (!planReportRoute) {
+    routes.push({
+      path: '/KSInventory/PlanReport',
+      component: () => import('@/views/KSInventory/PlanReport/index.vue'),
+      meta: { title: '采购计划申报' }
+    });
+  } else if (!planReportRoute.component) {
+    planReportRoute.component = () =>
+      import('@/views/KSInventory/PlanReport/index.vue');
+  }
+  let planTemplateRoute = routes.find(
+    (route) => route.path === '/KSInventory/PlanTemplate'
+  );
+  if (!planTemplateRoute) {
+    routes.push({
+      path: '/KSInventory/PlanTemplate',
+      component: () => import('@/views/KSInventory/PlanTemplate/index.vue'),
+      meta: { title: '采购计划模板' }
+    });
+  } else if (!planTemplateRoute.component) {
+    planTemplateRoute.component = () =>
+      import('@/views/KSInventory/PlanTemplate/index.vue');
+  }
   // 仅开发环境：便于未在库里配菜单时联调「暂存库查询(新)」。生产构建 NODE_ENV=production 不会注入。
   // 正式环境仍以 /Commons/login 返回的 permission_group + 后台菜单为准。
   if (process.env.NODE_ENV === 'development') {

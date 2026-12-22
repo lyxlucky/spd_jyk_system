@@ -1,10 +1,11 @@
 /**
  * 医院 logo / 院徽 / 登录背景文件名映射。
+ * 登录背景优先按环境（院区），否则按 homeHp。
  * 会被业务代码引用，禁止 require Node 内置模块；绝对路径在 vue.config.js 拼接。
  */
 
 const ENV_HP_MAP = {
-  local: 'bdrm',
+  local: 'szhn',
   test: 'bdrm',
   bjww: 'bdrm',
   bjwwnew: 'bdrm',
@@ -44,7 +45,8 @@ const ENV_HP_MAP = {
   fszxy: 'fszxy',
   szssww: 'szss',
   szssnw: 'szss',
-  yzrmnw: 'yzrm'
+  yzrmnw: 'yzrm',
+  yzrmww: 'yzrm'
 };
 
 const LOGO_BY_HP = {
@@ -75,6 +77,14 @@ const LOGIN_BG_BY_HP = {
   lg: 'bg-login-lr.png'
 };
 
+/** 市二各院区共用 se2，登录背景按部署环境区分 */
+const LOGIN_BG_BY_ENV = {
+  selh: 'bg-login-selh.jpg',
+  selhww: 'bg-login-selh.jpg',
+  sedp: 'bg-login-sedp.jpg',
+  sedpww: 'bg-login-sedp.jpg'
+};
+
 function resolveHomeHp(env) {
   return ENV_HP_MAP[env] || 'bd';
 }
@@ -86,7 +96,7 @@ function resolveHospitalAssetFiles(env) {
     homeHp,
     logoFile: LOGO_BY_HP[homeHp] || 'logo.png',
     sealFile: SEAL_BY_HP[homeHp] || null,
-    loginBgFile: LOGIN_BG_BY_HP[homeHp] || null
+    loginBgFile: LOGIN_BG_BY_ENV[env] || LOGIN_BG_BY_HP[homeHp] || null
   };
 }
 
@@ -95,5 +105,6 @@ module.exports = {
   resolveHospitalAssetFiles,
   LOGO_BY_HP,
   SEAL_BY_HP,
-  LOGIN_BG_BY_HP
+  LOGIN_BG_BY_HP,
+  LOGIN_BG_BY_ENV
 };

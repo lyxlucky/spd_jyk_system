@@ -142,6 +142,7 @@
     ImportZCZ,
     EnableProdInfo
   } from '@/api/Home/registration/index';
+  import { HOME_HP } from '@/config/setting';
   import { utils, writeFile } from 'xlsx';
 
   const ORIGIN_MAP = {
@@ -152,6 +153,111 @@
     '4': '市内区外',
     '5': '区内'
   };
+
+  const STORAGE_MAP = {
+    '0': '常温',
+    '1': '阴凉',
+    '2': '冷藏(2~8°C)',
+    '3': '冷冻'
+  };
+
+  const isSzseHp = ['szse', 'szse_dp', 'szse_lh'].includes(HOME_HP);
+
+  function date10(v) {
+    if (v == null || v === '') return '';
+    const s = String(v);
+    if (s.startsWith('0001')) return '';
+    return s.substring(0, 10);
+  }
+
+  function yesNoText(v) {
+    if (v === 1 || v === '1') return '是';
+    if (v === 0 || v === '0') return '否';
+    return '';
+  }
+
+  function tradeTypeText(v) {
+    if (v === 1 || v === '1') return '进口';
+    if (v === 0 || v === '0') return '国产';
+    return '';
+  }
+
+  function originText(d) {
+    const v = d.ORIGIN_TYPE ?? d.ORIGIN ?? d.ORIGIN_NAME;
+    if (v == null || v === '') return '';
+    return ORIGIN_MAP[String(v)] || v;
+  }
+
+  function storageText(v) {
+    if (v == null || v === '') return '';
+    return STORAGE_MAP[String(v)] || v;
+  }
+
+  /** 导出列：按院区收口，对齐老页 Product.cshtml / DetailsProduct */
+  function buildRegistrationExportColumns(ctx) {
+    const stLabel = isSzseHp ? '代理人名称' : '受托医疗器械生产企业名称';
+    const cols = [
+      {
+        header: '证照数',
+        value: (d) => {
+          const p = ctx.docPicProgress(d);
+          return p.max === 0 ? '—' : `${p.matched}/${p.max}`;
+        }
+      },
+      { header: '缺项备注', value: (d) => d.QXBZ },
+      { header: '注册证名称', value: (d) => d.PROD_REGISTRATION_NAME },
+      { header: '批准文号', value: (d) => d.APPROVAL_NUMBER },
+      { header: '发证日期', value: (d) => date10(d.REGISTRATION_ISSUING_DATE) },
+      { header: '有效到期', value: (d) => date10(d.REGISTRATION_VALID_DATE) },
+      { header: '原批准文号', value: (d) => d.OLD_PROD_REGISTRATION_CODE },
+      { header: '医疗器械注册人或备案人', value: (d) => d.MANUFACTURING_ENT_NAME },
+      { header: stLabel, value: (d) => d.ST_MANUFACTURING_ENT_NAME },
+      { header: '生产许可证号', value: (d) => d.MANUFACTURING_LICENSE },
+      { header: '法人', value: (d) => d.LEGAL_PERSON },
+      { header: '国内代理企业', value: (d) => d.FOREIGN_REGIST_NAME },
+      { header: '产品类别', value: (d) => d.PROD_BIG_CLASS_NAME },
+      { header: '管理类别', value: (d) => d.MGMT_CAT_NAME },
+      { header: '监管类别', value: (d) => d.REGULATORY_CAT_NAME },
+      { header: '监管编码', value: (d) => d.REGULATORY_CAT_CODE },
+      { header: '品牌', value: (d) => d.Brand },
+      { header: '储存条件', value: (d) => storageText(d.STORAGE_CONDITION) },
+      {
+        header: '是否灭菌',
+        value: (d) => yesNoText(d.ONEOFF_STERILIZATION_PACKAGING)
+      },
+      {
+        header: '创建日期',
+        value: (d) =>
+          d.CREATE_TIME == null || d.CREATE_TIME === ''
+            ? ''
+            : ctx.$util.toDateString(d.CREATE_TIME, 'yyyy-MM-dd')
+      },
+      { header: '生产地址', value: (d) => d.PRODUCTION_SITE },
+      { header: '进口或国产', value: (d) => tradeTypeText(d.TRADE_TYPE) },
+      { header: '产地信息', value: (d) => originText(d) },
+      { header: '医用耗材级别', value: (d) => d.PRO_MEDICAL_CONSUMABLE_GRADE }
+    ];
+    // 深二：是否一次性使用（老页列表 hide:!isSzse；更新选定字段仅 szse 可选）
+    if (isSzseHp) {
+      cols.push({
+        header: '是否一次性使用',
+        value: (d) => yesNoText(d.IS_SINGLE_USE)
+      });
+    }
+    cols.push(
+      {
+        header: '是否启用',
+        value: (d) => (d.ENABLE === '0' || d.ENABLE === 0 ? '停用' : '启用')
+      },
+      { header: '结构及组成', value: (d) => d.STRUCTURE_COMPOSITION },
+      { header: '适用范围', value: (d) => d.SCOPE_APPLICATION },
+      { header: '备注', value: (d) => d.NOTE_DESCRIPTION },
+      { header: '档案位置', value: (d) => d.LICENCE_FILE_PATH },
+      { header: '投标企业', value: (d) => d.BIDDING_ENT_NAME },
+      { header: '投标企业信用代码', value: (d) => d.BIDDING_ENT_CREDIT_CODE }
+    );
+    return cols;
+  }
 
   export default {
     name: 'RegistrationTable',
@@ -455,70 +561,10 @@
             where: data
           })
             .then((res) => {
-              const headers = [
-                '证照数',
-                '缺项备注',
-                '注册证名称',
-                '批准文号',
-                '发证日期',
-                '有效到期',
-                '原批准文号',
-                '医疗器械注册人或备案人',
-                '受委托医疗器械生产企业名称',
-                '生产许可证号',
-                '产品类别',
-                '管理类别',
-                '监管类别',
-                '储存条件',
-                '创建日期',
-                '生产企业地址',
-                '产地信息',
-                '是否启用',
-                '结构及组成',
-                '适用范围',
-                '投标企业',
-                '投标企业信用代码'
-              ];
-              const array = [headers];
-              const date10 = (v) =>
-                v == null || v === '' ? '' : String(v).substring(0, 10);
-              const originText = (d) => {
-                const v = d.ORIGIN_TYPE ?? d.ORIGIN ?? d.ORIGIN_NAME;
-                if (v == null || v === '') return '';
-                return ORIGIN_MAP[String(v)] || v;
-              };
-              res.result.forEach((d) => {
-                const p = this.docPicProgress(d);
-                const licenseCount =
-                  p.max === 0 ? '—' : `${p.matched}/${p.max}`;
-                const createDate =
-                  d.CREATE_TIME == null || d.CREATE_TIME === ''
-                    ? ''
-                    : this.$util.toDateString(d.CREATE_TIME, 'yyyy-MM-dd');
-                array.push([
-                  licenseCount,
-                  d.QXBZ,
-                  d.PROD_REGISTRATION_NAME,
-                  d.APPROVAL_NUMBER,
-                  date10(d.REGISTRATION_ISSUING_DATE),
-                  date10(d.REGISTRATION_VALID_DATE),
-                  d.OLD_PROD_REGISTRATION_CODE,
-                  d.MANUFACTURING_ENT_NAME,
-                  d.ST_MANUFACTURING_ENT_NAME,
-                  d.MANUFACTURING_LICENSE,
-                  d.PROD_BIG_CLASS_NAME,
-                  d.MGMT_CAT_NAME,
-                  d.REGULATORY_CAT_NAME,
-                  d.STORAGE_CONDITION,
-                  createDate,
-                  d.PRODUCTION_SITE,
-                  originText(d),
-                  d.ENABLE === '0' || d.ENABLE === 0 ? '否' : '是',
-                  d.STRUCTURE_COMPOSITION,
-                  d.SCOPE_APPLICATION,
-                  d.BIDDING_ENT_NAME,
-                  d.BIDDING_ENT_CREDIT_CODE
-                ]);
+              const cols = buildRegistrationExportColumns(this);
+              const array = [cols.map((c) => c.header)];
+              (res.result || []).forEach((d) => {
+                array.push(cols.map((c) => c.value(d) ?? ''));
               });
               writeFile(
                 {

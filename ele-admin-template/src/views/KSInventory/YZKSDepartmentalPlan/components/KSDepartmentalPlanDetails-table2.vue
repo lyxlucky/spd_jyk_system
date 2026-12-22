@@ -1,28 +1,6 @@
 <template>
   <div class="ks-dept-plan-detail">
-    <div class="spd-panel spd-panel--search">
-      <div class="spd-panel__head spd-panel__head--split">
-        <span>明细操作</span>
-        <span class="spd-panel__head-meta">
-          实际申领数量合计: <b>{{ sumNumber }}</b>
-          实际申领金额合计: <b>{{ sumAount }}</b>
-        </span>
-      </div>
-      <KSDepartmentalPlanDetails-search
-        @Approval="Approval"
-        @exportData="exportData"
-        @search="reload"
-        @ClickReload="ClickReload"
-        :KSDepartmentalPlanDataSearch="KSDepartmentalPlanDataSearch"
-        :selection="selection"
-        @showEditReoad="showEditReoad"
-        @BindBudget="handleBindBudget"
-        :datasourceList="datasourceList"
-      />
-    </div>
-
     <div class="spd-panel spd-table-panel">
-      <div class="spd-panel__head">申领单详情列表</div>
       <div class="spd-table-panel__wrap">
         <ele-pro-table
           ref="table"
@@ -30,26 +8,53 @@
           size="mini"
           border
           stripe
+          title="申领单详情列表"
+          tool-class="spd-panel__head ks-dept-plan-detail-toolbar"
           :toolkit="['columns', 'fullscreen']"
           :header-overflow-hidden="false"
           highlight-current-row
           :pageSize="pageSize"
           :pageSizes="pageSizes"
+          :pagerCount="pagerCount"
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
           :height="tableHeight"
-          full-height="calc(100vh - 100px)"
-          cache-key="YZKSDepartmentalPlanDetailTable"
+          :full-height="fsHeight"
+          :full-z-index="1"
+          cache-key="YZKSDepartmentalPlanDetailTable_v2"
+          @fullscreen-change="onTableFullscreen"
           :row-class-name="detailRowClassName"
           @selection-change="onSelectionChange"
         >
+          <template v-slot:toolkit>
+            <span class="spd-panel__head-meta ks-dept-plan-detail-totals">
+              实际申领数量合计: <b>{{ sumNumber }}</b>
+              实际申领金额合计: <b>{{ sumAount }}</b>
+            </span>
+          </template>
+          <template v-slot:default>
+            <div class="ks-dept-plan-detail-filters">
+              <KSDepartmentalPlanDetails-search
+                @Approval="Approval"
+                @exportData="exportData"
+                @search="reload"
+                @ClickReload="ClickReload"
+                :KSDepartmentalPlanDataSearch="KSDepartmentalPlanDataSearch"
+                :selection="selection"
+                @showEditReoad="showEditReoad"
+                @BindBudget="handleBindBudget"
+                :datasourceList="datasourceList"
+              />
+            </div>
+          </template>
           <template v-slot:PAG_TYPE="{ row }">
             <div
               :id="'PAG_TYPE' + row.ID"
               :key="row.id"
               @click="dialogVisibleFun(row)"
-            >{{ row.PAG_TYPE }}
+            >
+              {{ row.PAG_TYPE }}
             </div>
           </template>
 
@@ -72,6 +77,8 @@
               v-model="row.COEFFICIENT"
               size="mini"
               style="width: 70px"
+              :popper-append-to-body="true"
+              popper-class="ks-dept-plan-popper"
               @change="handleCoefficientChange(row)"
             >
               <el-option
@@ -85,7 +92,7 @@
 
           <!-- 实际申领包数（用户输入，无论系数为1或>1均按此输入） -->
           <template v-slot:INPUT_QTY="{ row }">
-            <span v-if="isDetailDeleted(row)">{{ row.PACK_QTY }}</span>
+            <span v-if="isDetailDeleted(row)" class="plan-qty-text">{{ row.PACK_QTY }}</span>
             <el-input-number
               v-else
               v-model="row.PACK_QTY"
@@ -102,7 +109,7 @@
 
           <!-- 散货数量（实际申领包数 × 系数） -->
           <template v-slot:PlanQty="{ row }">
-            <span class="coef-converted-qty">
+            <span class="coef-converted-qty plan-qty-text">
               <b>{{ row.PlanQty }}</b>
             </span>
           </template>
@@ -114,10 +121,10 @@
               :content="row.VarCode + '中心库剩余库存 :' + row.StockQty"
               placement="top"
             >
-              <el-tag v-if="row.StockQty == 0" type="danger" size="mini">{{
-                row.VarCode
-              }}</el-tag>
-              <el-tag v-else type="success" size="mini">{{ row.VarCode }}</el-tag>
+              <span
+                class="var-code-text"
+                :class="row.StockQty == 0 ? 'is-empty-stock' : 'has-stock'"
+              >{{ row.VarCode }}</span>
             </el-tooltip>
           </template>
 
@@ -203,6 +210,7 @@
               {{ formatDate(row.REGISTRATION_VALID_DATE) }}
             </span>
           </template>
+
           <template v-slot:MAN_XKZ_END="{ row }">
             <span v-if="!row.MAN_XKZ_END">-</span>
             <span
@@ -212,6 +220,7 @@
               {{ formatDate(row.MAN_XKZ_END) }}
             </span>
           </template>
+
           <template v-slot:AUTH_VALID="{ row }">
             <span v-if="!row.AUTH_VALID">-</span>
             <span
@@ -221,6 +230,7 @@
               {{ formatDate(row.AUTH_VALID) }}
             </span>
           </template>
+
           <template v-slot:VAR_ENABLE="{ row }">
             <el-tag
               v-if="row.VAR_ENABLE == '1' || row.VAR_ENABLE === 1"
@@ -231,6 +241,7 @@
             </el-tag>
             <el-tag v-else size="mini" type="info">冻结</el-tag>
           </template>
+
           <template v-slot:DET_CONTRACT_END="{ row }">
             <span v-if="!row.DET_CONTRACT_END">-</span>
             <span
@@ -242,6 +253,7 @@
               {{ formatDate(row.DET_CONTRACT_END) }}
             </span>
           </template>
+
           <template v-slot:BUSINESS_LICENSE_VALID_DATE2="{ row }">
             <span v-if="!row.BUSINESS_LICENSE_VALID_DATE2">-</span>
             <span
@@ -255,6 +267,7 @@
               {{ formatDate(row.BUSINESS_LICENSE_VALID_DATE2) }}
             </span>
           </template>
+
           <template v-slot:BUSINESS_LICENSE_VALID_DATE="{ row }">
             <span v-if="!row.BUSINESS_LICENSE_VALID_DATE">-</span>
             <span
@@ -268,6 +281,7 @@
               {{ formatDate(row.BUSINESS_LICENSE_VALID_DATE) }}
             </span>
           </template>
+
           <template v-slot:IMAGE_BUTTON="{ row }">
             <el-button type="primary" size="mini" @click="openImageDialog(row)">图片</el-button>
           </template>
@@ -279,6 +293,7 @@
       title="包装规格"
       :visible.sync="dialogVisible"
       width="30%"
+      append-to-body
       :before-close="handleClose"
     >
       <el-row :gutter="20">
@@ -317,13 +332,15 @@
       </span>
     </el-dialog>
 
-    <!-- 图片对话框 -->
     <el-dialog
+      class="ks-dept-plan-front-dialog"
       title="图片查看"
       :visible.sync="imageDialogVisible"
       top="1vh"
       width="90%"
+      append-to-body
       :before-close="closeImageDialog"
+      @opened="liftFrontDialog"
     >
       <ImageViewComponent
         v-if="imageDialogVisible"
@@ -352,12 +369,19 @@ import {
   getVarietieSku,
   upPlanListDelCount
 } from '@/api/KSInventory/KSDepartmentalPlan';
-import { filterPlanDetailByVariety } from '@/views/KSInventory/KSDepartmentalPlan/utils';
+import {
+  filterPlanDetailByVariety,
+  buildCurrentDeptCode
+} from '@/views/KSInventory/KSDepartmentalPlan/utils';
 import { utils, writeFile } from 'xlsx';
 import { HOME_HP } from '@/config/setting';
+import tableFullscreen from '@/mixins/table-fullscreen';
+import paneTableHeight from '@/views/KSInventory/KSDepartmentalPlan/paneTableHeight';
+import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
 
 export default {
   name: 'YZKSDepartmentalPlanTable',
+  mixins: [tableFullscreen, paneTableHeight, liftFrontDialog],
   props: ['KSDepartmentalPlanData'],
   components: {
     KSDepartmentalPlanDetailsSearch,
@@ -385,12 +409,19 @@ export default {
           ...(HOME_HP !== 'stzyyy' ? { fixed: 'left' } : {})
         },
         {
+          columnKey: 'IMAGE_BUTTON',
+          slot: 'IMAGE_BUTTON',
+          label: '图片',
+          align: 'center',
+          width: 80
+        },
+        {
           columnKey: 'DTL_IS_DELETE',
           prop: 'DTL_IS_DELETE',
           slot: 'DTL_IS_DELETE',
           label: '明细状态',
           align: 'center',
-          width: 90,
+          width: 80,
           ...(HOME_HP !== 'stzyyy' ? { fixed: 'left' } : {})
         },
         {
@@ -414,38 +445,105 @@ export default {
           columnKey: 'PlanQty',
           slot: 'PlanQty',
           label: '散货数量',
+          align: 'right',
+          showOverflowTooltip: true,
+          width: 96,
+          ...(HOME_HP !== 'stzyyy' ? { fixed: 'left' } : {})
+        },
+        {
+          prop: 'Unit',
+          label: '单位',
           align: 'center',
           showOverflowTooltip: true,
-          width: 100,
-          ...(HOME_HP !== 'stzyyy' ? { fixed: 'left' } : {})
+          width: 80
+        },
+        {
+          slot: 'QUANITY',
+          prop: 'QUANITY',
+          label: '收货数量',
+          align: 'right',
+          showOverflowTooltip: true,
+          width: 96
         },
         {
           columnKey: 'VarCode',
           prop: 'VarCode',
           slot: 'VarCode',
           label: '品种编码',
-          align: 'center',
+          align: 'left',
           showOverflowTooltip: true,
-          width: 150
+          width: 124
         },
         {
           prop: 'CHARGING_CODE',
           label: '收费编码',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 112
+        },
+        {
+          prop: 'VarName',
+          label: '品种全称',
+          align: 'left',
+          showOverflowTooltip: true,
+          minWidth: 192
+        },
+        {
+          prop: 'Used_Name',
+          label: '常用名',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 120
+        },
+        {
+          prop: 'GG',
+          label: '型号/规格',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 160
+        },
+        {
+          prop: 'Manufacturing',
+          label: '生产企业名称',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 180
+        },
+        {
+          prop: 'PKG_SPEC',
+          label: '包装规格',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 200,
+          formatter: (row) => this.formatPkgSpec(row)
+        },
+        {
+          prop: 'Day_Consume_Qty',
+          label: '月均用量',
+          align: 'right',
+          showOverflowTooltip: true,
+          width: 96
+        },
+        {
+          prop: 'StockQty',
+          label: '中心库库存',
+          align: 'right',
+          showOverflowTooltip: true,
+          width: 120
+        },
+        {
+          columnKey: 'REGISTRATION_VALID_DATE',
+          slot: 'REGISTRATION_VALID_DATE',
+          label: '注册证到期',
           align: 'center',
           showOverflowTooltip: true,
           width: 120
         },
         {
-          prop: 'ITEM_NAME',
-          label: '科研费用名称',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 150
-        },
-        {
-          slot: 'QUANITY',
-          prop: 'QUANITY',
-          label: '收货数量',
+          columnKey: 'DET_CONTRACT_END',
+          prop: 'DET_CONTRACT_END',
+          slot: 'DET_CONTRACT_END',
+          label: '合同明细到期',
           align: 'center',
           showOverflowTooltip: true,
           width: 120
@@ -468,44 +566,16 @@ export default {
           }
         },
         {
-          prop: 'VarName',
-          label: '品种全称',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 330
-        },
-        {
-          prop: 'Used_Name',
-          label: '常用名',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 180
-        },
-        {
-          prop: 'GG',
-          label: '型号/规格',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 180
-        },
-        {
-          prop: 'Manufacturing',
-          label: '生产企业名称',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 180
-        },
-        {
           prop: 'Brand',
           label: '品牌',
-          align: 'center',
+          align: 'left',
           showOverflowTooltip: true,
-          width: 180
+          width: 96
         },
         {
           prop: 'SUPPLIER_NAME',
           label: '启用供应商',
-          align: 'center',
+          align: 'left',
           showOverflowTooltip: true,
           width: 180
         },
@@ -519,46 +589,9 @@ export default {
           width: 90
         },
         {
-          columnKey: 'DET_CONTRACT_END',
-          prop: 'DET_CONTRACT_END',
-          slot: 'DET_CONTRACT_END',
-          label: '合同明细到期',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 120
-        },
-        {
-          prop: 'Day_Consume_Qty',
-          label: '平均用量(默认近30天)',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 150
-        },
-        {
-          prop: 'StockQty',
-          label: '中心库库存',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 120
-        },
-        {
-          prop: 'TJ_QTY',
-          label: '提交数量',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 80
-        },
-        {
-          prop: 'Unit',
-          label: '单位',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 80
-        },
-        {
           prop: 'Price',
           label: '结算价',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
           width: 80,
           formatter: (row, column, cellValue) => {
@@ -570,30 +603,16 @@ export default {
           prop: 'PAG_TYPE',
           slot: 'PAG_TYPE',
           label: '包装规格',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 110
-        },
-        {
-          prop: 'BigBoxCount',
-          label: '大包装数量',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 110
-        },
-        {
-          prop: 'MinBoxCount',
-          label: '中包装数量',
-          align: 'center',
+          align: 'left',
           showOverflowTooltip: true,
           width: 110
         },
         {
           prop: 'TOTAL_DOLLAR',
           label: '总金额',
-          align: 'center',
+          align: 'right',
           showOverflowTooltip: true,
-          width: 90,
+          width: 80,
           formatter: (row) => {
             return this.$numeral(
               Number(row.Price) * Number(row.PlanQty)
@@ -625,18 +644,25 @@ export default {
           }
         },
         {
-          columnKey: 'IMAGE_BUTTON',
-          slot: 'IMAGE_BUTTON',
-          label: '图片',
-          align: 'center',
-          width: 80
+          prop: 'ITEM_NAME',
+          label: '科研费用名称',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 150
         },
         {
           columnKey: 'REMARK',
           prop: 'REMARK',
           slot: 'REMARK',
           label: '备注',
-          align: 'center',
+          align: 'left',
+          showOverflowTooltip: true,
+          width: 110
+        },
+        {
+          prop: 'SPDBZ',
+          label: 'SPD备注',
+          align: 'left',
           showOverflowTooltip: true,
           width: 110
         },
@@ -644,36 +670,19 @@ export default {
           columnKey: 'SKU',
           slot: 'SKU',
           label: 'SKU',
-          align: 'center',
+          align: 'left',
           showOverflowTooltip: true,
           width: 110,
           show: HOME_HP == 'bdrm'
-        },
-        {
-          prop: 'SPDBZ',
-          label: 'SPD备注',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 110
-        },
-        {
-          columnKey: 'REGISTRATION_VALID_DATE',
-          slot: 'REGISTRATION_VALID_DATE',
-          label: '注册证到期',
-          align: 'center',
-          showOverflowTooltip: true,
-          width: 120,
-          show: HOME_HP == 'bdrm'
         }
       ],
-      tableHeight: 320,
       toolStyle: {
         display: 'flex',
         'flex-wrap': 'wrap',
         'align-items': 'flex-end'
       },
       pageSize: 9999999,
-      pagerCount: 2,
+      pagerCount: 5,
       pageSizes: [100, 9999999],
       selection: [],
       current: null,
@@ -697,9 +706,32 @@ export default {
     };
   },
   methods: {
+    calcTableHeight() {
+      this.schedulePaneTableHeight && this.schedulePaneTableHeight();
+    },
+    onWindowResize() {
+      clearTimeout(this._resizeTimer);
+      this._resizeTimer = setTimeout(this.calcTableHeight, 120);
+    },
     formatDate(date) {
       if (!date) return '-';
       return this.$moment(date).format('YYYY-MM-DD');
+    },
+    /** 单档包装：始终 数量/单位 */
+    formatPkgQtyUnit(qty, unit) {
+      const q = qty == null || qty === '' ? '' : String(qty).trim();
+      const u = unit == null || unit === '' ? '' : String(unit).trim();
+      if (!q && !u) return '';
+      return `${q || '0'}/${u || '-'}`;
+    },
+    /** 大、中、小：数量/单位，数量/单位，数量/单位 */
+    formatPkgSpec(row) {
+      const parts = [
+        this.formatPkgQtyUnit(row.BigBoxCount, row.BIG_BOX_UNIT),
+        this.formatPkgQtyUnit(row.MinBoxCount, row.MIDDLE_PACKAGE_UNIT),
+        this.formatPkgQtyUnit(row.MIN_PKG_NUM, row.MIN_PKG_UNIT)
+      ].filter(Boolean);
+      return parts.length ? parts.join('，') : '-';
     },
     isDateExpired(date) {
       if (!date) return false;
@@ -883,31 +915,24 @@ export default {
           } else {
             this.$message({
               type: 'error',
-              message: res.message
+              message: res.msg || res.message || '审批失败'
             });
           }
-          this.ClickReload();
-          const where = {
+          this.ClickReload(true);
+          this.reload({
             PlanNum: this.KSDepartmentalPlanData.PlanNum
-          };
-          this.reload({ page: 1, where });
+          });
         })
         .catch((err) => {
           loading.close();
           this.$message({
             type: 'error',
-            message: err
+            message: (err && err.message) || err || '审批失败'
           });
         });
     },
     datasource({ page, limit, where, order }) {
-      let Dept_Two_CodeStr = '';
-      const userDeptList = this.$store.state.user.info.userDept;
-      for (let i = 0; i < userDeptList.length; i++) {
-        Dept_Two_CodeStr =
-          Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
-      }
-      where.DeptCode = Dept_Two_CodeStr;
+      where.DeptCode = buildCurrentDeptCode(this.$store.state.user.info);
       return SerachPlanListDeta({ page, limit, where, order }).then((res) => {
         const processedResult = (res.result || []).map((item) => {
           const rawCoef =
@@ -956,6 +981,7 @@ export default {
         );
         this.sumNumber = res.sumNumber;
         this.sumAount = Number(res.sumAount).toFixed(2);
+        this.$nextTick(this.calcTableHeight);
 
         return tData;
       });
@@ -976,7 +1002,7 @@ export default {
       this.$refs.table.reload({ page: 1, where });
     },
     ClickReload(IsReload) {
-      this.$emit('IsReload', IsReload);
+      this.$emit('clickReload', IsReload);
       this.$emit('clickReload2');
     },
     remove(row) {
@@ -1034,12 +1060,9 @@ export default {
     },
     exportData(data) {
       const loading = this.$messageLoading('正在导出数据...');
-      let Dept_Two_CodeStr = '';
-      const userDeptList = this.$store.state.user.info.userDept;
-      for (let i = 0; i < userDeptList.length; i++) {
-        Dept_Two_CodeStr =
-          Dept_Two_CodeStr + userDeptList[i].Dept_Two_Code + ',';
-      }
+      const Dept_Two_CodeStr = buildCurrentDeptCode(
+        this.$store.state.user.info
+      );
 
       this.$refs.table.doRequest(({ where, order }) => {
         where.DeptCode = Dept_Two_CodeStr;
@@ -1161,67 +1184,107 @@ export default {
       'YZKSDepartmentalPlanDetailTableSize',
       JSON.stringify('mini')
     );
+  },
+  mounted() {
+    this.calcTableHeight();
+    this.$nextTick(this.calcTableHeight);
+    window.addEventListener('resize', this.onWindowResize);
+  },
+  activated() {
+    this.$nextTick(this.calcTableHeight);
+  },
+  beforeDestroy() {
+    clearTimeout(this._resizeTimer);
+    window.removeEventListener('resize', this.onWindowResize);
   }
 };
 </script>
 
 <style scoped>
 .ks-dept-plan-detail {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
-.ks-dept-plan-detail >>> .spd-panel--search,
+.ks-dept-plan-detail >>> .spd-table-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * ele-pro-table 会把 fullZIndex 写成常驻内联 z-index（非仅全屏）。
+ * 全屏层级改由 body > .ele-pro-table-fullscreen 的样式负责，这里保持 auto，
+ * 避免盖住右侧「整体风格设置」和分页 pageSize 下拉。
+ */
+.ks-dept-plan-detail >>> .ele-pro-table {
+  height: 100%;
+  z-index: auto !important;
+}
+
 .ks-dept-plan-detail >>> .spd-panel__body {
   overflow: visible;
   max-width: 100%;
 }
 
-.ks-dept-plan-detail >>> .ele-form-search.el-form--inline {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center;
-  width: 100%;
-  max-width: 100%;
-}
-
-.ks-dept-plan-detail >>> .ele-form-search .el-form-item {
+.ks-dept-plan-detail >>> .ks-dept-plan-detail-filters {
+  /* 不要抬 z-index：筛选区里嵌了弹窗时，会被下方表格 fixed 列盖住 */
+  position: relative;
+  z-index: auto;
   flex-shrink: 0;
-  margin-bottom: 6px;
-}
-
-.ks-dept-plan-detail >>> .ele-form-actions.el-form-item {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-right: 0 !important;
-}
-
-.ks-dept-plan-detail >>> .ele-form-actions .el-form-item__content {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px;
-  width: 100% !important;
-  max-width: 100% !important;
+  overflow: visible !important;
+  border-bottom: 1px solid #e6e8eb;
+  background: #fff;
 }
 
 .ks-dept-plan-detail >>> .spd-table-panel__wrap {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ks-dept-plan-detail >>> .ele-pro-table > .el-pagination {
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+}
+
+.ks-dept-plan-detail >>> .el-table th.el-table__cell {
+  text-align: center !important;
 }
 
 .ks-dept-plan-detail >>> .el-table th .cell {
   white-space: nowrap;
+  text-align: center !important;
 }
 
-.ks-dept-plan-detail >>> .ele-table-tool-default {
-  padding: 2px 0 0 4px;
-}
-
-.ks-dept-plan-detail >>> .ele-table-tool .ele-table-tool-title {
+.ks-dept-plan-detail >>> .ks-dept-plan-detail-toolbar.ele-table-tool {
   margin: 0;
+  padding: 0 12px;
+  min-height: 34px;
+}
+
+.ks-dept-plan-detail >>> .ks-dept-plan-detail-toolbar h6 {
+  margin: 0;
+  font: inherit;
+}
+
+.ks-dept-plan-detail-totals {
+  margin-right: 8px;
+  font-weight: 700;
+}
+
+.ks-dept-plan-detail >>> .ele-pro-table-fullscreen .ks-dept-plan-detail-filters {
+  display: none;
 }
 
 .ks-dept-plan-detail >>> .el-table .is-detail-deleted {
@@ -1231,6 +1294,28 @@ export default {
 
 .ks-dept-plan-detail >>> .el-table .is-detail-deleted td {
   background-color: #f5f7fa !important;
+}
+
+.plan-qty-text {
+  display: inline-block;
+  width: 100%;
+  text-align: right;
+}
+
+.plan-qty-input >>> .el-input__inner {
+  text-align: right;
+}
+
+.var-code-text {
+  cursor: default;
+}
+
+.var-code-text.is-empty-stock {
+  color: #f56c6c;
+}
+
+.var-code-text.has-stock {
+  color: #67c23a;
 }
 
 .coef-bulk-text {

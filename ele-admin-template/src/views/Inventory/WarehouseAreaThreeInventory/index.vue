@@ -63,7 +63,7 @@
                 :where="lastWhere"
                 :page-size="30"
                 :page-sizes="[30, 50, 100, 150, 200, 300, 999999]"
-                cache-key="WarehouseAreaThreeInventoryWarehouseTableV2"
+                cache-key="WarehouseAreaThreeInventoryWarehouseTableV3"
                 @done="onWarehouseTableDone"
               >
                 <template v-slot:warehouseAction="{ row }">
@@ -138,7 +138,7 @@
                   :datasource="deptMaterialDatasource"
                   :page-size="30"
                   :page-sizes="[30, 50, 100, 150, 200, 300, 999999]"
-                  cache-key="WarehouseAreaThreeInventoryDeptMaterialTable"
+                  cache-key="WarehouseAreaThreeInventoryDeptMaterialTableV2"
                 >
                   <template v-slot:deptMaterialAction="{ row }">
                     <el-link type="primary" :underline="false" @click="openDetail(row, 'dept')">明细</el-link>
