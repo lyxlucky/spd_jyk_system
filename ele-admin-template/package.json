@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vue-cli-service serve",
+    "login:bg": "node -e \"const url = require('url').pathToFileURL('scripts/login-background.html').href; console.log(url); require('@vue/cli-shared-utils').openBrowser(url)\"",
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
     "build:preview": "vue-cli-service build --mode preview",

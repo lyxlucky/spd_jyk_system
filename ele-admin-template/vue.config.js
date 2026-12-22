@@ -1,6 +1,7 @@
 const CompressionWebpackPlugin = require('compression-webpack-plugin');
 const { transformElementScss } = require('ele-admin/lib/utils/dynamic-theme');
 const path = require('path');
+const fs = require('fs');
 const { resolveHospitalAssetFiles } = require('./src/config/hospital-assets.js');
 
 function resolve(dir) {
@@ -10,8 +11,17 @@ function resolve(dir) {
 function resolveHospitalAssetPaths(env) {
   const files = resolveHospitalAssetFiles(env);
   const empty = resolve('src/config/hospital-asset-empty.js');
+  const logoPath = resolve(`src/assets/${files.logoFile}`);
+  // 登录页可选同名小图。缺省时使用原院标，不向无照片的院区引入预览图。
+  function loginVariant(file, suffix, fallback) {
+    if (!file) return fallback;
+    const variant = resolve(`src/assets/login/${path.parse(file).name}${suffix}`);
+    return fs.existsSync(variant) ? variant : fallback;
+  }
   return {
-    logoPath: resolve(`src/assets/${files.logoFile}`),
+    logoPath,
+    loginLogoPath: loginVariant(files.logoFile, '.png', logoPath),
+    loginPreviewPath: loginVariant(files.loginBgFile, '.preview.jpg', empty),
     sealPath: files.sealFile ? resolve(`src/assets/${files.sealFile}`) : empty,
     loginBgPath: files.loginBgFile
       ? resolve(`src/assets/${files.loginBgFile}`)
@@ -281,6 +291,8 @@ module.exports = {
     config.resolve.alias
       .set('hospital-logo', hospitalAssetPaths.logoPath)
       .set('hospital-seal', hospitalAssetPaths.sealPath)
+      .set('hospital-login-logo', hospitalAssetPaths.loginLogoPath)
+      .set('hospital-login-preview', hospitalAssetPaths.loginPreviewPath)
       .set('hospital-login-bg', hospitalAssetPaths.loginBgPath);
 
     // set svg-sprite-loader

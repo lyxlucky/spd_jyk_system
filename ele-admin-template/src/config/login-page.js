@@ -1,5 +1,7 @@
 import { HOME_HP } from '@/config/setting';
 import hospitalLoginBg from 'hospital-login-bg';
+import hospitalLoginPreview from 'hospital-login-preview';
+import hospitalLoginLogo from 'hospital-login-logo';
 
 /**
  * 登录页静态配置（背景、版权等）。
@@ -13,13 +15,16 @@ const LOGIN_PAGE_MAP = {
     phone: '5032',
     address: '外科楼负一楼C区汽车出入口、门诊楼负一楼A区汽车出口'
   },
-  szhn: {}
+  // 华南院标靠近照片顶部，宽屏裁切时优先保留楼顶。
+  szhn: { backgroundPosition: 'center 4%' },
+  lg: { backgroundPosition: 'center 35%' }
 };
 
 const DEFAULT_LOGIN_PAGE = {
   phone: '',
   address: '',
   copyright: '上海医药',
+  backgroundPosition: 'center',
   version: 'V 3.0'
 };
 
@@ -39,6 +44,8 @@ export function getLoginPageConfig() {
   return {
     ...DEFAULT_LOGIN_PAGE,
     ...hospital,
+    logo: assetUrl(hospitalLoginLogo),
+    preview: assetUrl(hospitalLoginPreview),
     background: assetUrl(hospitalLoginBg)
   };
 }

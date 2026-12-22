@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <link rel="icon" href="<%= BASE_URL %>favicon.ico">
+  <title><%- VUE_APP_NAME %></title>
+  <% const loginImages = [require('hospital-login-bg'), require('hospital-login-logo')]
+       .filter(url => typeof url === 'string' && url && !url.startsWith('data:')); %>
+  <% if (loginImages.length) { %>
+  <script>
+    // 与 hash 路由守卫保持一致，未登录访问业务链接也会进入登录页。
+    (function () {
+      if (/^#\/(sso\/winex|forget)\/?(?:\?|$)/i.test(location.hash)) return;
+      try {
+        if (localStorage.getItem('Token') || sessionStorage.getItem('Token')) return;
+      } catch (e) {
+        return;
+      }
+      <%= JSON.stringify(loginImages) %>.forEach(function (url) {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = url;
+        link.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(link);
+      });
+    })();
+  </script>
+  <% } %>
+</head>
+<body>
+  <noscript>请启用 JavaScript 后使用 <%- VUE_APP_NAME %>。</noscript>
+  <div id="app"></div>
+</body>
+</html>

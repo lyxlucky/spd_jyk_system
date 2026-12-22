@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+  <title>SPD 登录背景生成器</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #162e4a; background: #f3f6fa; font: 15px/1.6 "Microsoft YaHei UI","Microsoft YaHei",sans-serif }
+    main { max-width: 1110px; margin: auto; padding: 5vh 24px 32px }
+    header, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+    header { margin-bottom: 24px }
+    h1, h2, p { margin: 0 }
+    h1 { font-size: 25px }
+    h1 b { color: #1265be; font: 800 27px Arial; border-right: 1px solid #c5d1df; margin-right: 16px; padding-right: 16px }
+    h2, label { font-size: 16px; font-weight: 600 }
+    small, p { display: block; color: #556b84; font-size: 13px }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); gap: 20px; align-items: start }
+    section { border: 1px solid #dce4ef; background: white; border-radius: 14px; padding: 24px; min-width: 0 }
+    input, button { border-radius: 7px; border: 1px solid #c1cfdd; font: inherit; padding: 9px 14px; color: inherit; background: white }
+    button { cursor: pointer }
+    button:disabled { opacity: .5; cursor: default }
+    button:hover:enabled, .tab[aria-pressed=true] { color: #085cb5; background: #edf5ff; border-color: #90bcec }
+    :focus-visible { outline: 3px solid #86b8f3; outline-offset: 2px }
+    .tab { font-size: 13px; padding: 5px 12px; border-color: transparent }
+    #drop { display: grid; place-items: center; width: 100%; height: clamp(260px, 36vh, 390px); padding: 0; margin: 16px 0 12px; background: #f5f9fe; border: 1px dashed #9cb5d3; overflow: hidden }
+    #drop.ready { background: #edf2f8; border: 0 }
+    #drop.over { box-shadow: inset 0 0 0 3px #206bc6 }
+    #drop strong { display: block; margin: 10px auto 5px; font-size: 17px; color: #145eac }
+    #drop img { width: 100%; height: 100%; min-height: 0; object-fit: contain }
+    #source { overflow-wrap: anywhere }
+    #code { display: block; margin: 8px 0 4px; width: 100% }
+    #result { margin: 20px 0 }
+    .asset { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #e7edf5 }
+    .asset div { flex: 1; min-width: 0 }
+    .asset b { font-size: 14px }
+    .asset a { font-size: 13px; color: #1161b5; text-decoration: none }
+    .asset a:not([href]) { color: #8395aa }
+    .asset a[href]:hover { text-decoration: underline }
+    #save { color: white; background: #1164be; border: none; width: 100%; font-weight: 600; padding: 12px }
+    #save:hover:enabled { background: #0e559f; color: white }
+    #message { margin-top: 10px; overflow-wrap: anywhere }
+    .error { color: #ad301f }
+    .config { margin-top: 20px }
+    .config p { margin-top: 6px }
+    code { color: #20476f; font-family: Consolas, monospace; overflow-wrap: anywhere }
+    #line { display: block; padding: 12px; margin: 12px 0; border-radius: 7px; background: #f1f6fc; user-select: all }
+    @media(max-width: 840px) {
+      .grid { grid-template-columns: 1fr }
+      main { padding: 22px 14px }
+      section { padding: 16px }
+      h1 { font-size: 21px }
+      #drop { height: 240px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><b>SPD</b>登录背景生成器</h1>
+      <p>图片仅在当前浏览器处理，原图保持不变</p>
+    </header>
+    <div class="grid">
+      <section>
+        <div class="row">
+          <h2>照片预览</h2>
+          <div>
+            <button class="tab" aria-pressed="true" disabled>高清图</button>
+            <button class="tab" aria-pressed="false" disabled>占位图</button>
+          </div>
+        </div>
+        <input hidden id="file" type="file" accept="image/png,image/jpeg">
+        <button id="drop" aria-label="选择或更换原图">
+          <span id="empty">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#3977b7" stroke-width="2.2" aria-hidden="true">
+              <rect x="5" y="6" width="38" height="36" rx="6"/>
+              <circle cx="16" cy="17" r="4"/>
+              <path d="M5 34l10-9 8 7 10-13 10 12" stroke-linejoin="round"/>
+            </svg>
+            <strong>选择一张照片，或拖到这里</strong>
+            <small>支持 PNG 和 JPG，建议使用横向照片</small>
+          </span>
+          <img id="preview" hidden alt="转换后的背景图">
+        </button>
+        <p id="source" aria-live="polite">高清图和占位图会保留相同的构图。登录页会根据窗口比例裁切。</p>
+      </section>
+
+      <section>
+        <label for="code">医院或院区编码</label>
+        <input id="code" maxlength="40" autocomplete="off" spellcheck="false" placeholder="例如 stzl">
+        <p>用于生成文件名，请与项目配置中的编码保持一致。</p>
+        <div id="result">
+          <div class="asset">
+            <div><b>高清图 · WebP</b><small id="mainInfo">最长边 1920 像素</small></div>
+            <a id="mainLink">单独下载</a>
+          </div>
+          <div class="asset">
+            <div><b>占位图 · JPG</b><small id="miniInfo">小于 8 KB，随登录页一起加载</small></div>
+            <a id="miniLink">单独下载</a>
+          </div>
+        </div>
+        <button id="save" disabled>打包下载两张图</button>
+        <p id="message" role="status">选择照片并填写编码后即可下载。</p>
+      </section>
+    </div>
+
+    <section class="config">
+      <h2>接入项目</h2>
+      <p>将压缩包内的两张图放到 <code>src/assets/login/</code>。在 <code>src/config/hospital-assets.js</code> 中，按医院使用 <code>LOGIN_BG_BY_HP</code>，按部署环境使用 <code>LOGIN_BG_BY_ENV</code>。</p>
+      <code id="line">填写编码后，这里会显示可复制的配置。</code>
+      <p>已有同名配置时请核对或替换原条目。内外网共用同一院区照片时，两个环境键可以指向同一张高清图。重新构建后生效。</p>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const links = [byId('mainLink'), byId('miniLink')];
+    const drop = byId('drop');
+    const code = byId('code');
+    const save = byId('save');
+    let images = [];
+    let revision = 0;
+    let busy = false;
+
+    function report(text, error = false) {
+      byId('message').textContent = text;
+      byId('message').classList.toggle('error', error);
+    }
+
+    function update() {
+      const key = code.value.trim().toLowerCase();
+      const valid = /^[a-z0-9][a-z0-9_-]*$/.test(key);
+      const base = 'bg-login-' + key;
+      const ready = valid && images.length === 2 && !busy;
+      save.disabled = !ready;
+      byId('line').textContent = valid
+        ? "'" + key + "': 'login/" + base + ".webp',"
+        : '填写编码后，这里会显示可复制的配置。';
+      links.forEach((a, i) => {
+        a.removeAttribute('href');
+        if (ready) {
+          a.download = base + (i ? '.preview.jpg' : '.webp');
+          a.href = images[i].url;
+        }
+      });
+      if (busy) return;
+      if (key && !valid) return report('编码只能包含英文字母、数字、短横线和下划线，并以字母或数字开头。', true);
+      if (ready) return report(links[0].download + ' 和 ' + links[1].download);
+      report(images.length ? '请填写医院或院区编码。' : '请先选择一张 PNG 或 JPG 照片。');
+    }
+
+    function select(index) {
+      byId('preview').src = images[index].url;
+      tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === index));
+    }
+
+    function reset() {
+      images.forEach(item => URL.revokeObjectURL(item.url));
+      images = [];
+      drop.classList.remove('ready');
+      byId('preview').hidden = true;
+      byId('preview').removeAttribute('src');
+      byId('empty').hidden = false;
+      tabs.forEach(tab => { tab.disabled = true; });
+      byId('mainInfo').textContent = '最长边 1920 像素';
+      byId('miniInfo').textContent = '小于 8 KB，随登录页一起加载';
+      byId('source').textContent = '';
+      update();
+    }
+
+    // 每次从原图等比缩放。先尝试不同质量，细节过多时再降低尺寸。
+    async function encode(photo, type, sizes, qualities, maxBytes) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      for (const size of sizes) {
+        const ratio = Math.min(1, size / Math.max(photo.width, photo.height));
+        canvas.width = Math.max(1, Math.round(photo.width * ratio));
+        canvas.height = Math.max(1, Math.round(photo.height * ratio));
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+        for (const quality of qualities) {
+          const blob = await new Promise(done => canvas.toBlob(done, type, quality));
+          if (!blob || blob.type !== type) throw new Error('当前浏览器无法导出 WebP 或 JPG，请使用 Chrome 或 Edge。');
+          if (blob.size < maxBytes) {
+            return { blob, info: canvas.width + ' × ' + canvas.height + ' · ' + (blob.size / 1024).toFixed(1) + ' KB' };
+          }
+        }
+      }
+      throw new Error('未能压缩到目标体积，请换一张照片后重试。');
+    }
+
+    async function convert(file) {
+      if (!file) return;
+      const id = ++revision;
+      busy = true;
+      reset();
+      report('正在生成两张图片…');
+      let photo;
+      try {
+        const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+        const png = [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => bytes[i] === n);
+        if (!png && !(bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)) {
+          throw new Error('请选择 PNG 或 JPG 原图。');
+        }
+        photo = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        if (id !== revision) return;
+        const main = await encode(photo, 'image/webp', [1920, 1680, 1440, 1200, 960], [.82, .76, .69], 410000);
+        const mini = await encode(photo, 'image/jpeg', [320, 288, 256, 224, 192, 160, 128, 96], [.58, .46, .36], 8000);
+        if (id !== revision) return;
+        images = [main, mini].map(item => ({ ...item, url: URL.createObjectURL(item.blob) }));
+        byId('source').textContent = file.name + ' · ' + photo.width + ' × ' + photo.height + ' · 点击预览可更换原图';
+        byId('mainInfo').textContent = main.info;
+        byId('miniInfo').textContent = mini.info;
+        byId('preview').hidden = false;
+        byId('empty').hidden = true;
+        drop.classList.add('ready');
+        tabs.forEach(tab => { tab.disabled = false; });
+        select(0);
+        busy = false;
+        update();
+      } catch (err) {
+        if (id !== revision) return;
+        busy = false;
+        reset();
+        report(err instanceof DOMException ? '无法读取照片，请检查图片是否损坏。' : err.message, true);
+      } finally {
+        if (photo) photo.close();
+      }
+    }
+
+    // 图片已压缩，ZIP 使用 STORE。只写入两张成品，离线使用无需引入第三方库。
+    function zip(files) {
+      const data = [], directory = [];
+      let offset = 0, directorySize = 0;
+      const now = new Date();
+      const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      for (const file of files) {
+        const name = new TextEncoder().encode(file.name);
+        let crc = -1;
+        for (const byte of file.bytes) {
+          crc ^= byte;
+          for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+        }
+        const local = new DataView(new ArrayBuffer(30));
+        local.setUint32(0, 0x04034b50, true);
+        local.setUint16(4, 20, true);
+        local.setUint16(12, date, true);
+        local.setUint32(14, ~crc, true);
+        local.setUint32(18, file.bytes.length, true);
+        local.setUint32(22, file.bytes.length, true);
+        local.setUint16(26, name.length, true);
+
+        const entry = new DataView(new ArrayBuffer(46));
+        entry.setUint32(0, 0x02014b50, true);
+        entry.setUint16(4, 20, true);
+        new Uint8Array(entry.buffer).set(new Uint8Array(local.buffer, 4), 6);
+        entry.setUint32(42, offset, true);
+        data.push(local, name, file.bytes);
+        directory.push(entry, name);
+        offset += local.byteLength + name.length + file.bytes.length;
+        directorySize += entry.byteLength + name.length;
+      }
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true);
+      end.setUint16(8, files.length, true);
+      end.setUint16(10, files.length, true);
+      end.setUint32(12, directorySize, true);
+      end.setUint32(16, offset, true);
+      return new Blob([...data, ...directory, end], { type: 'application/zip' });
+    }
+
+    save.onclick = async () => {
+      const link = document.createElement('a');
+      link.download = links[0].download.replace(/\.webp$/, '.zip');
+      try {
+        const files = await Promise.all(images.map(async (item, i) => ({
+          name: links[i].download, bytes: new Uint8Array(await item.blob.arrayBuffer())
+        })));
+        link.href = URL.createObjectURL(zip(files));
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      } catch {
+        report('打包失败，请分别点击两处“单独下载”。', true);
+      }
+    };
+    tabs.forEach((tab, i) => { tab.onclick = () => select(i); });
+    code.oninput = update;
+    drop.onclick = () => byId('file').click();
+    byId('file').onchange = event => {
+      convert(event.target.files[0]);
+      event.target.value = '';
+    };
+    window.ondragover = e => e.preventDefault();
+    window.ondrop = e => e.preventDefault();
+    drop.ondragover = () => drop.classList.add('over');
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => {
+      drop.classList.remove('over');
+      convert(e.dataTransfer.files[0]);
+    };
+  </script>
+</body>
+</html>

@@ -72,15 +72,15 @@ const SEAL_BY_HP = {
 };
 
 const LOGIN_BG_BY_HP = {
-  szhn: 'bg-login-szhn.jpg',
+  szhn: 'login/bg-login-szhn.webp',
   chrmyy: 'bg-login.jpg',
-  lg: 'bg-login-lr.png'
+  lg: 'login/bg-login-lr.webp'
 };
 
 /** 市二各院区共用 se2，登录背景按部署环境区分 */
 const LOGIN_BG_BY_ENV = {
-  sebb: 'bg-login-sebb.png',
-  sebbww: 'bg-login-sebb.png',
+  sebb: 'login/bg-login-sebb.webp',
+  sebbww: 'login/bg-login-sebb.webp',
   selh: 'bg-login-selh.jpg',
   selhww: 'bg-login-selh.jpg',
   sedp: 'bg-login-sedp.jpg',

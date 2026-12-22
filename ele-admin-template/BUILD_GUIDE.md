@@ -1,5 +1,14 @@
 # 环境部署说明
 
+## 用一张照片制作登录背景
+
+用 Chrome 或 Edge 打开 [登录背景生成器](scripts/login-background.html)。也可以在已安装依赖的前端项目目录执行 `npm run login:bg`。页面在本机处理图片，不会上传原图、修改项目或触发构建。
+
+1. 选择一张 PNG 或 JPG 原图，填写医院或院区编码，例如 `stzl`。建议用横向照片，主体尽量避开右侧登录卡片。
+2. 点击“打包下载两张图”，把压缩包内的 `bg-login-stzl.webp` 和 `bg-login-stzl.preview.jpg` 直接放入 `src/assets/login/`。如有同名文件，先确认要替换的院区。无需将原图或 ZIP 放进项目。
+3. 在 [hospital-assets.js](src/config/hospital-assets.js) 的 `LOGIN_BG_BY_HP` 中添加或更新 `stzl: 'login/bg-login-stzl.webp',`。多个院区共用医院编码时，在优先级更高的 `LOGIN_BG_BY_ENV` 中分别配置环境名，例如 `sebb` 和 `sebbww` 可共用 `login/bg-login-sebb.webp`。只需配置主图，同名占位图会自动匹配。
+4. 重启本地开发服务或重新构建对应环境。首次访问时验证背景构图、占位图和主图是否一致。未接入的新医院还需配置环境与医院编码的对应关系。
+
 ## 快速开始
 
 现在你可以使用以下命令来快速构建不同环境的项目：

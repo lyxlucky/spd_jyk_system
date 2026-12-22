@@ -1,100 +1,97 @@
 <template>
   <div class="login-page">
     <header class="login-topbar">
-      <div class="login-brand">
-        <img
-          class="login-fade-img"
-          :class="{ 'is-ready': logoReady }"
-          :src="logo"
-          alt="医院标识"
-        />
-      </div>
+      <img :src="contact.logo" alt="医院标识" />
     </header>
 
-    <div class="login-stage">
-      <div
-        v-if="backgroundUrl"
-        class="login-stage-bg"
-        :class="{ 'is-ready': bgReady }"
-        :style="bgLayerStyle"
-      />
-      <div class="login-card-shell">
-        <el-form
-          ref="form"
-          size="large"
-          :model="form"
-          :rules="rules"
-          class="login-card"
-          @keyup.enter.native="submit"
-        >
-          <div class="login-card-head">
-            <img
-              class="login-mark login-fade-img"
-              :class="{ 'is-seal': !!seal, 'is-ready': markReady }"
-              :src="seal || logo"
-              alt="医院标识"
+    <main
+      class="login-stage"
+      :class="{ 'no-photo': !contact.background }"
+      :style="stageStyle"
+    >
+      <el-form
+        ref="form"
+        size="large"
+        :model="form"
+        :rules="rules"
+        class="login-card"
+        @submit.native.prevent
+        @keyup.enter.native="submit"
+      >
+        <div class="login-card-head">
+          <div class="login-brand">
+            <img v-if="seal" :src="seal" alt="院徽" />
+            SPD
+          </div>
+          <h1 class="login-heading">医疗机构医疗器械供应链管理系统</h1>
+        </div>
+
+        <el-form-item prop="username">
+          <el-input
+            clearable
+            autocomplete="username"
+            v-model="form.username"
+            aria-label="账号"
+            placeholder="账号"
+          />
+        </el-form-item>
+        <el-form-item prop="password">
+          <el-input
+            show-password
+            autocomplete="new-password"
+            v-model="form.password"
+            aria-label="密码"
+            placeholder="密码"
+          />
+        </el-form-item>
+        <el-form-item prop="code">
+          <div class="login-input-group">
+            <el-input
+              clearable
+              v-model="form.code"
+              aria-label="验证码"
+              placeholder="验证码"
             />
-            <div class="login-heading">医疗机构医疗器械供应链管理系统</div>
-            <div class="login-heading-sub">(SPD)</div>
-          </div>
-
-          <div class="login-card-body">
-            <el-form-item prop="username">
-              <el-input
-                clearable
-                autocomplete="username"
-                v-model="form.username"
-                placeholder="账号"
-              />
-            </el-form-item>
-            <el-form-item prop="password">
-              <el-input
-                show-password
-                autocomplete="new-password"
-                v-model="form.password"
-                placeholder="密码"
-              />
-            </el-form-item>
-            <el-form-item prop="code">
-              <div class="login-input-group">
-                <el-input clearable v-model="form.code" placeholder="验证码" />
-                <img
-                  alt="验证码"
-                  v-if="captcha"
-                  :src="captcha"
-                  class="login-captcha"
-                  @click="changeCaptcha"
-                />
-              </div>
-            </el-form-item>
-            <div class="login-assist">
-              <el-checkbox v-model="form.remember">记住密码</el-checkbox>
-              <el-link type="primary" :underline="false" @click="onForget">
-                忘记密码
-              </el-link>
-            </div>
-            <el-button
-              size="large"
-              type="primary"
-              class="login-btn"
-              :loading="loading"
-              @click="submit"
+            <button
+              type="button"
+              class="login-captcha"
+              title="点击刷新验证码"
+              aria-label="刷新验证码"
+              :disabled="captchaLoading"
+              @keyup.enter.stop
+              @click="changeCaptcha"
             >
-              {{ loading ? $t('login.loading') : '登录' }}
-            </el-button>
+              <img v-if="captcha" :src="captcha" alt="验证码" />
+              <span v-else>{{ captchaLoading ? '加载中…' : '点击刷新' }}</span>
+            </button>
           </div>
+        </el-form-item>
+        <div class="login-assist">
+          <el-checkbox v-model="form.remember">记住密码</el-checkbox>
+          <el-link type="primary" :underline="false" @click="onForget">
+            忘记密码
+          </el-link>
+        </div>
+        <el-button
+          size="large"
+          type="primary"
+          class="login-btn"
+          :loading="loading"
+          @click="submit"
+        >
+          {{ loading ? $t('login.loading') : '登录' }}
+        </el-button>
 
-          <div class="login-meta">
-            <img class="login-meta-logo" :src="sphLogo" alt="上海医药" />
-            <span>软件版权：{{ contact.copyright }}　版本：{{ contact.version }}</span>
-          </div>
-        </el-form>
-      </div>
-    </div>
+        <div class="login-meta">
+          <img :src="sphLogo" alt="上海医药" />
+          <span>软件版权：{{ contact.copyright }}&emsp;版本：{{ contact.version }}</span>
+        </div>
+      </el-form>
+    </main>
 
     <footer class="login-footer">
-      <span class="login-footer-phone" :title="phoneText">{{ phoneText }}</span>
-      <span class="login-footer-address" :title="addressText">{{ addressText }}</span>
+      <span :title="phoneText">{{ phoneText }}</span>
+      <span :title="addressText">{{ addressText }}</span>
     </footer>
   </div>
 </template>
@@ -102,35 +99,12 @@
 <script>
 import CryptoJS from 'crypto-js';
 import { getToken } from '@/utils/token-util';
-// 最近使用已停用
-// import { clearRecentMenus } from '@/utils/recent-menu-util';
 import { login, getCaptcha, getSTORAGE, getLoginPageContact } from '@/api/login';
-import { getHospitalLogo, getHospitalSeal } from '@/config/setting';
-import sphLogoImg from '@/assets/logoSph.jpg';
+import { getHospitalSeal } from '@/config/setting';
+import sphLogoImg from '@/assets/login/logoSph.png';
 import { getLoginPageConfig } from '@/config/login-page';
 
 const loginPageStatic = getLoginPageConfig();
-const hospitalLogoUrl = getHospitalLogo();
-const hospitalSealUrl = getHospitalSeal();
-
-/** 提前拉图，解码完成后再淡入，避免底色突变 */
-function preloadImage(url) {
-  return new Promise((resolve) => {
-    if (!url) {
-      resolve(false);
-      return;
-    }
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = url;
-  });
-}
-
-// 模块一加载就开始请求，尽量赶在 Vue 挂载前
-const bgPreload = preloadImage(loginPageStatic.background);
-const logoPreload = preloadImage(hospitalLogoUrl);
-const markPreload = preloadImage(hospitalSealUrl || hospitalLogoUrl);
 
 export default {
   // eslint-disable-next-line vue/multi-word-component-names
@@ -147,9 +121,8 @@ export default {
       captcha: '',
       contact: loginPageStatic,
       sphLogo: sphLogoImg,
-      bgReady: false,
-      logoReady: false,
-      markReady: false
+      seal: getHospitalSeal(),
+      captchaLoading: false
     };
   },
   computed: {
@@ -181,21 +154,18 @@ export default {
         ]
       };
     },
-    logo() {
-      return hospitalLogoUrl;
-    },
-    seal() {
-      return hospitalSealUrl;
-    },
-    backgroundUrl() {
-      return (this.contact && this.contact.background) || '';
-    },
-    bgLayerStyle() {
-      if (!this.backgroundUrl) {
-        return {};
-      }
+    stageStyle() {
+      const { background, preview, backgroundPosition } = this.contact;
+      if (!background) return {};
+      // 缩略图内联在登录模块中，和主图使用相同裁切，主图未下载或失败时仍可显示。
+      const layers = [
+        'linear-gradient(100deg, rgba(13,43,82,.025) 25%, rgba(13,43,82,.22) 95%)',
+        `url("${background}")`
+      ];
+      if (preview) layers.push(`url("${preview}")`);
       return {
-        backgroundImage: `url(${this.backgroundUrl})`
+        backgroundImage: layers.join(', '),
+        backgroundPosition
       };
     },
     phoneText() {
@@ -207,7 +177,6 @@ export default {
   },
   created() {
     document.body.classList.add('spd-login-body');
-    this.waitHospitalImages();
     this.loadContactFromConfig();
     this.form.username =
       localStorage.username != undefined
@@ -221,7 +190,6 @@ export default {
     if (getToken()) {
       this.goHome();
     } else {
-      // clearRecentMenus();
       this.changeCaptcha();
     }
   },
@@ -229,23 +197,6 @@ export default {
     document.body.classList.remove('spd-login-body');
   },
   methods: {
-    waitHospitalImages() {
-      bgPreload.then((ok) => {
-        if (ok) {
-          this.bgReady = true;
-        }
-      });
-      logoPreload.then((ok) => {
-        if (ok) {
-          this.logoReady = true;
-        }
-      });
-      markPreload.then((ok) => {
-        if (ok) {
-          this.markReady = true;
-        }
-      });
-    },
     loadContactFromConfig() {
       getLoginPageContact()
         .then((res) => {
@@ -270,6 +221,7 @@ export default {
       this.$message.info(tip);
     },
     submit() {
+      if (this.loading) return;
       this.$refs.form.validate((valid) => {
         if (!valid) {
           return false;
@@ -314,6 +266,8 @@ export default {
         .catch(() => {});
     },
     changeCaptcha() {
+      if (this.captchaLoading) return;
+      this.captchaLoading = true;
       getCaptcha()
         .then((data) => {
           this.captcha = data.base64;
@@ -322,6 +276,9 @@ export default {
         })
         .catch((e) => {
           this.$message.error(e.message);
+        })
+        .finally(() => {
+          this.captchaLoading = false;
         });
     },
     Encrypt(str) {
@@ -362,221 +319,140 @@ export default {
 
 <style lang="scss" scoped>
 .login-page {
-  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
   height: 100vh;
-  overflow: hidden;
-  box-sizing: border-box;
-  padding-top: 0;
-  background: #e8eef5;
-}
-
-/* 顶部整条白栏 */
-.login-topbar {
-  position: relative;
-  z-index: 3;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: auto;
-  padding: 4px 16px;
-  box-sizing: border-box;
+  height: 100dvh;
+  color: #162e4a;
   background: #fff;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
 }
 
-.login-brand {
+.login-topbar,
+.login-footer {
   display: flex;
   align-items: center;
-  min-width: 0;
+  flex: none;
+  padding: 0 clamp(18px, 3.6vw, 64px);
+}
+
+.login-topbar {
+  height: 58px;
 
   img {
-    display: block;
-    height: 36px;
-    width: auto;
-    max-width: 280px;
+    width: min(280px, 100%);
+    height: 44px;
     object-fit: contain;
-  }
-}
-
-.login-fade-img {
-  opacity: 0;
-  transition: opacity 0.45s ease;
-
-  &.is-ready {
-    opacity: 1;
+    object-position: left center;
   }
 }
 
 .login-stage {
-  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
-  padding: 18px 14vw 18px 24px;
-  background-color: #5b9fd4;
-}
+  padding: 16px 9vw 16px 24px;
+  overflow: auto;
+  background: #b3d6ee center / cover no-repeat;
 
-.login-stage-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-size: 100% 100%;
-  background-position: center center;
-  background-repeat: no-repeat;
-  opacity: 0;
-  transition: opacity 0.55s ease;
-
-  &.is-ready {
-    opacity: 1;
+  &.no-photo {
+    justify-content: center;
+    padding: 16px;
+    background-image:
+      radial-gradient(ellipse at 12% 0%, #f5fbff, transparent 65%),
+      linear-gradient(125deg, #9cccef, #d8edfc 62%, #aacef2);
   }
-}
-
-/* 外粗框 + 内外间距 + 中间阴影光晕 */
-.login-card-shell {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  width: clamp(360px, 28vw, 440px);
-  max-width: 100%;
-  height: 86%;
-  max-height: 720px;
-  margin: 0;
-  padding: 5px;
-  box-sizing: border-box;
-  border: 3px solid #2a5f9e;
-  border-radius: 2px;
-  background: rgba(170, 205, 235, 0.28);
-  box-shadow:
-    0 0 18px rgba(30, 90, 160, 0.55),
-    0 0 42px rgba(30, 90, 160, 0.32),
-    inset 0 0 22px rgba(80, 140, 200, 0.35);
 }
 
 .login-card {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 32px 30px 18px;
+  flex: none;
   box-sizing: border-box;
-  /* 勿 hidden：校验文案是 absolute，会被裁掉，100% 缩放时更明显 */
-  overflow: visible;
-  background: rgba(247, 250, 253, 0.92);
-  border: 1px solid rgba(154, 188, 224, 0.85);
-  border-radius: 1px;
-  box-shadow:
-    0 0 14px rgba(40, 100, 170, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(8px);
+  width: 408px;
+  max-width: 100%;
+  // 空间不足时从顶部开始滚动整张卡片，避免表单首尾被截断。
+  margin: auto 0;
+  padding: 32px 36px 24px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 46px rgba(16, 47, 98, .25);
 
-  /* Element 错误提示为 absolute，需预留下方空间，否则压住下一行输入框 */
   :deep(.el-form-item) {
-    margin-bottom: 28px;
+    margin-bottom: 22px;
   }
 
   :deep(.el-form-item__error) {
-    padding-top: 2px;
-    z-index: 2;
+    padding-top: 3px;
   }
 
   :deep(.el-input__inner) {
     height: 46px;
     line-height: 46px;
-    border-radius: 4px;
-    border-color: #d8dee8;
-    background: #fff;
+    border-radius: 6px;
     font-size: 15px;
+
+    &::placeholder {
+      color: #677b90;
+    }
   }
 
-  :deep(.el-input__inner::placeholder) {
-    color: #c0c4cc;
+  :deep(.el-input__inner:focus) {
+    border-color: #1366c6;
   }
 }
 
-/* 登录块内容顺序：上院徽标题 → 中表单 → 下版权 */
 .login-card-head {
-  flex: none;
-  text-align: center;
+  margin-bottom: 28px;
 }
 
-.login-card-body {
-  flex: 1;
+.login-brand {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
+  align-items: center;
+  gap: 10px;
+  color: #1364bb;
+  font: 800 29px/1.1 Arial, sans-serif;
+  letter-spacing: -0.6px;
 
-.login-mark {
-  display: block;
-  width: auto;
-  max-width: 78%;
-  height: auto;
-  max-height: 88px;
-  margin: 0 auto 12px;
-  object-fit: contain;
-
-  &.is-seal {
-    width: 132px;
-    height: 132px;
-    max-width: none;
-    max-height: none;
-    margin-bottom: 10px;
+  img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
   }
-}
-
-.login-heading,
-.login-heading-sub {
-  text-align: center;
-  color: #2b2f36;
-  font-weight: 700;
-  line-height: 1.4;
 }
 
 .login-heading {
+  margin: 7px 0 0;
+  color: #162e4a;
   font-size: 20px;
-}
-
-.login-heading-sub {
-  margin: 4px 0 0;
-  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .login-input-group {
-  display: flex;
-  align-items: center;
-
-  :deep(.el-input) {
-    flex: 1;
-  }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 12px;
 }
 
 .login-captcha {
+  display: block;
+  width: 100%;
   height: 46px;
-  width: 118px;
-  margin-left: 10px;
-  border-radius: 4px;
-  border: 1px solid #d8dee8;
-  background: #fff;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f3f7fd;
+  color: #52657d;
+  font-size: 13px;
   cursor: pointer;
 
-  &:hover {
-    opacity: 0.8;
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 }
 
@@ -584,190 +460,149 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   font-size: 14px;
-
-  :deep(.el-checkbox__label) {
-    color: #606266;
-  }
+  line-height: 1.5;
 }
 
 .login-btn {
   display: block;
   width: 100%;
-  height: 48px;
+  height: 46px;
   padding: 0;
-  line-height: 48px;
-  border-radius: 4px;
+  border-radius: 6px;
+  color: #fff;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 4px;
-  background: #2f7cf6;
-  border-color: #2f7cf6;
+  background: #1366c6;
+  border-color: #1366c6;
 
   &:hover,
   &:focus {
-    background: #1f6de8;
-    border-color: #1f6de8;
+    background: #0d55ac;
+    border-color: #0d55ac;
   }
 }
 
 .login-meta {
-  flex: none;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 20px;
-  color: #7a8494;
-  font-size: 11px;
+  padding-top: 22px;
+  color: #657487;
+  font-size: 12px;
   line-height: 1.4;
-}
 
-.login-meta-logo {
-  flex: none;
-  height: 22px;
-  width: auto;
-  object-fit: contain;
+  img {
+    width: 62px;
+    height: 22px;
+    object-fit: contain;
+  }
 }
 
 .login-footer {
-  position: relative;
-  flex: none;
-  z-index: 3;
-  height: 48px;
-  padding: 0 28px;
-  box-sizing: border-box;
-  background: #fff;
-  color: #303133;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 48px;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  color: #53677c;
+  font-size: 13px;
+  line-height: 1.5;
+
+  span {
+    min-width: 0;
+    max-width: 64%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
-.login-footer-phone,
-.login-footer-address {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+@media (max-height: 680px) {
+  .login-topbar {
+    height: 44px;
 
-.login-footer-phone {
-  display: inline-block;
-  max-width: 42%;
-  vertical-align: top;
-}
-
-.login-footer-address {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  max-width: 54%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-@media screen and (max-height: 760px) {
-  .login-card {
-    padding: 20px 28px 14px;
+    img {
+      height: 36px;
+    }
   }
 
-  .login-mark {
-    max-height: 56px;
-    margin: 0 auto 8px;
+  .login-footer {
+    height: 38px;
+  }
 
-    &.is-seal {
-      width: 96px;
-      height: 96px;
+  .login-stage {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .login-card {
+    padding: 22px 36px 18px;
+
+    :deep(.el-form-item) {
+      margin-bottom: 19px;
     }
+
+    :deep(.el-input__inner),
+    .login-captcha,
+    .login-btn {
+      height: 40px;
+      line-height: 38px;
+    }
+  }
+
+  .login-card-head {
+    margin-bottom: 18px;
+  }
+
+  .login-brand {
+    font-size: 24px;
+
+    img {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  .login-heading {
+    margin-top: 4px;
+  }
+
+  .login-assist {
+    margin-bottom: 14px;
+  }
+
+  .login-meta {
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .login-stage {
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .login-card {
+    padding-left: 22px;
+    padding-right: 22px;
   }
 
   .login-heading {
     font-size: 17px;
   }
 
-  .login-heading-sub {
-    margin-bottom: 14px;
-    font-size: 15px;
-  }
-
-  .login-card :deep(.el-form-item) {
-    margin-bottom: 24px;
-  }
-
-  .login-card :deep(.el-input__inner),
-  .login-captcha {
-    height: 40px;
-    line-height: 40px;
-  }
-
-  .login-assist {
-    margin-bottom: 12px;
-  }
-
-  .login-btn {
-    height: 42px;
-    line-height: 42px;
-    font-size: 15px;
-  }
-
-  .login-meta {
-    padding-top: 12px;
-  }
-}
-
-@media screen and (max-width: 560px) {
-  .login-topbar {
-    height: auto;
-    padding: 3px 12px;
-  }
-
-  .login-brand img {
-    height: 32px;
-  }
-
-  .login-stage {
-    justify-content: center;
-    padding: 12px 16px 16px;
-  }
-
-  .login-card-shell {
-    width: 100%;
-    height: auto;
-    max-height: 100%;
-    padding: 5px;
-  }
-
-  .login-card {
-    padding: 28px 22px 16px;
-  }
-
-  .login-card-body {
-    justify-content: flex-start;
-    margin-top: 18px;
-  }
-
   .login-footer {
-    display: flex;
-    flex-wrap: wrap;
-    height: auto;
-    line-height: 1.5;
+    flex-direction: column;
     align-items: flex-start;
-    padding: 8px 16px;
-  }
+    gap: 0;
+    height: auto;
+    padding: 6px 14px;
 
-  .login-footer-phone,
-  .login-footer-address {
-    position: static;
-    display: block;
-    flex: 1 1 100%;
-    max-width: none;
-    transform: none;
-    text-align: left;
-    white-space: normal;
-    line-height: 1.5;
+    span {
+      max-width: 100%;
+    }
   }
 }
 </style>
