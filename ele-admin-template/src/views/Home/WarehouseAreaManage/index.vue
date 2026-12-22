@@ -5,9 +5,20 @@
         <div class="panel-header">
           <div>
             <div class="panel-title">库房库区管理</div>
-            <div class="panel-subtitle">点击左侧库房/库区，查看关联科室。</div>
+            <div class="panel-subtitle">点击左侧库房/库区，查看关联科室；勾选可批量设置权限。</div>
           </div>
-          <el-button type="success" size="mini" icon="el-icon-plus" @click="openAreaDialog()">新增</el-button>
+          <div class="relation-actions">
+            <el-button
+              size="mini"
+              type="warning"
+              icon="el-icon-lock"
+              :disabled="areaCheckedCount === 0"
+              @click="openBatchAuthDialog"
+            >
+              批量设置权限{{ areaCheckedCount ? `(${areaCheckedCount})` : '' }}
+            </el-button>
+            <el-button type="success" size="mini" icon="el-icon-plus" @click="openAreaDialog()">新增</el-button>
+          </div>
         </div>
 
         <el-form :inline="true" :model="areaQuery" size="mini" class="query-form area-query-form">
@@ -65,10 +76,14 @@
           show-overflow
           highlight-current-row
           :row-config="{ isHover: true, isCurrent: true }"
+          :checkbox-config="{ highlight: true }"
           :column-config="{ resizable: true }"
           empty-text="暂无库房/库区数据"
           @cell-click="handleAreaCellClick"
+          @checkbox-change="handleAreaCheckboxChange"
+          @checkbox-all="handleAreaCheckboxAll"
         >
+          <vxe-column type="checkbox" width="46" align="center" />
           <vxe-column type="seq" title="序号" width="55" align="center" />
           <vxe-column field="AREA_CODE" title="编码" min-width="120" />
           <vxe-column field="AREA_NAME" title="名称" min-width="150" />
@@ -491,11 +506,17 @@
       :visible.sync="authDialogVisible"
       :area="authArea"
     />
+
+    <WarehouseAreaBatchAuthDialog
+      :visible.sync="batchAuthDialogVisible"
+      :areas="batchAuthAreas"
+    />
   </div>
 </template>
 
 <script>
 import WarehouseAreaAuthDialog from './components/WarehouseAreaAuthDialog.vue';
+import WarehouseAreaBatchAuthDialog from './components/WarehouseAreaBatchAuthDialog.vue';
 import {
   queryWarehouseArea,
   getWarehouseAreaCode,
@@ -563,12 +584,16 @@ const defaultSpdAutoStockBatchForm = () => ({
 export default {
   name: 'WarehouseAreaManage',
   components: {
-    WarehouseAreaAuthDialog
+    WarehouseAreaAuthDialog,
+    WarehouseAreaBatchAuthDialog
   },
   data() {
     return {
       authDialogVisible: false,
       authArea: null,
+      batchAuthDialogVisible: false,
+      batchAuthAreas: [],
+      areaCheckedCount: 0,
       pageSizes: [15, 30, 50, 100],
       relPageSizes: [10, 20, 50, 100],
       areaQuery: defaultAreaQuery(),
@@ -655,6 +680,7 @@ export default {
         });
     },
     loadAreas() {
+      this.clearAreaCheckbox();
       return this.requestList(queryWarehouseArea, this.areaQuery, this.areaPage, 'areaLoading', 'areaRows', 'areaPage')
         .then(() => {
           if (!this.areaRows.length) {
@@ -735,7 +761,10 @@ export default {
       this.hisPage.page = page;
       this.loadHisRels();
     },
-    handleAreaCellClick({ row }) {
+    handleAreaCellClick({ row, column }) {
+      if (column && column.type === 'checkbox') {
+        return;
+      }
       this.selectArea(row, true);
     },
     selectArea(row, reload) {
@@ -1093,6 +1122,36 @@ export default {
       if (!row || !row.AREA_CODE) return;
       this.authArea = { ...row };
       this.authDialogVisible = true;
+    },
+    getAreaCheckboxRecords() {
+      if (!this.$refs.areaTable || typeof this.$refs.areaTable.getCheckboxRecords !== 'function') {
+        return [];
+      }
+      return this.$refs.areaTable.getCheckboxRecords() || [];
+    },
+    syncAreaCheckedCount() {
+      this.areaCheckedCount = this.getAreaCheckboxRecords().length;
+    },
+    handleAreaCheckboxChange() {
+      this.syncAreaCheckedCount();
+    },
+    handleAreaCheckboxAll() {
+      this.syncAreaCheckedCount();
+    },
+    clearAreaCheckbox() {
+      this.areaCheckedCount = 0;
+      if (this.$refs.areaTable && typeof this.$refs.areaTable.clearCheckboxRow === 'function') {
+        this.$refs.areaTable.clearCheckboxRow();
+      }
+    },
+    openBatchAuthDialog() {
+      const records = this.getAreaCheckboxRecords().filter((row) => row && row.AREA_CODE);
+      if (!records.length) {
+        this.$message.warning('请先勾选需要设置权限的库房/库区');
+        return;
+      }
+      this.batchAuthAreas = records.map((row) => ({ ...row }));
+      this.batchAuthDialogVisible = true;
     }
   }
 };
