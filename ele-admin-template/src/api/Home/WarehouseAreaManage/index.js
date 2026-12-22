@@ -96,6 +96,11 @@ export async function saveWarehouseAreaAuth(data) {
   return unwrap(res);
 }
 
+export async function batchSaveWarehouseAreaAuth(data) {
+  const res = await request.post('/WarehouseAreaManage/BatchSaveWarehouseAreaAuth', withToken(data));
+  return unwrap(res);
+}
+
 export async function enableWarehouseAreaAuth(data) {
   const res = await request.post('/WarehouseAreaManage/EnableWarehouseAreaAuth', withToken(data));
   return unwrap(res);
