@@ -1021,17 +1021,19 @@ export async function InsertVarietieBasic(payload) {
   return unwrap(res);
 }
 
-/** Excel 批量更新选定字段（对齐老页 Imp_updataField） */
+/** 提交选定字段更新任务。202 仅表示已受理，最终结果由任务查询返回。 */
 export async function ImpUpdataField(file, updataField, priceBox = 0) {
   const fd = new FormData();
   fd.append('FILE', file);
   fd.append('Token', token());
   fd.append('updataField', String(updataField));
   fd.append('price_box', String(priceBox ?? 0));
+  fd.append('asyncImport', '1');
   fd.append('nickname', '');
   const res = await request.post('/VarietieBasicInfo/Imp_updataField', fd, {
     headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 120000
+    timeout: 120000,
+    suppressTimeoutMessage: true
   });
   return res.data;
 }
@@ -1040,6 +1042,16 @@ export async function ImpUpdataField(file, updataField, priceBox = 0) {
 const urlEncodedHeaders = {
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
 };
+
+/** 不传任务号时，优先查当前用户未完成的任务。 */
+export async function GetFieldImportStatus(taskId = '') {
+  const res = await request.post(
+    '/VarietieBasicInfo/GetFieldImportStatus',
+    toUrlEncodedBody({ Token: token(), taskId }),
+    { ...urlEncodedHeaders, timeout: 15000, suppressTimeoutMessage: true }
+  );
+  return res.data;
+}
 
 /** 品种效期资料分页 */
 export async function GetVarExpirationData({

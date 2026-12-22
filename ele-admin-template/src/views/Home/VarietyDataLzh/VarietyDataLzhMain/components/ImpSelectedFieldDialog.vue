@@ -5,9 +5,11 @@
     width="560px"
     append-to-body
     :close-on-click-modal="false"
+    :show-close="phase !== 'uploading'"
+    :close-on-press-escape="phase !== 'uploading'"
     @update:visible="updateVisible"
   >
-    <el-form size="mini" label-width="130px">
+    <el-form v-show="phase !== 'running'" size="mini" label-width="130px" :disabled="busy">
       <el-form-item label="更新字段名：">
         <el-select v-model="updataField" filterable style="width: 100%">
           <el-option
@@ -19,7 +21,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="选择文件：">
-        <input ref="fileInput" type="file" accept=".xls,.xlsx" @change="onFileChange" />
+        <input ref="fileInput" type="file" accept=".xls,.xlsx" :disabled="busy" @change="onFileChange" />
       </el-form-item>
       <el-form-item v-if="updataField === '5'" label="同步合同价格：">
         <el-select v-model="priceBox" style="width: 100%">
@@ -28,19 +30,42 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <span class="tip">Excel格式：A列=品种编码，B列=更新值（第1行表头）</span>
+        <span class="tip">第 1 行为表头，A 列填品种编码，B 列填更新值。文件不超过 20 MB。</span>
       </el-form-item>
     </el-form>
+    <div aria-live="polite">
+      <el-alert
+        v-if="notice"
+        :title="notice.title"
+        :description="notice.description"
+        :type="notice.type"
+        :closable="false"
+        show-icon
+        class="import-status"
+      />
+    </div>
     <div slot="footer">
-      <el-button size="mini" @click="updateVisible(false)">取消</el-button>
-      <el-button type="primary" size="mini" :loading="loading" @click="onSubmit">确定</el-button>
+      <el-button size="mini" :disabled="phase === 'uploading'" @click="updateVisible(false)">关闭</el-button>
+      <el-button v-if="phase === 'retry'" type="primary" size="mini" @click="queryStatus()">
+        查询任务
+      </el-button>
+      <el-button
+        v-else-if="phase !== 'running'"
+        type="primary"
+        size="mini"
+        :disabled="busy"
+        :loading="phase === 'checking' || phase === 'uploading'"
+        @click="onSubmit"
+      >
+        {{ phase === 'uploading' ? '正在上传' : phase === 'checking' ? '正在查询' : '确定' }}
+      </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
 import { HOME_HP } from '@/config/setting';
-import { ImpUpdataField } from '@/api/Home/VarietyDataLzhMain';
+import { GetFieldImportStatus, ImpUpdataField } from '@/api/Home/VarietyDataLzhMain';
 import { resolveMedicalCodeLabel } from '@/views/Home/VarietyDataLzhAudit/utils';
 
 const BASE_FIELD_OPTIONS = [
@@ -151,10 +176,17 @@ export default {
       updataField: '1',
       priceBox: '0',
       file: null,
-      loading: false
+      phase: 'idle',
+      notice: null,
+      taskId: '',
+      pollTimer: null,
+      dialogVersion: 0
     };
   },
   computed: {
+    busy() {
+      return this.phase !== 'idle';
+    },
     fieldOptions() {
       const opts = BASE_FIELD_OPTIONS.map((item) => {
         if (!item.medicalKey) return { ...item };
@@ -203,14 +235,25 @@ export default {
     }
   },
   watch: {
-    visible(val) {
-      if (val) {
-        this.file = null;
+    visible: {
+      immediate: true,
+      handler(val) {
+        this.stopPolling();
+        this.clearFile();
+        if (!val) return;
         this.updataField = '1';
         this.priceBox = '0';
-        if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+        this.notice = null;
+        this.queryStatus('');
       }
     }
+  },
+  beforeDestroy() {
+    this.stopPolling();
+  },
+  deactivated() {
+    this.stopPolling();
+    if (this.visible) this.updateVisible(false);
   },
   methods: {
     updateVisible(v) {
@@ -219,7 +262,86 @@ export default {
     onFileChange(e) {
       this.file = e.target.files?.[0] || null;
     },
+    clearFile() {
+      this.file = null;
+      if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+    },
+    stopPolling() {
+      // 关闭后再打开时，上一轮尚未返回的请求也不能覆盖当前任务。
+      this.dialogVersion++;
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    },
+    showRetry(title) {
+      this.phase = 'retry';
+      this.notice = { type: 'warning', title, description: '请先查询任务结果，勿重复上传。' };
+    },
+    async queryStatus(taskId = this.taskId, failures = 0) {
+      const version = this.dialogVersion;
+      if (!taskId || this.phase !== 'running') this.phase = 'checking';
+      let res;
+      try {
+        res = await GetFieldImportStatus(taskId);
+      } catch (e) {
+        if (version !== this.dialogVersion) return;
+        if (e.code === 301) {
+          this.showRetry('登录已失效，请重新登录后查看任务');
+        } else if (failures < 2) {
+          this.notice = { type: 'warning', title: '查询暂时中断，5 秒后重试' };
+          this.pollTimer = setTimeout(() => this.queryStatus(taskId, failures + 1), 5000);
+        } else {
+          this.showRetry('暂时无法查询更新任务');
+        }
+        return;
+      }
+      if (version !== this.dialogVersion) return;
+      if (Number(res?.code) === 204 && !taskId) {
+        this.phase = 'idle';
+        this.taskId = '';
+        this.notice = null;
+        return;
+      }
+      if (!res?.taskId || (taskId && res.taskId !== taskId)) {
+        this.showRetry('未能确认当前任务的结果');
+        return;
+      }
+      const previous = !taskId && res.taskId !== this.taskId;
+      this.handleResult(res, previous);
+    },
+    handleResult(res, previous = false) {
+      const code = Number(res?.code);
+      const field = res?.field ? '【' + res.field + '】' : '';
+      if (code === 202 && res.taskId) {
+        this.taskId = res.taskId;
+        this.phase = 'running';
+        this.notice = {
+          type: 'info',
+          title: field + (res.msg || '正在更新'),
+          description: '后台处理中，可关闭窗口，重新打开后查看结果。'
+        };
+        this.pollTimer = setTimeout(() => this.queryStatus(), 3000);
+        return;
+      }
+      if (code !== 200 && code !== 400) {
+        this.showRetry(res?.msg || '提交结果未知');
+        return;
+      }
+      this.taskId = '';
+      this.phase = 'idle';
+      const success = code === 200;
+      const label = previous ? '上次任务 ' + (res.createdAt || '') : '';
+      this.notice = {
+        type: success ? 'success' : 'error',
+        title: label + field + (success ? '更新成功' : '更新失败'),
+        description: res.msg
+      };
+      if (success && !previous) {
+        this.clearFile();
+        this.$emit('success');
+      }
+    },
     async onSubmit() {
+      if (this.busy) return;
       if (!this.file) {
         this.$message.warning('请选择文件');
         return;
@@ -229,38 +351,40 @@ export default {
         this.$message.error('文件格式错误，请上传 .xls 或 .xlsx');
         return;
       }
+      if (this.file.size > 20 * 1024 * 1024 || this.file.size === 0) {
+        this.$message.error('请选择非空且不超过 20 MB 的 Excel 文件');
+        return;
+      }
+      const version = this.dialogVersion;
+      this.phase = 'confirming';
       try {
         await this.$confirm('确定更新吗?', '提示', { type: 'warning' });
       } catch (e) {
+        if (version === this.dialogVersion) this.phase = 'idle';
         return;
       }
-      this.loading = true;
+      if (version !== this.dialogVersion) return;
+      this.phase = 'uploading';
+      this.notice = null;
+      let res;
       try {
-        const res = await ImpUpdataField(this.file, this.updataField, this.priceBox);
-        if (res?.code == 200 || res?.code === '200') {
-          this.$alert(String(res.msg || '更新成功').replace(/\n/g, '<br/>'), '更新选定字段', {
-            dangerouslyUseHTMLString: true,
-            type: 'success'
-          });
-          this.updateVisible(false);
-          this.$emit('success');
-        } else {
-          this.$alert(String(res?.msg || '更新失败').replace(/\n/g, '<br/>'), '更新选定字段', {
-            dangerouslyUseHTMLString: true,
-            type: 'error'
-          });
-        }
+        res = await ImpUpdataField(this.file, this.updataField, this.priceBox);
       } catch (e) {
-        this.$message.error(e.message || '更新失败');
-      } finally {
-        this.loading = false;
+        if (version !== this.dialogVersion) return;
+        this.showRetry(e.code === 301 ? '登录已失效，请重新登录' : '上传响应中断，提交结果未知');
+        return;
       }
+      if (version === this.dialogVersion) this.handleResult(res);
     }
   }
 };
 </script>
 
 <style scoped>
+.import-status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .tip {
   color: #999;
   font-size: 12px;
