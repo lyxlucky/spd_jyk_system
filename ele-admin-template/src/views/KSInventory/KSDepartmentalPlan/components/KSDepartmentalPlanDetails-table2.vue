@@ -25,7 +25,7 @@
           :height="tableHeight"
           :full-height="fsHeight"
           :full-z-index="1"
-          cache-key="KSDepartmentalPlanDetailTable_v7"
+          cache-key="KSDepartmentalPlanDetailTable_v8"
           @fullscreen-change="onTableFullscreen"
           :row-class-name="detailRowClassName"
           @selection-change="onSelectionChange"
@@ -479,6 +479,13 @@
             showOverflowTooltip: true,
             width: 200,
             formatter: (row) => this.formatPkgSpec(row)
+          },
+          {
+            prop: 'MinBoxCount',
+            label: '中包装数量',
+            align: 'right',
+            showOverflowTooltip: true,
+            width: 110
           },
           {
             prop: 'Day_Consume_Qty',
@@ -969,6 +976,7 @@
                   '生产企业名称',
                   '申领数量',
                   '单位',
+                  '中包装数量',
                   '结算价',
                   '供应商名称'
                 ]
@@ -983,6 +991,7 @@
                   d.Manufacturing,
                   d.PlanQty,
                   d.Unit,
+                  d.MinBoxCount,
                   d.Price,
                   d.SUPPLIER_NAME
                 ]);
