@@ -10,11 +10,15 @@
     destroy-on-close
   >
     <ele-pro-table
+      v-if="visible"
+      v-loading="loading"
+      :element-loading-text="loadingText"
       size="mini"
       ref="table"
       :columns="columns"
       height="60vh"
-      :datasource="datasource"
+      :datasource="rows"
+      @refresh="loadSummary"
       :pageSize="pageSize"
       :pageSizes="pageSizes"
       highlight-current-row
@@ -28,7 +32,6 @@
               v-model="upShelfState"
               placeholder="定数包库存区域"
               style="width: 120px"
-              @change="reload"
             >
               <el-option label="全部" value=""></el-option>
               <el-option label="合格区" value="1"></el-option>
@@ -40,6 +43,7 @@
               size="mini"
               type="primary"
               icon="el-icon-download"
+              :disabled="loading || !rows.length"
               @click="handleExport"
               >导出</el-button
             >
@@ -56,7 +60,6 @@
 <script>
   import { utils, writeFile } from 'xlsx';
   import { getBdSzYyHisSsHz } from '@/api/Task/OPSConsumables';
-  import { exportToExcel } from '@/utils/excel-util.js';
 
   export default {
     name: 'SummaryDialog',
@@ -97,7 +100,8 @@
             prop: 'UNIT',
             label: '单位',
             align: 'center',
-            width: 76, showOverflowTooltip: true
+            width: 76,
+            showOverflowTooltip: true
           },
           {
             prop: 'MANUFACTURING_ENT_NAME',
@@ -125,13 +129,22 @@
             width: 90
           }
         ],
-        pageSize: 999999,
-        pageSizes: [10, 20, 50, 100, 999999],
+        pageSize: 50,
+        pageSizes: [10, 20, 50, 100],
+        rows: [],
+        loading: false,
+        loadingText: '',
+        controller: null,
+        requestId: 0,
         // 定数包库存区域：1-合格区，2-拣配区，空-全部，默认合格区
         upShelfState: '1'
       };
     },
     computed: {
+      queryKey() {
+        if (!this.visible) return '';
+        return JSON.stringify([this.upShelfState, this.selectedSSBH]);
+      },
       dialogVisible: {
         get() {
           return this.visible;
@@ -141,94 +154,109 @@
         }
       }
     },
+    watch: {
+      queryKey: {
+        immediate: true,
+        handler() {
+          this.loadSummary();
+        }
+      }
+    },
+    beforeDestroy() {
+      this.cancelSummary();
+    },
     methods: {
       handleClose() {
         this.dialogVisible = false;
       },
-      // 汇总查询条件：手术编号 + 定数包库存区域
-      buildWhere() {
-        return {
-          SSBH: this.selectedSSBH.map((item) => `'${item}'`).join(','),
-          DEF_UP_SHELF_STATE: this.upShelfState
-        };
+      cancelSummary() {
+        this.requestId++;
+        this.controller?.abort();
+        this.controller = null;
+        this.loading = false;
       },
-      // 切换定数包库存区域后重新加载
-      reload() {
-        this.$refs.table.reload({ page: 1 });
+      async loadSummary() {
+        this.cancelSummary();
+        this.rows = [];
+        if (!this.visible || !this.selectedSSBH.length) return;
+        const id = this.requestId;
+        const ids = [...new Set(this.selectedSSBH)];
+        if (typeof AbortController !== 'undefined') {
+          this.controller = new AbortController();
+        }
+        this.loadingText = `正在提交 ${ids.length} 台手术的汇总请求…`;
+        this.loading = true;
+        try {
+          const res = await getBdSzYyHisSsHz({
+            signal: this.controller?.signal,
+            onUploadProgress: (event) => {
+              if (id !== this.requestId || !this.loading) return;
+              if (event.total > 0 && event.loaded >= event.total) {
+                this.loadingText = `已发送 ${ids.length} 台手术，等待汇总结果…`;
+              }
+            },
+            page: 1,
+            limit: 999999,
+            where: {
+              SSBH: ids.map((item) => `'${item}'`).join(','),
+              DEF_UP_SHELF_STATE: this.upShelfState
+            }
+          });
+          // 切换区域或关闭后，旧请求不得覆盖当前汇总。
+          if (id !== this.requestId) return;
+          if (!Array.isArray(res.data) || res.total > res.data.length) {
+            this.$message.error('汇总数据不完整，请刷新后重试');
+            return;
+          }
+          // 只读快照供表格本地分页和全量导出共用。
+          this.$refs.table?.reload({ page: 1 });
+          this.rows = Object.freeze(res.data);
+        } catch (e) {
+          // 登录失效及请求超时已有统一拦截器提示。
+          if (id === this.requestId && e?.code !== 301 && e?.code !== 'ECONNABORTED') {
+            this.$message.error('汇总查询失败，请刷新后重试');
+          }
+        } finally {
+          if (id === this.requestId) {
+            this.controller = null;
+            this.loading = false;
+          }
+        }
       },
       handleExport() {
-        const loading = this.$messageLoading('导出中...');
-        getBdSzYyHisSsHz({
-          page: 1,
-          limit: 999999,
-          where: this.buildWhere()
-        })
-          .then((res) => {
-            if (res?.data.length == 0)
-              return this.$message.error('没有数据可导出');
-            const array = [
-              [
-                '品种编码',
-                '品种名称',
-                '规格型号',
-                '预约数量',
-                '单位',
-                '生产企业',
-                '散货库存',
-                '定数包库存',
-              ]
-            ];
-
-            res.data.forEach((item) => {
-              array.push([
-                item.VARIETIE_CODE_NEW,
-                item.VARIETIE_NAME,
-                item.SPECIFICATION_OR_TYPE,
-                item.FYSL,
-                item.UNIT,
-                item.MANUFACTURING_ENT_NAME,
-                item.SH_QTY,
-                item.DEF_QTY
-              ]);
-            });
-
-            writeFile(
-              {
-                SheetNames: ['Sheet1'],
-                Sheets: {
-                  Sheet1: utils.aoa_to_sheet(array)
-                }
-              },
-              '查看汇总.xlsx'
-            );
-            this.$message.success('导出成功');
-          })
-          .catch(() => {
-            loading.close();
-            this.$message.error('导出失败！');
-          })
-          .finally(() => {
-            loading.close();
+        if (this.loading || !this.rows.length) return;
+        try {
+          const data = [
+            [
+              '品种编码',
+              '品种名称',
+              '规格型号',
+              '预约数量',
+              '单位',
+              '生产企业',
+              '散货库存',
+              '定数包库存'
+            ]
+          ];
+          this.rows.forEach((item) => {
+            data.push([
+              item.VARIETIE_CODE_NEW,
+              item.VARIETIE_NAME,
+              item.SPECIFICATION_OR_TYPE,
+              item.FYSL,
+              item.UNIT,
+              item.MANUFACTURING_ENT_NAME,
+              item.SH_QTY,
+              item.DEF_QTY
+            ]);
           });
-      },
-      datasource({ page, limit }) {
-        return getBdSzYyHisSsHz({
-          page,
-          limit,
-          where: this.buildWhere()
-        })
-          .then((res) => {
-            return {
-              list: res.data || [],
-              count: res.total || 0
-            };
-          })
-          .catch(() => {
-            return {
-              list: [],
-              count: 0
-            };
-          });
+          const book = utils.book_new();
+          utils.book_append_sheet(book, utils.aoa_to_sheet(data), 'Sheet1');
+          writeFile(book, '查看汇总.xlsx');
+          this.$message.success('导出成功');
+        } catch (e) {
+          this.$message.error('导出失败！');
+        }
       }
     }
   };

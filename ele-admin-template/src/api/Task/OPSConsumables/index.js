@@ -60,7 +60,11 @@ export async function getBdSzYyHisSsHz(params) {
   };
   let res = await request.post(
     '/DeptPlanTransfer/getBdSzYyHisSsHz',
-    formatData
+    formatData,
+    {
+      signal: params.signal,
+      onUploadProgress: params.onUploadProgress
+    }
   );
 
   if (res.data.code == 200) {

@@ -231,7 +231,7 @@
     ></UpdateUserInfoDialog>
     <SummaryDialog
       :visible.sync="summaryDialogVisible"
-      :selectedSSBH="selection.map((item) => item.SSBH)"
+      :selectedSSBH="summarySSBH"
     ></SummaryDialog>
     <SurgeryChangeNotifyDialog
       :visible.sync="notifyDialogVisible"
@@ -277,6 +277,7 @@
         currentRow: null,
         selection: [], // 选中的行
         summaryDialogVisible: false, // 汇总对话框显示状态
+        summarySSBH: [],
         // 日期选择器快捷选项
         pickerOptions: {
           shortcuts: [
@@ -712,8 +713,12 @@
         this.selection = selection;
       },
       handleShowSummary() {
-        if (this.selection.length === 0) {
-          this.$message.warning('请至少选择一条数据');
+        // 点击时固定本次勾选范围，避免列表重绘或刷新影响正在查询的汇总。
+        this.summarySSBH = this.selection
+          .map((item) => item.SSBH)
+          .filter((id) => id != null && String(id).trim() !== '');
+        if (!this.summarySSBH.length) {
+          this.$message.warning('请至少选择一条有手术编号的数据');
           return;
         }
         this.summaryDialogVisible = true;
