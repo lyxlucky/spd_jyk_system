@@ -71,7 +71,14 @@
       />
     </el-form-item>
     <el-form-item>
-      <el-select style="width: 100px" size="mini" clearable v-model="where.COUNT" @change="search()">
+      <el-select
+        style="width: 100px"
+        size="mini"
+        clearable
+        :disabled="where.TYPE !== '0'"
+        v-model="where.COUNT"
+        @change="search()"
+      >
         <el-option label="数量" value=""></el-option>
         <el-option label="未出库" value="1"></el-option>
         <el-option label="已出库" value="0"></el-option>
@@ -185,6 +192,10 @@
       },
       /* 搜索 */
       search() {
+        // 定数码只挑选在库项，切回定数码时清除散货的出库条件。
+        if (this.where.TYPE !== '0') {
+          this.where.COUNT = '1';
+        }
         this.$emit('search', this.where);
       },
       /*  重置 */

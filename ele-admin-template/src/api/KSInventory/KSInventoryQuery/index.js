@@ -50,6 +50,9 @@ export async function GetJykMainShelf(data) {
     data2.CLASSIFIC_PROPERTIES = where.CLASSIFIC_PROPERTIES
         ? where.CLASSIFIC_PROPERTIES
         : '';
+    if (data.forScanDef === true) {
+        data2.forScanDef = true;
+    }
     const res = await request.get('/AJykDept/GetJykMainShelf', {
         params: data2
     });

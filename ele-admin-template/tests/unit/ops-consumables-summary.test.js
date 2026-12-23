@@ -112,6 +112,12 @@ async function run() {
   const page = reloadData(vm.rows, {}, 2, vm.pageSize, true);
   assert.strictEqual(page.data.length, 50);
   assert.strictEqual(page.data[0].VARIETIE_CODE_NEW, 'V50');
+  const { pageSizes, datasource } = vm._render().children[0].data.attrs;
+  assert.ok(pageSizes.includes(99999));
+  const all = reloadData(datasource.slice(0, 257), {}, 3, 99999, true);
+  assert.strictEqual(all.page, 1);
+  assert.strictEqual(all.data.length, 257);
+  assert.strictEqual(all.data[256].VARIETIE_CODE_NEW, 'V256');
   vm.handleExport();
   assert.strictEqual(requests.length, 1);
   assert.strictEqual(downloads[0].length, rows.length + 1);
