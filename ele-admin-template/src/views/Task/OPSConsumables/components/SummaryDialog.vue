@@ -162,7 +162,7 @@
           }
         ],
         pageSize: 50,
-        pageSizes: [10, 20, 50, 100],
+        pageSizes: [10, 20, 50, 100, 99999],
         rows: [],
         loading: false,
         loadingText: '',
