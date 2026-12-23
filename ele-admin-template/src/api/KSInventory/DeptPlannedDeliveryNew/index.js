@@ -343,6 +343,18 @@ export async function commitReplaceVarDeptPlanMsg(delId, rows) {
   return unwrapRes(res);
 }
 
+export async function replaceAuditedDeptPlanVar(dtlid, varietieCode) {
+  const res = await request.post(
+    '/DeptPlanTransfer/ReplaceAuditedDeptPlanVar',
+    formdataify({
+      Token: token(),
+      dtlid,
+      varietieCode
+    })
+  );
+  return unwrapRes(res);
+}
+
 export async function searchHistoryConsumedAndPurchaseCompare(deptTwoCode, jsonStr) {
   const res = await request.post(
     '/PurchaseOrderApply/SearchHistoryConsumedAndPurchaseCompare',

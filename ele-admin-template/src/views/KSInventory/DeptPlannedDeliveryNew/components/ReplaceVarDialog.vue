@@ -30,7 +30,7 @@
 <script>
 import {
   searchReplaceVarDeptPlanMsg,
-  commitReplaceVarDeptPlanMsg
+  replaceAuditedDeptPlanVar
 } from '@/api/KSInventory/DeptPlannedDeliveryNew';
 
 export default {
@@ -91,7 +91,7 @@ export default {
         .then(async () => {
           this.submitting = true;
           try {
-            const res = await commitReplaceVarDeptPlanMsg(this.dtlId, [this.current]);
+            const res = await replaceAuditedDeptPlanVar(this.dtlId, this.current.Varietie_Code);
             this.$message.success(res.msg || '操作成功');
             this.dialogVisible = false;
             this.$emit('success');

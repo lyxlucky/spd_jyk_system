@@ -176,7 +176,7 @@
           <div class="spd-toolbar__btns">
             <el-button size="mini" @click="onChangeLeftApply">变更剩余申请</el-button>
             <el-button size="mini" @click="lcVisible = true">临采详情</el-button>
-            <el-button size="mini" @click="onReplaceVar">替换品种</el-button>
+            <el-button v-if="allowAuditedEdit" size="mini" @click="onReplaceVar">替换品种</el-button>
             <el-button size="mini" @click="onExport">导出</el-button>
             <el-button size="mini" @click="onPending(1)">暂挂</el-button>
             <el-button size="mini" @click="onPending(0)">取消暂挂</el-button>
@@ -308,6 +308,7 @@
           <template #actions="{ row }">
             <el-button type="primary" size="mini" class="plan-cell-btn" @click.stop="openSpdRemark(row)">SPD备注</el-button>
             <el-button
+              v-if="allowAuditedEdit"
               type="primary"
               size="mini"
               plain
@@ -405,6 +406,7 @@ import {
   validatePickListSelection
 } from '../utils';
 import { HOME_HP } from '@/config/setting';
+import { getConfig } from '@/api/layout';
 export default {
   name: 'PlanTableTab',
   components: {
@@ -469,8 +471,13 @@ export default {
       pageSizes: [20, 50, 100, 300, 99999],
       // 切换菜单 keep-alive 时还原表格滚动位置
       savedScroll: { top: 0, left: 0 },
-      isYzrm: HOME_HP === 'yzrm'
+      isYzrm: HOME_HP === 'yzrm',
+      // 没有配置或值为1时允许；值为0时不显示修改按钮
+      allowAuditedEdit: true
     };
+  },
+  created() {
+    this.loadAuditedEditConfig();
   },
   computed: {
     storageLabel() {
@@ -614,7 +621,20 @@ export default {
       this.activeDtlId = row.Dtl_Id;
       this.spdRemarkVisible = true;
     },
+    async loadAuditedEditConfig() {
+      try {
+        const res = await getConfig('DEPT_PLAN_AUDITED_ALLOW_EDIT');
+        const value = res?.data?.data;
+        this.allowAuditedEdit = String(value ?? '') !== '0';
+      } catch (e) {
+        this.allowAuditedEdit = true;
+      }
+    },
     openChangeQty(row) {
+      if (!this.allowAuditedEdit) {
+        this.$message.warning('已审核的科室计划不允许修改数量及品种');
+        return;
+      }
       this.activeRow = row;
       this.changeQtyVisible = true;
     },
@@ -735,6 +755,10 @@ export default {
       this.batchRemarkVisible = true;
     },
     onReplaceVar() {
+      if (!this.allowAuditedEdit) {
+        this.$message.warning('已审核的科室计划不允许修改数量及品种');
+        return;
+      }
       if (!this.currentRow?.Dtl_Id) {
         this.$message.warning('请选择需替换的条目');
         return;
