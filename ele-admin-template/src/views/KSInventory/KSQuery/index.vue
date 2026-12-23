@@ -17,7 +17,13 @@
             />
           </div>
           <div class="spd-panel spd-table-panel">
-            <div class="spd-panel__head">库存汇总</div>
+            <div class="spd-panel__head spd-panel__head--split">
+              <span>库存汇总</span>
+              <span class="spd-panel__head-meta ks-query-amount">
+                <span>当前页总金额: <b>{{ mainSummary.pageAmount }}</b></span>
+                <span>总金额: <b>{{ mainSummary.allAmount }}</b></span>
+              </span>
+            </div>
             <div class="spd-table-panel__wrap">
               <ele-pro-table
                 ref="mainTable"
@@ -33,7 +39,7 @@
                 :page-size="10"
                 :page-sizes="[10, 30, 60, 90, 150, 300]"
                 :row-class-name="mainRowClassName"
-                cache-key="KSQueryMainTable"
+                cache-key="KSQueryMainTableV2"
                 @current-change="onMainRowChange"
               >
                 <template v-slot:lower="{ row }">
@@ -110,7 +116,7 @@ import MainSearch from './components/MainSearch.vue';
 import DetailSearch from './components/DetailSearch.vue';
 import UpDownDialog from './components/UpDownDialog.vue';
 import ScanInboundDialog from './components/ScanInboundDialog.vue';
-import { formatQuantity, getMainColumns, getDetailColumns } from './columns';
+import { formatQuantity, sumStockAmount, getMainColumns, getDetailColumns } from './columns';
 import {
   fmtDate10,
   fmtUpShelfState,
@@ -154,7 +160,11 @@ export default {
       exportingSelected: false,
       exportingAll: false,
       exportingBatch: false,
-      showSettleColumn: true
+      showSettleColumn: true,
+      mainSummary: {
+        pageAmount: '0.00',
+        allAmount: '0.00'
+      }
     };
   },
   computed: {
@@ -202,8 +212,15 @@ export default {
       this.mainSort = parseSort(order);
       try {
         const res = await searchMainStock(w, page, limit, this.mainSort);
-        return { count: res.total || 0, list: res.result || [] };
+        const list = res.result || [];
+        this.mainSummary.pageAmount = sumStockAmount(list);
+        this.mainSummary.allAmount = res.totalAmount == null || res.totalAmount === ''
+          ? '-'
+          : Number(res.totalAmount).toFixed(2);
+        return { count: res.total || 0, list };
       } catch (e) {
+        this.mainSummary.pageAmount = '0.00';
+        this.mainSummary.allAmount = '0.00';
         Message.error(e.message || '查询失败');
         return { count: 0, list: [] };
       }
@@ -449,6 +466,19 @@ $muted: #606266;
   padding: 4px 10px;
   background: $head-bg;
   border-bottom: 1px solid $line;
+}
+
+.ks-query-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: normal;
+  color: $muted;
+}
+
+.ks-query-amount b {
+  color: #f56c6c;
+  font-weight: 600;
 }
 
 .ks-query-page >>> .spd-panel__body {

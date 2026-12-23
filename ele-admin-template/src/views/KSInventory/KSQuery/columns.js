@@ -18,6 +18,24 @@ export function formatQuantity(value) {
   return formatNumber(value, quantityFormat);
 }
 
+/** 库存汇总行金额：单价 × 系数 × 库存定数包数 */
+export function formatStockAmount(row) {
+  const price = Number(row?.PRICE);
+  const coefficient = Number(row?.Coefficient);
+  const qty = Number(row?.Def_Qty);
+  if (![price, coefficient, qty].every(Number.isFinite)) {
+    return '';
+  }
+  return (price * coefficient * qty).toFixed(2);
+}
+
+export function sumStockAmount(list) {
+  return (list || []).reduce((sum, row) => {
+    const amount = Number(formatStockAmount(row));
+    return sum + (Number.isFinite(amount) ? amount : 0);
+  }, 0).toFixed(2);
+}
+
 const quantityFormatter = (row, column, value) => formatQuantity(value);
 
 /** 主表列 — 科室库存汇总 */
@@ -94,6 +112,13 @@ export function getMainColumns() {
       width: 100,
       showOverflowTooltip: true,
       formatter: (row, column, value) => formatNumber(value, priceFormat)
+    },
+    {
+      prop: 'STOCK_AMOUNT',
+      label: '总金额',
+      align: 'right',
+      width: 100,
+      formatter: (row) => formatStockAmount(row)
     },
     {
       prop: 'Unit',
