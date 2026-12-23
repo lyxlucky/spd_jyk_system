@@ -505,7 +505,7 @@
         where.COUNT = where.COUNT == undefined ? '1' : where.COUNT;
 
         this.TYPE = where.TYPE;
-        return GetJykMainShelf({ page, limit, where, order })
+        return GetJykMainShelf({ page, limit, where, order, forScanDef: true })
           .then((res) => {
             this.sumCount = res.sumCount;
             return {
@@ -529,6 +529,7 @@
           this.TYPE = where.TYPE;
           where.deptTwoCode = this.$store.state.user.info.DeptNow.Dept_Two_Code;
           GetJykMainShelf({
+            forScanDef: true,
             page: 1,
             limit: 999999,
             where: where,
@@ -675,6 +676,11 @@
           })
           .catch((err) => {
             loading.close();
+            // 挑选后可能已被其他人消耗，保留当前查询条件并重新核对库存。
+            if (this.$refs.table) {
+              this.$refs.table.clearSelection();
+              this.$refs.table.reload();
+            }
             const raw = (err && err.message) || err || '添加失败';
             this.$alert(String(raw), '添加结果', {
               dangerouslyUseHTMLString: true,
