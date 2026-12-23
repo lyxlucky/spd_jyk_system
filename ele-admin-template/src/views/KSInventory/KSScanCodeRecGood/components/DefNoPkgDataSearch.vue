@@ -2,36 +2,22 @@
 <template>
   <el-form size="mini" :inline="true" class="ks-scan-toolbar-form">
     <el-form-item label="库存状态">
-      <el-select class="ks-scan-state-select" v-model="where.State" @change="search()">
+      <el-select class="ks-scan-state-select" :value="value" @input="$emit('input', $event)">
         <el-option label="全部" value="" />
         <el-option label="在库" value="1" />
         <el-option label="已消耗" value="0" />
+        <el-option label="无剩余库存" value="empty" />
+        <el-option label="未收货" value="unreceived" />
+        <el-option label="库存待核实" value="pending" />
       </el-select>
     </el-form-item>
   </el-form>
 </template>
 
 <script>
-const defaultWhere = () => ({
-  Token: '',
-  State: '1'
-});
-
 export default {
-  props: ['ApplyTempTableDataSearch', 'selection'],
-  data() {
-    return {
-      where: defaultWhere()
-    };
-  },
-  methods: {
-    search() {
-      this.$emit('search', this.where);
-    },
-    reset() {
-      this.where = defaultWhere();
-      this.search();
-    }
+  props: {
+    value: { type: String, required: true }
   }
 };
 </script>
@@ -64,6 +50,6 @@ export default {
 }
 
 .ks-scan-state-select {
-  width: 88px;
+  width: 120px;
 }
 </style>

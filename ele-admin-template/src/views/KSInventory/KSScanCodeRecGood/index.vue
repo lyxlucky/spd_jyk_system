@@ -20,14 +20,13 @@
         <section class="ks-scan-pane ks-scan-pane--right">
           <header class="ks-scan-pane__head">
             <span class="ks-scan-pane__title">定数包明细</span>
-            <DefNoPkgDataSearch class="ks-scan-pane__tools" @search="onDefPkgSearch" />
+            <DefNoPkgDataSearch v-model="inventoryState" class="ks-scan-pane__tools" />
           </header>
           <div class="ks-scan-pane__body">
             <DefNoPkgDataTable
-              ref="defPkgTable"
-              :hide-search="true"
-              :ReplenishGoodData="ReplenishGoodData"
-              :DefNoPkgDataData="DefNoPkgDataData"
+              :replenish-order="ReplenishGoodData"
+              :variety="DefNoPkgDataData"
+              :inventory-state="inventoryState"
               @selectionData="selectionData"
             />
           </div>
@@ -75,7 +74,8 @@
     data() {
       return {
         ReplenishGoodData: {},
-        DefNoPkgDataData: {},
+        DefNoPkgDataData: null,
+        inventoryState: '1',
         ApplyTempDataSelData: []
       };
     },
@@ -89,15 +89,14 @@
         const table = this.$refs.replenishTable;
         if (table && table.reload) table.reload(where);
       },
-      onDefPkgSearch(where) {
-        const table = this.$refs.defPkgTable;
-        if (table && table.reload) table.reload(where);
-      },
       getCurrent(data) {
         this.ReplenishGoodData = data;
+        this.DefNoPkgDataData = null;
       },
       getVarCurrent(data) {
-        this.DefNoPkgDataData = data;
+        if (!data || data.stock_out_distribute_number === this.ReplenishGoodData.stock_out_distribute_number) {
+          this.DefNoPkgDataData = data;
+        }
       },
       addTempVar() {
         const loading = this.$messageLoading('添加中...');
