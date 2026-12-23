@@ -62,8 +62,11 @@ export async function getBdSzYyHisSsHz(params) {
     '/DeptPlanTransfer/getBdSzYyHisSsHz',
     formatData,
     {
+      timeout: 5 * 60 * 1000,
+      params: { summaryTrace: params.traceId },
       signal: params.signal,
-      onUploadProgress: params.onUploadProgress
+      // 弹窗会保留失败原因和查询编号，避免超时提示一闪而过。
+      suppressTimeoutMessage: true
     }
   );
 
