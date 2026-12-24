@@ -571,6 +571,17 @@
                 补打标签
               </el-button>
             </el-form-item>
+            <el-form-item>
+              <el-button
+                type="info"
+                class="ele-btn-icon"
+                icon="el-icon-document"
+                :disabled="!currentMainRow"
+                @click="openConsumeLogDialog"
+              >
+                修改日志
+              </el-button>
+            </el-form-item>
           </el-form>
         </div>
 
@@ -1156,6 +1167,12 @@
         <el-button type="primary" @click="submitDestroyerRegister" :loading="destroyerLoading">确 认</el-button>
       </span>
     </el-dialog>
+
+    <!-- 手术消耗修改日志 -->
+    <surgery-consume-log-dialog
+      :visible.sync="consumeLogDialogVisible"
+      :surgery-no="currentMainRow ? currentMainRow.SURGERY_NO : ''"
+    />
   </div>
 </template>
 
@@ -1184,9 +1201,13 @@ import {
   printGtDetail
 } from '@/api/Settle/SurgeryOrderManagement';
 import { API_BASE_URL, TOKEN_STORE_NAME } from '@/config/setting';
+import SurgeryConsumeLogDialog from './components/SurgeryConsumeLogDialog.vue';
 
 export default {
   name: 'SurgeryOrderManagement',
+  components: {
+    SurgeryConsumeLogDialog
+  },
   data() {
     return {
       // 手术状态字典
@@ -1246,6 +1267,7 @@ export default {
       destroyerDialogVisible: false,
       destroyerLoading: false,
       reprintLabelLoading: false,
+      consumeLogDialogVisible: false,
       registeredTableCheckedCount: 0,
       // 明细表2：领用未登记耗材
       unregisteredTableData: [],
@@ -1517,6 +1539,13 @@ export default {
       if (this.$refs.registeredTable && typeof this.$refs.registeredTable.clearCheckboxRow === 'function') {
         this.$refs.registeredTable.clearCheckboxRow();
       }
+    },
+    openConsumeLogDialog() {
+      if (!this.currentMainRow || !this.currentMainRow.SURGERY_NO) {
+        this.$message.warning('请先选择手术单');
+        return;
+      }
+      this.consumeLogDialogVisible = true;
     },
     openBatchExecuteDeptDialog() {
       if (!this.currentMainRow || !this.currentMainRow.SURGERY_NO) {

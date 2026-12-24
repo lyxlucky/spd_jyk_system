@@ -519,3 +519,33 @@ export async function printGtDetail(data) {
     responseType: 'blob'
   });
 }
+
+/**
+ * 手术单管理 - 分页查询手术消耗修改日志
+ * @param {Object} data - 查询参数
+ * @returns {Promise}
+ */
+export async function getSurgeryConsumableLogs(data) {
+  const formatData = {
+    Token: sessionStorage.getItem(TOKEN_STORE_NAME),
+    SURGERY_NO: data.SURGERY_NO || '',
+    LABEL_BARCODE: data.LABEL_BARCODE || '',
+    ACTION_TYPE: data.ACTION_TYPE || '',
+    OPERATOR: data.OPERATOR || '',
+    OPER_TIME_START: data.OPER_TIME_START || '',
+    OPER_TIME_END: data.OPER_TIME_END || '',
+    page: data.page || 1,
+    size: data.size || 20
+  };
+
+  const res = await request.post(
+    '/SurgeryOrder/GetSurgeryConsumableLogs',
+    formatData
+  );
+
+  if (res.data.code == 200) {
+    return res.data;
+  } else {
+    return Promise.reject(new Error(res.data.msg));
+  }
+}
