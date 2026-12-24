@@ -15,6 +15,7 @@
       :selection.sync="selection"
       @selection-change="onSelectionChange"
       @current-change="onCurrentChange"
+      :default-sort="{ prop: 'VARIETIE_NAME', order: 'ascending' }"
       cache-key="ApplyTempDataTable"
     >
       <!-- 左表头 -->
@@ -133,6 +134,7 @@ import TransferedLog from './TransferedLog';
             label: '品种名称',
             align: 'center',
             minWidth: 192,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -140,19 +142,22 @@ import TransferedLog from './TransferedLog';
             label: '规格型号',
             align: 'center',
             minWidth: 160,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
             prop: 'UNIT',
             label: '单位',
             align: 'center',
-            width: 76, showOverflowTooltip: true
+            width: 76, showOverflowTooltip: true,
+            sortable: 'custom'
           },
           {
             prop: 'MANUFACTURING_ENT_NAME',
             label: '生产企业',
             align: 'center',
             minWidth: 208,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -160,25 +165,29 @@ import TransferedLog from './TransferedLog';
             label: '配送数量',
             align: 'center',
             minWidth: 80,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
             prop: 'CHARGING_CODE',
             label: '计费编码',
             align: 'center',
-            width: 120
+            width: 120,
+            sortable: 'custom'
           },
           {
             prop: 'VARIETIE_CODE_NEW',
             label: '品种编码',
             align: 'center',
-            width: 130
+            width: 130,
+            sortable: 'custom'
           },
           {
             prop: 'DEF_USE_QTY',
             label: '使用数量',
             align: 'center',
-            width: 100
+            width: 100,
+            sortable: 'custom'
           }
         ],
         //耗材总数量

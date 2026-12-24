@@ -27,7 +27,8 @@
       >
         <template v-slot:authLevel="{ row }">{{ formatAuthLevel(row.AUTH_LEVEL) }}</template>
         <template v-slot:action="{ row }">
-          <el-button type="text" size="mini" @click="openEdit(row)">修改</el-button>
+          <el-button type="text" size="mini" @click="openPassword(row)">修改密码</el-button>
+          <el-button type="text" size="mini" @click="openEdit(row)">编辑</el-button>
           <el-popconfirm title="确定删除PDA帐号?" @confirm="handleDelete(row)">
             <el-button slot="reference" type="text" size="mini" class="text-danger">删除</el-button>
           </el-popconfirm>
@@ -89,11 +90,18 @@
     </el-card>
 
     <EditPdaDialog :visible.sync="editVisible" :pda-id="currentId" @success="reload" />
+    <PdaPasswordDialog
+      :visible.sync="passwordVisible"
+      :pda-id="currentId"
+      :pda-account="currentAccount"
+      @success="reload"
+    />
   </div>
 </template>
 
 <script>
 import EditPdaDialog from './components/EditPdaDialog.vue';
+import PdaPasswordDialog from './components/PdaPasswordDialog.vue';
 import { deleteAccount, getPdaUserList, setUpAccount } from '@/api/UserManage/UMPDA';
 import { getSTORAGE } from '@/api/login';
 import {
@@ -106,7 +114,7 @@ import {
 
 export default {
   name: 'UMPDA',
-  components: { EditPdaDialog },
+  components: { EditPdaDialog, PdaPasswordDialog },
   data() {
     return {
       where: { username: '' },
@@ -114,7 +122,9 @@ export default {
       storageLoading: false,
       submitting: false,
       editVisible: false,
+      passwordVisible: false,
       currentId: null,
+      currentAccount: '',
       authLevelOptions: AUTH_LEVEL_OPTIONS,
       addForm: this.createEmptyAddForm(),
       addRules: {
@@ -129,7 +139,7 @@ export default {
         { label: '使用人', prop: 'OPERATOR', width: 120, sortable: true },
         { label: '二级科室编码', prop: 'DEPT_TWO_CODE', width: 130, sortable: true },
         { label: '院区', prop: 'STORAGE_NAME', width: 120, sortable: true },
-        { label: '操作', width: 120, fixed: 'right', slot: 'action' }
+        { label: '操作', width: 190, fixed: 'right', slot: 'action' }
       ]
     };
   },
@@ -172,6 +182,11 @@ export default {
     openEdit(row) {
       this.currentId = row.ID;
       this.editVisible = true;
+    },
+    openPassword(row) {
+      this.currentId = row.ID;
+      this.currentAccount = row.ACCOUNT || '';
+      this.passwordVisible = true;
     },
     resetAddForm() {
       this.addForm = this.createEmptyAddForm();

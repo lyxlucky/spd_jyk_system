@@ -793,6 +793,11 @@ export default {
         this.$message.warning('请至少勾选一条要添加的品种');
         return;
       }
+      // bdrm：临采按品种资料 IS_BIDDING='0' 判定，整批拒绝
+      if (this.homeHp === 'bdrm' && this.varietySelection.some((r) => String(r.IS_BIDDING) === '0')) {
+        this.$message.error('不允许对临采产品进行主动补货');
+        return;
+      }
       if (!this.validateInsertRows(this.varietySelection)) return;
       this.inserting = true;
       try {

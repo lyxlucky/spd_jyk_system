@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="修改PDA账号"
+    title="编辑PDA账号"
     :visible.sync="dialogVisible"
     width="640px"
     append-to-body
@@ -34,9 +34,6 @@
         <el-form-item label="用户账号" prop="ACCOUNT">
           <el-input v-model="form.ACCOUNT" />
         </el-form-item>
-        <el-form-item label="密码" prop="PASSWORD">
-          <el-input v-model="form.PASSWORD" show-password />
-        </el-form-item>
         <el-form-item label="使用场所名称">
           <el-input v-model="form.BELONG_PLACE" />
         </el-form-item>
@@ -60,12 +57,7 @@
 <script>
 import { editAccount, getPdaInfo } from '@/api/UserManage/UMPDA';
 import { getSTORAGE } from '@/api/login';
-import {
-  AUTH_LEVEL_OPTIONS,
-  checkEditPasswordStrength,
-  encryptPdaPassword,
-  isOkResult
-} from '../utils';
+import { AUTH_LEVEL_OPTIONS, isOkResult } from '../utils';
 
 export default {
   name: 'EditPdaDialog',
@@ -83,8 +75,7 @@ export default {
       form: this.createEmptyForm(),
       rules: {
         AUTH_LEVEL: [{ required: true, message: '请选择权限', trigger: 'change' }],
-        ACCOUNT: [{ required: true, message: '请输入用户账号', trigger: 'blur' }],
-        PASSWORD: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+        ACCOUNT: [{ required: true, message: '请输入用户账号', trigger: 'blur' }]
       }
     };
   },
@@ -102,7 +93,6 @@ export default {
         AUTH_LEVEL: '1',
         STORAGE_ID: '',
         ACCOUNT: '',
-        PASSWORD: '',
         BELONG_PLACE: '',
         OPERATOR: '',
         DEPT_TWO_CODE: ''
@@ -124,7 +114,6 @@ export default {
             AUTH_LEVEL: String(row.AUTH_LEVEL ?? '1'),
             STORAGE_ID: row.STORAGE_ID != null ? String(row.STORAGE_ID) : '',
             ACCOUNT: row.ACCOUNT || '',
-            PASSWORD: '',
             BELONG_PLACE: row.BELONG_PLACE || '',
             OPERATOR: row.OPERATOR || '',
             DEPT_TWO_CODE: row.DEPT_TWO_CODE || ''
@@ -145,12 +134,6 @@ export default {
     handleSubmit() {
       this.$refs.form.validate(async (valid) => {
         if (!valid) return;
-        if (!checkEditPasswordStrength(this.form.PASSWORD)) {
-          this.$message.warning(
-            '密码应长度大于等于8位，包含大写、小写、特殊字符、阿拉伯数字其中3种'
-          );
-          return;
-        }
         this.submitting = true;
         try {
           const res = await editAccount({
@@ -158,7 +141,6 @@ export default {
             AUTH_LEVEL: this.form.AUTH_LEVEL,
             STORAGE_ID: this.form.STORAGE_ID,
             ACCOUNT: this.form.ACCOUNT,
-            PASSWORD: encryptPdaPassword(this.form.PASSWORD, true),
             BELONG_PLACE: this.form.BELONG_PLACE,
             OPERATOR: this.form.OPERATOR,
             DEPT_TWO_CODE: this.form.DEPT_TWO_CODE

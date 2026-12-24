@@ -330,6 +330,39 @@
       handleUdiScanAdd() {
         this.UDIScanAddDialogVisiable = true;
       },
+      consumeDate(value) {
+        if (!value) {
+          return null;
+        }
+        const text = String(value).substr(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+          return null;
+        }
+        const date = new Date(text + 'T00:00:00');
+        return isNaN(date.getTime()) ? null : date;
+      },
+      consumeDateError(production, validity) {
+        const productionDate = this.consumeDate(production);
+        const validityDate = this.consumeDate(validity);
+        if (!productionDate) {
+          return '生产日期为空或格式不正确';
+        }
+        if (!validityDate) {
+          return '有效日期为空或格式不正确';
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (productionDate.getTime() > validityDate.getTime()) {
+          return '生产日期大于有效期';
+        }
+        if (validityDate.getTime() < today.getTime()) {
+          return '有效日期已过期';
+        }
+        if (productionDate.getTime() > today.getTime()) {
+          return '生产日期大于当前日期';
+        }
+        return '';
+      },
       handleAddConsumeItem() {
         if (this.selection.length == 0) {
           return this.$message.error('请选择要添加的品种');
@@ -344,14 +377,23 @@
             return this.$message.error(
               `添加失败，品种 [${item.Varietie_Code}${item.Varietie_Name}] 的生产批号不能为空值`
             );
-          // if (!item?.Batch_Validity_Period)
-          //   return this.$message.error(
-          //     `添加失败，品种 [${item.Varietie_Code}${item.Varietie_Name}] 的有效日期不能为空值`
-          //   );
           if (!item?.Batch_Production_Date)
             return this.$message.error(
               `添加失败，品种 [${item.Varietie_Code}${item.Varietie_Name}] 的生产日期不能为空值`
             );
+          if (!item?.Batch_Validity_Period)
+            return this.$message.error(
+              `添加失败，品种 [${item.Varietie_Code}${item.Varietie_Name}] 的有效日期不能为空值`
+            );
+          const dateError = this.consumeDateError(
+            item.Batch_Production_Date,
+            item.Batch_Validity_Period
+          );
+          if (dateError) {
+            return this.$message.error(
+              `添加失败，品种 [${item.Varietie_Code}${item.Varietie_Name}] 的${dateError}`
+            );
+          }
         }
 
         const jsonString = this.selection.map((item) => {
@@ -359,7 +401,7 @@
             Id: item.Id,
             Netreceipts: item.Consume_Count,
             Batch: item.Batch,
-            Batch_Validity_Period: item.Batch_Validity_Period || '9999-12-31',
+            Batch_Validity_Period: item.Batch_Validity_Period,
             Batch_Production_Date: item.Batch_Production_Date,
             Varietie_Name: item.Varietie_Name,
             DISINFECTION_VALID_DATE: item.DISINFECTION_VALID_DATE

@@ -655,6 +655,11 @@ export default {
         this.$message.warning('请至少选中一行数据');
         return;
       }
+      // bdrm：临采按品种资料 IS_BIDDING='0' 判定，整单拒绝
+      if (this.homeHp === 'bdrm' && this.monitorSelection.some((r) => String(r.Is_Bidding) === '0')) {
+        this.$message.error('不允许对临采产品进行主动补货');
+        return;
+      }
       const disabled = this.monitorSelection.filter((r) => String(r.Enable) === '0');
       if (disabled.length) {
         await MessageBox.alert(
@@ -708,6 +713,11 @@ export default {
       }
     },
     async addToExistingPlan() {
+      // bdrm：临采按品种资料 IS_BIDDING='0' 判定，整单拒绝
+      if (this.homeHp === 'bdrm' && this.monitorSelection.some((r) => String(r.Is_Bidding) === '0')) {
+        this.$message.error('不允许对临采产品进行主动补货');
+        return;
+      }
       try {
         const items = buildMonitorPopupItems(this.monitorSelection, this.bhkqStorageId);
         const data = await getMonitorPopup(items);
