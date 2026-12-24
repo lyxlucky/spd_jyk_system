@@ -4,6 +4,35 @@
  */
 import { HOME_HP } from '@/config/setting';
 
+/** 深圳医院：品种导出追加「是否UDI」 */
+const SHENZHEN_HOSPITALS = [
+  'bd',
+  'nyd',
+  'szlh',
+  'lg',
+  'lgls',
+  'szse',
+  'szse_lh',
+  'szse_dp',
+  'se2',
+  'szhn',
+  'szlhfy',
+  'szlhyy',
+  'szsmyl',
+  'szsm',
+  'zq',
+  'szss',
+  'xh'
+];
+
+export function isShenzhenHospital(hp = HOME_HP) {
+  return SHENZHEN_HOSPITALS.includes(String(hp || '').trim().toLowerCase());
+}
+
+export function formatIsUdiExport(val) {
+  return String(val) === '1' ? '是' : '否';
+}
+
 export function hasExportPermission(store, key) {
   if (!key) return true;
   const isSzse = String(HOME_HP || '').startsWith('szse');

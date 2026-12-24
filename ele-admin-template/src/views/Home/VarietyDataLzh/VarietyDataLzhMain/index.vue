@@ -672,7 +672,9 @@ import {
   isVarietyEditDisabled,
   canEnableVariety,
   parseVarEpplusBatchSize,
-  VAR_EPPLUS_BATCH_CONFIG_KEY
+  VAR_EPPLUS_BATCH_CONFIG_KEY,
+  isShenzhenHospital,
+  formatIsUdiExport
 } from '../utils';
 import { utils, writeFile } from 'xlsx';
 import { measureTableHeight } from '@/views/HeelBlockConsumables/PlatformConsume/paneTableHeight';
@@ -2217,6 +2219,13 @@ export default {
         );
         if (res.includeJcStartTime === true) {
           exportColumns.push({ prop: 'JC_START_TIME', label: '集采开始时间' });
+        }
+        if (isShenzhenHospital()) {
+          exportColumns.push({
+            prop: 'IS_UDI',
+            label: '是否UDI',
+            formatter: (_r, _c, v) => formatIsUdiExport(v)
+          });
         }
         const header = exportColumns.map((col) => col.label);
         const body = rows.map((row) =>
