@@ -319,6 +319,8 @@ async function run() {
   const dialogText = dialogEl.textContent;
   assert.ok(dialogText.includes('修改执行科室'), '操作类型应映射为中文「修改执行科室」');
   assert.ok(dialogText.includes('修改成本科室'), '操作类型应映射为中文「修改成本科室」');
+  assert.ok(dialogText.includes('骨一科（D01）'), '修改前应展示名称（编码）');
+  assert.ok(dialogText.includes('骨二科（D02）'), '修改后应展示名称（编码）');
   assert.ok(dialogText.includes('系统登记'), 'SOURCE_TYPE=0 应映射为「系统登记」');
   assert.ok(dialogText.includes('HIS登记'), 'SOURCE_TYPE=1 应映射为「HIS登记」');
   assert.ok(dialogText.includes('abcdef12'), '批次号应展示短码');
@@ -333,11 +335,17 @@ async function run() {
   assert.strictEqual(pagerEl.getAttribute('data-total'), '42');
   assert.strictEqual(pagerEl.getAttribute('data-sizes'), '[10,20,50,100]');
 
-  // 4. 分页切换
+  // 4. 分页切换 + 全部 5 类操作类型中文映射 + 无效时间兜底
   const dialogVm = page.$children.find(
     (child) => child.$options && child.$options.name === 'SurgeryConsumeLogDialog'
   );
   assert.ok(dialogVm, '存在 SurgeryConsumeLogDialog 子组件');
+  assert.strictEqual(dialogVm.getActionLabel('REGISTER'), '登记消耗');
+  assert.strictEqual(dialogVm.getActionLabel('DELETE'), '删除');
+  assert.strictEqual(dialogVm.getActionLabel('UPDATE_EXECUTE_DEPT'), '修改执行科室');
+  assert.strictEqual(dialogVm.getActionLabel('UPDATE_COST_DEPT'), '修改成本科室');
+  assert.strictEqual(dialogVm.getActionLabel('REGISTER_DESTROYER'), '销毁人登记');
+  assert.strictEqual(dialogVm.formatDateTime({ cellValue: 'not-a-date' }), 'not-a-date');
   dialogVm.onPageChange({ currentPage: 2, pageSize: 50 });
   await flush();
   assert.strictEqual(logRequests[logRequests.length - 1].page, 2);
@@ -375,7 +383,7 @@ async function run() {
     size: 50
   });
 
-  // 7. 切换主表手术单时重置筛选条件与状态
+  // 7. 切换主表手术单时重置筛选条件与状态（含默认 page=1, size=20）
   dialogVm.filters.LABEL_BARCODE = 'OLD-BC';
   dialogVm.filters.ACTION_TYPE = 'DELETE';
   dialogVm.filters.OPERATOR = 'olduser';
@@ -388,6 +396,7 @@ async function run() {
   assert.strictEqual(dialogVm.filters.OPERATOR, '', '切换手术单后操作人筛选应重置');
   assert.deepStrictEqual(dialogVm.filters.dateRange, [], '切换手术单后时间范围应重置');
   assert.strictEqual(dialogVm.pagination.page, 1, '切换手术单后页码应重置');
+  assert.strictEqual(dialogVm.pagination.size, 20, '切换手术单后每页条数应重置为20');
   assert.strictEqual(
     logRequests[logRequests.length - 1].SURGERY_NO,
     'SS20261224002',
@@ -396,10 +405,12 @@ async function run() {
 
   // 8. 关闭弹窗重置筛选条件
   dialogVm.filters.LABEL_BARCODE = 'CLOSE-BC';
+  dialogVm.pagination.size = 100;
   dialogVm.handleClose();
   await flush();
   assert.strictEqual(page.consumeLogDialogVisible, false);
   assert.strictEqual(dialogVm.filters.LABEL_BARCODE, '', '关闭弹窗后应重置筛选条件');
+  assert.strictEqual(dialogVm.pagination.size, 20, '关闭弹窗后每页条数应重置为20');
   assert.deepStrictEqual(dialogVm.tableData, [], '关闭弹窗后应清空表格数据');
 
   assert.strictEqual(errors.length, 0, '正常路径不应弹出错误提示');

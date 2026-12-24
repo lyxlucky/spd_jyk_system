@@ -118,10 +118,7 @@
         align="center"
       >
         <template v-slot="{ row }">
-          <el-tag
-            :type="row.SOURCE_TYPE == 1 ? 'info' : 'success'"
-            size="mini"
-          >
+          <el-tag :type="getSourceTagType(row.SOURCE_TYPE)" size="mini">
             {{ formatSourceType(row.SOURCE_TYPE) }}
           </el-tag>
         </template>
@@ -164,7 +161,7 @@
         show-overflow
       >
         <template v-slot="{ row }">
-          <span>{{ formatChangeValue(row.OLD_VALUE, row.OLD_CODE) }}</span>
+          <span>{{ formatLabelAndCode(row.OLD_VALUE, row.OLD_CODE) }}</span>
         </template>
       </vxe-column>
       <vxe-column
@@ -174,7 +171,7 @@
         show-overflow
       >
         <template v-slot="{ row }">
-          <span>{{ formatChangeValue(row.NEW_VALUE, row.NEW_CODE) }}</span>
+          <span>{{ formatLabelAndCode(row.NEW_VALUE, row.NEW_CODE) }}</span>
         </template>
       </vxe-column>
       <vxe-column
@@ -185,7 +182,7 @@
         show-overflow
       >
         <template v-slot="{ row }">
-          <span>{{ formatOperator(row) }}</span>
+          <span>{{ formatLabelAndCode(row.OPER_NAME, row.OPER_USER) }}</span>
         </template>
       </vxe-column>
       <vxe-column
@@ -223,6 +220,8 @@
 <script>
 import { getSurgeryConsumableLogs } from '@/api/Settle/SurgeryOrderManagement';
 
+const DEFAULT_PAGE_SIZE = 20;
+
 const ACTION_TYPE_META = {
   REGISTER: { label: '登记消耗', tagType: 'success' },
   DELETE: { label: '删除', tagType: 'danger' },
@@ -230,6 +229,11 @@ const ACTION_TYPE_META = {
   UPDATE_COST_DEPT: { label: '修改成本科室', tagType: 'warning' },
   REGISTER_DESTROYER: { label: '销毁人登记', tagType: 'info' }
 };
+
+const ACTION_TYPE_OPTIONS = Object.keys(ACTION_TYPE_META).map((value) => ({
+  value,
+  label: ACTION_TYPE_META[value].label
+}));
 
 function createEmptyFilters() {
   return {
@@ -259,28 +263,18 @@ export default {
       filters: createEmptyFilters(),
       pagination: {
         page: 1,
-        size: 20,
+        size: DEFAULT_PAGE_SIZE,
         total: 0
       },
       requestSeq: 0,
-      actionTypeOptions: [
-        { label: '登记消耗', value: 'REGISTER' },
-        { label: '删除', value: 'DELETE' },
-        { label: '修改执行科室', value: 'UPDATE_EXECUTE_DEPT' },
-        { label: '修改成本科室', value: 'UPDATE_COST_DEPT' },
-        { label: '销毁人登记', value: 'REGISTER_DESTROYER' }
-      ]
+      actionTypeOptions: ACTION_TYPE_OPTIONS
     };
   },
   watch: {
     visible(val) {
-      if (val) {
-        this.resetState();
-        if (this.surgeryNo) {
-          this.loadLogs();
-        }
-      } else {
-        this.resetState();
+      this.resetState();
+      if (val && this.surgeryNo) {
+        this.loadLogs();
       }
     },
     surgeryNo(newVal, oldVal) {
@@ -299,6 +293,7 @@ export default {
       this.filters = createEmptyFilters();
       this.tableData = [];
       this.pagination.page = 1;
+      this.pagination.size = DEFAULT_PAGE_SIZE;
       this.pagination.total = 0;
       this.loading = false;
     },
@@ -376,8 +371,14 @@ export default {
       const meta = ACTION_TYPE_META[actionType];
       return meta ? meta.tagType : 'info';
     },
+    isHisSource(sourceType) {
+      return Number(sourceType) === 1;
+    },
+    getSourceTagType(sourceType) {
+      return this.isHisSource(sourceType) ? 'info' : 'success';
+    },
     formatSourceType(sourceType) {
-      return sourceType == 1 ? 'HIS登记' : '系统登记';
+      return this.isHisSource(sourceType) ? 'HIS登记' : '系统登记';
     },
     formatBatchShort(batchNo) {
       if (!batchNo) {
@@ -386,31 +387,22 @@ export default {
       const text = String(batchNo);
       return text.length > 8 ? text.slice(0, 8) : text;
     },
-    formatChangeValue(value, code) {
-      const v = value == null ? '' : String(value).trim();
-      const c = code == null ? '' : String(code).trim();
-      if (v && c) {
-        return `${v}（${c}）`;
+    formatLabelAndCode(label, code) {
+      const primary = label == null ? '' : String(label).trim();
+      const secondary = code == null ? '' : String(code).trim();
+      if (primary && secondary) {
+        return `${primary}（${secondary}）`;
       }
-      return v || c || '-';
-    },
-    formatOperator(row) {
-      const name = row && row.OPER_NAME ? String(row.OPER_NAME).trim() : '';
-      const user = row && row.OPER_USER ? String(row.OPER_USER).trim() : '';
-      if (name && user) {
-        return `${name}（${user}）`;
-      }
-      return name || user || '-';
+      return primary || secondary || '-';
     },
     formatDateTime({ cellValue }) {
       if (!cellValue) {
         return '';
       }
-      try {
-        return this.$moment(cellValue).format('YYYY-MM-DD HH:mm:ss');
-      } catch (error) {
-        return String(cellValue);
-      }
+      const parsed = this.$moment(cellValue);
+      return parsed && parsed.isValid()
+        ? parsed.format('YYYY-MM-DD HH:mm:ss')
+        : String(cellValue);
     }
   }
 };
