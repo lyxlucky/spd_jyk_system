@@ -529,23 +529,22 @@
             <el-form-item>
               <el-button
                 type="warning"
-                class="ele-btn-icon"
+                class="ele-btn-icon btn-execute-dept"
                 icon="el-icon-edit"
                 :disabled="!currentMainRow || registeredTableCheckedCount === 0"
                 @click="openBatchExecuteDeptDialog"
               >
-                批量修改执行科室
+                <span class="btn-dept-normal">批量修改</span><strong class="btn-dept-keyword">执行科室</strong>
               </el-button>
             </el-form-item>
             <el-form-item>
               <el-button
-                type="warning"
-                class="ele-btn-icon"
+                class="ele-btn-icon btn-cost-dept"
                 icon="el-icon-edit-outline"
                 :disabled="!currentMainRow || registeredTableCheckedCount === 0"
                 @click="openBatchCostDeptDialog"
               >
-                批量修改成本科室
+                <span class="btn-dept-normal">批量修改</span><strong class="btn-dept-keyword">成本科室</strong>
               </el-button>
             </el-form-item>
             <el-form-item>
@@ -1119,6 +1118,7 @@
       :visible.sync="batchCostDeptDialogVisible"
       width="420px"
       append-to-body
+      @close="closeBatchCostDeptDialog"
     >
       <el-form label-width="90px" size="small">
         <el-form-item label="成本科室">
@@ -1140,7 +1140,14 @@
       </el-form>
       <span slot="footer" class="dialog-footer">
         <el-button @click="closeBatchCostDeptDialog">取 消</el-button>
-        <el-button type="primary" @click="submitBatchUpdateCostDept" :loading="batchCostDeptLoading">确 认</el-button>
+        <el-button
+          type="primary"
+          :disabled="batchCostDeptCountdown > 0"
+          :loading="batchCostDeptLoading"
+          @click="submitBatchUpdateCostDept"
+        >
+          {{ batchCostDeptCountdown > 0 ? `确 认 (${batchCostDeptCountdown}s)` : '确 认' }}
+        </el-button>
       </span>
     </el-dialog>
 
@@ -1263,6 +1270,8 @@ export default {
       batchCostDeptCode: '',
       batchCostDeptDialogVisible: false,
       batchCostDeptLoading: false,
+      batchCostDeptCountdown: 0,
+      batchCostDeptTimer: null,
       destroyerName: '',
       destroyerDialogVisible: false,
       destroyerLoading: false,
@@ -1640,6 +1649,24 @@ export default {
         this.batchExecuteDeptLoading = false;
       }
     },
+    clearBatchCostDeptTimer() {
+      if (this.batchCostDeptTimer) {
+        clearInterval(this.batchCostDeptTimer);
+        this.batchCostDeptTimer = null;
+      }
+    },
+    startBatchCostDeptCountdown() {
+      this.clearBatchCostDeptTimer();
+      this.batchCostDeptCountdown = 5;
+      this.batchCostDeptTimer = setInterval(() => {
+        if (this.batchCostDeptCountdown <= 1) {
+          this.batchCostDeptCountdown = 0;
+          this.clearBatchCostDeptTimer();
+          return;
+        }
+        this.batchCostDeptCountdown -= 1;
+      }, 1000);
+    },
     openBatchCostDeptDialog() {
       if (!this.currentMainRow || !this.currentMainRow.SURGERY_NO) {
         this.$message.warning('请先选择手术单');
@@ -1652,12 +1679,19 @@ export default {
       }
       this.batchCostDeptCode = '';
       this.batchCostDeptDialogVisible = true;
+      this.startBatchCostDeptCountdown();
     },
     closeBatchCostDeptDialog() {
+      this.clearBatchCostDeptTimer();
+      this.batchCostDeptCountdown = 0;
       this.batchCostDeptDialogVisible = false;
       this.batchCostDeptCode = '';
     },
     async submitBatchUpdateCostDept() {
+      if (this.batchCostDeptCountdown > 0) {
+        this.$message.warning(`请等待 ${this.batchCostDeptCountdown} 秒后再确认`);
+        return;
+      }
       if (!this.batchCostDeptCode) {
         this.$message.warning('请选择成本科室');
         return;
@@ -2238,6 +2272,9 @@ export default {
   created() {
     this.loadOptions();
     this.loadMainTableData();
+  },
+  beforeDestroy() {
+    this.clearBatchCostDeptTimer();
   }
 };
 </script>
@@ -2258,6 +2295,42 @@ export default {
   margin-bottom: 15px;
   padding-bottom: 10px;
   border-bottom: 2px solid #409EFF;
+}
+
+.btn-dept-normal {
+  font-weight: 400;
+}
+
+.btn-dept-keyword {
+  font-weight: 700;
+}
+
+.btn-cost-dept {
+  color: #fff;
+  background-color: #722ed1;
+  border-color: #722ed1;
+}
+
+.btn-cost-dept:hover,
+.btn-cost-dept:focus {
+  color: #fff;
+  background-color: #9254de;
+  border-color: #9254de;
+}
+
+.btn-cost-dept:active {
+  color: #fff;
+  background-color: #531dab;
+  border-color: #531dab;
+}
+
+.btn-cost-dept.is-disabled,
+.btn-cost-dept.is-disabled:hover,
+.btn-cost-dept.is-disabled:focus,
+.btn-cost-dept.is-disabled:active {
+  color: #fff;
+  background-color: #d3adf7;
+  border-color: #d3adf7;
 }
 </style>
 
