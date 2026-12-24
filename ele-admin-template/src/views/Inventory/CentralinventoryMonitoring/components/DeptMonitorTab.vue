@@ -309,6 +309,7 @@ export default {
   components: { AllocateCreateDialog },
   data() {
     return {
+      homeHp: HOME_HP,
       hp: monitorHpFlags,
       allocateLabels: getAllocateSvcLabels(HOME_HP),
       allocateSvc: '1',
@@ -713,6 +714,11 @@ export default {
     async onCreateDirective() {
       const rows = this.buildDirectivePayloadRows();
       if (!rows) return;
+      // bdrm：临采按品种资料 IS_BIDDING='0' 判定，整批拒绝
+      if (this.homeHp === 'bdrm' && rows.some((r) => String(r.IS_BIDDING) === '0')) {
+        this.$message.error('不允许对临采产品进行主动补货');
+        return;
+      }
       if (this.creating) return;
       this.creating = true;
       const loading = this.$loading({ lock: true, text: '生成拣配单中...' });
@@ -742,6 +748,11 @@ export default {
       if (!rows) return;
       if (!this.selectedDirective?.Pack_Directive_Number) {
         this.$message.warning('请选中要添加到的拣配单');
+        return;
+      }
+      // bdrm：临采按品种资料 IS_BIDDING='0' 判定，整批拒绝
+      if (this.homeHp === 'bdrm' && rows.some((r) => String(r.IS_BIDDING) === '0')) {
+        this.$message.error('不允许对临采产品进行主动补货');
         return;
       }
       if (this.updating) return;

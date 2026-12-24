@@ -348,9 +348,40 @@
           });
         //重写
       },
+      consumeDateError(production, validity) {
+        const text = (value) => (value ? String(value).substr(0, 10) : '');
+        const productionText = text(production);
+        const validityText = text(validity);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(productionText) ||
+            (productionText !== '0001-01-01' && isNaN(new Date(productionText + 'T00:00:00').getTime()))) {
+          return '生产日期格式不正确';
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(validityText) ||
+            (validityText !== '0001-01-01' && isNaN(new Date(validityText + 'T00:00:00').getTime()))) {
+          return '有效期格式不正确';
+        }
+        if (productionText === '0001-01-01' || validityText === '0001-01-01') {
+          return '';
+        }
+        const productionDate = new Date(productionText + 'T00:00:00');
+        const validityDate = new Date(validityText + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (productionDate.getTime() > validityDate.getTime()) {
+          return '生产日期大于有效期';
+        }
+        if (validityDate.getTime() < today.getTime()) {
+          return '有效期已过期';
+        }
+        if (productionDate.getTime() > today.getTime()) {
+          return '生产日期大于当前日期';
+        }
+        return '';
+      },
       save() {
         if (!this.current) {
           this.$message.warning('请选择一条数据');
+          return;
         }
         if (!this.current.Batch) {
           this.$message.warning('请输入批号');
@@ -368,6 +399,14 @@
           this.current.Batch_Validity_Period.substr(0, 10) == '0001-01-01'
         ) {
           this.$message.warning('请输入有效期');
+          return;
+        }
+        const dateError = this.consumeDateError(
+          this.current.Batch_Production_Date,
+          this.current.Batch_Validity_Period
+        );
+        if (dateError) {
+          this.$message.warning(dateError);
           return;
         }
 

@@ -142,6 +142,7 @@
           创建调价库存快照
         </el-button>
         <el-button size="mini" plain @click="snapshotQueryVisible = true">调价库存快照查询</el-button>
+        <el-button size="mini" plain @click="reviewVisible = true">复核本次调价</el-button>
         <el-button size="mini" plain :loading="printPlanLoading" @click="onPrintPlan">打印计划</el-button>
         <el-button size="mini" plain :loading="exportLoading" @click="onExportExcel">导出excel</el-button>
         <el-button size="mini" plain @click="onDownloadTemplate">下载模板</el-button>
@@ -425,6 +426,7 @@
       @confirm="onVarietyPicked"
     />
     <SnapshotQueryDialog :visible.sync="snapshotQueryVisible" />
+    <ReadjustReviewDialog :visible.sync="reviewVisible" />
   </div>
 </template>
 
@@ -469,6 +471,7 @@ import {
 } from './utils';
 import SelectVarietyDialog from './components/SelectVarietyDialog.vue';
 import SnapshotQueryDialog from './components/SnapshotQueryDialog.vue';
+import ReadjustReviewDialog from './components/ReadjustReviewDialog.vue';
 
 function getNickname() {
   try {
@@ -502,7 +505,7 @@ function createEmptyDetailForm() {
 
 export default {
   name: 'ReadjustPrice',
-  components: { SelectVarietyDialog, SnapshotQueryDialog },
+  components: { SelectVarietyDialog, SnapshotQueryDialog, ReadjustReviewDialog },
   data() {
     return {
       where: createDefaultWhere(),
@@ -523,6 +526,7 @@ export default {
       detailForm: createEmptyDetailForm(),
       selectVarietyVisible: false,
       snapshotQueryVisible: false,
+      reviewVisible: false,
       snapshotLoading: false,
       createLoading: false,
       sendHisLoading: false,

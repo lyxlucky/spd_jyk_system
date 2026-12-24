@@ -23,6 +23,7 @@
         @selection-change="onSelectionChange"
         @select-all="onSelectAll"
         @current-change="onCurrentChange"
+        :default-sort="{ prop: 'VARIETIE_NAME', order: 'ascending' }"
         cache-key="SelectionAddDialogTableCacheKey"
         :row-class-name="tableRowClassName"
       >
@@ -159,6 +160,7 @@
             label: '品种名称',
             align: 'center',
             minWidth: 192,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -166,6 +168,7 @@
             label: '规格型号',
             align: 'center',
             minWidth: 160,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -174,6 +177,7 @@
             label: '单位',
             align: 'center',
             width: 76,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -182,6 +186,7 @@
             label: '价格',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -190,6 +195,7 @@
             label: '批号',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -199,6 +205,7 @@
             label: '生产日期',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true,
             formatter: (row) => {
@@ -213,6 +220,7 @@
             label: '有效期',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true,
             formatter: (row) => {
@@ -227,6 +235,7 @@
             label: '批准文号',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -235,6 +244,7 @@
             label: '生产企业',
             align: 'center',
             minWidth: 208,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           },
@@ -243,6 +253,7 @@
             label: '定数码',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -250,6 +261,7 @@
             label: '品种编码',
             align: 'center',
             minWidth: 130,
+            sortable: 'custom',
             show: false,
             showOverflowTooltip: true
           }

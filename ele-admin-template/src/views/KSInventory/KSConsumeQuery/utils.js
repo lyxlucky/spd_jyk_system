@@ -19,6 +19,14 @@ export function fmtDate10(v) {
   return String(v).substr(0, 10);
 }
 
+/** 集采开始时间统一 yyyy-MM-dd（兼容 2024/1/1、2024-01-01T00:00:00 等写法） */
+export function fmtJcStartTime(v) {
+  if (!v) return '';
+  const m = String(v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (!m) return String(v);
+  return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+}
+
 export function fmtConsumptionType(v) {
   const map = {
     0: 'PDA扫码消耗',
@@ -125,6 +133,7 @@ export const EXPORT_HEADERS = [
   '合同名称',
   '合同类型',
   '分类属性',
+  '集采开始时间',
   '阳光产品码',
   '阳光订单号',
   'HIS计费价格',
@@ -179,6 +188,7 @@ export function rowToExportArray(r) {
     r.CONTRACT_NAME,
     fmtContractType(r.Contract_Type),
     r.Classific_Name,
+    fmtJcStartTime(r.JC_START_TIME),
     r.YG_CODE,
     r.YG_ORDER_ID,
     r.HIS_CHARGING_PRICE,

@@ -57,6 +57,16 @@ export async function editAccount(fields) {
   return res?.data;
 }
 
+/** 修改 PDA 账号密码（按 ID 重置） */
+export async function changePdaPassword(id, password) {
+  const res = await request.post(
+    '/PDAAuth/EditAccountPassword',
+    toUrlEncodedBody({ ID: id, PASSWORD: password, Token: token() }),
+    { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+  );
+  return res?.data;
+}
+
 /** 删除 PDA 账号 */
 export async function deleteAccount(id) {
   const res = await request.post('/PDAAuth/DeleteAccount', null, {

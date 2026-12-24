@@ -4,6 +4,7 @@ import {
   fmtContractType,
   fmtDate10,
   fmtHisPrice,
+  fmtJcStartTime,
   fmtLgZb,
   fmtPatientInfo,
   fmtPriceNum,
@@ -252,6 +253,12 @@ export function getConsumeColumns() {
       label: '是否集采',
       width: 120,
       formatter: (row) => fmtYesNo01(row.IS_JC)
+    },
+    {
+      prop: 'JC_START_TIME',
+      label: '集采开始时间',
+      width: 120,
+      formatter: (row) => fmtJcStartTime(row.JC_START_TIME)
     },
     { prop: 'UDI_TOP', label: 'UDI', minWidth: 100, showOverflowTooltip: true },
     { prop: 'Mgmt_Cat_Name', label: '管理类别名称', minWidth: 150, showOverflowTooltip: true },

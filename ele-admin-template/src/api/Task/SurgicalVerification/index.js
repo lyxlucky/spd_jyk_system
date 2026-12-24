@@ -91,7 +91,9 @@ export async function getBdszZgsjMainPsDel(params) {
     VARIETIE_CODE_NEW: params.where.VARIETIE_CODE_NEW || '',
     MZZY: params.where.MZZY || '1',
     page: params.page || 1,
-    size: params.limit || 10
+    size: params.limit || 10,
+    sort: params.order?.sort || '',
+    order: params.order?.order || ''
   };
 
   const res = await request.post(
@@ -117,7 +119,9 @@ export async function GetBdszZqsjMainUseDel(params) {
     VARIETIE_CODE_NEW: params.where.VARIETIE_CODE_NEW || '',
     page: params.page || 1,
     SSBH: params.where.SSBH || '',
-    size: params.limit || 10
+    size: params.limit || 10,
+    sort: params.order?.sort || '',
+    order: params.order?.order || ''
   };
   const res = await request.post(
     '/DeptPlanTransfer/GetBdszZqsjMainUseDel',
@@ -186,7 +190,9 @@ export async function GetBdszZqsjMainNoUseDel(data) {
     page: data.page || 1,
     size: data.limit || 10,
     SSBH: data.where.SSBH || '',
-    VARIETIE_CODE_NEW: data.where.VARIETIE_CODE_NEW || ''
+    VARIETIE_CODE_NEW: data.where.VARIETIE_CODE_NEW || '',
+    sort: data.order?.sort || '',
+    order: data.order?.order || ''
   };
 
   const res = await request.post(

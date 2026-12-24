@@ -397,8 +397,8 @@
       v-if="!onlyStockExpiry"
       ref="pztj"
       :compact-toolbar="compactToolbar"
-      title="品种调价信息"
-      cache-key="EffectiveTipWinShowPztj"
+      title="已调价品种"
+      cache-key="EffectiveTipWinShowAdjustedVarieties"
       :columns="tjVarColumns"
       :datasource="dsTjVar"
       :height="300"
@@ -694,8 +694,29 @@ export default {
         { prop: 'VARIETIE_CODE_NEW', label: '品种编码', minWidth: 110 },
         { prop: 'VARIETIE_NAME', label: '品种名称', minWidth: 140 },
         { prop: 'SPECIFICATION_OR_TYPE', label: '规格型号', minWidth: 120 },
-        { prop: 'UNIT', label: '单位', width: 70 },
-        { prop: 'PRICE', label: '单价', width: 90 },
+        { prop: 'UNIT', label: 'SPD单位', width: 80 },
+        {
+          prop: 'OLD_PRICE',
+          label: '调价前单价',
+          width: 110,
+          align: 'right',
+          formatter: (row) => row.OLD_PRICE ?? '—'
+        },
+        { prop: 'PRICE', label: '调价后单价', width: 110, align: 'right' },
+        {
+          prop: 'PRICE_CHANGE_TIME',
+          label: '调价时间',
+          width: 170,
+          formatter: (row) => row.PRICE_CHANGE_TIME || '—'
+        },
+        {
+          prop: 'HIS_PRICE',
+          label: 'HIS价格（档案）',
+          width: 140,
+          align: 'right',
+          formatter: (row) => row.HIS_PRICE ?? '—'
+        },
+        { prop: 'HIS_UNIT', label: 'HIS单位', width: 85 },
         { prop: 'APPROVAL_NUMBER', label: '注册证号', minWidth: 120 },
         { prop: 'MANUFACTURING_ENT_NAME', label: '生产企业', minWidth: 140 },
         { prop: 'SUPPLIER_NAME', label: '供应商', minWidth: 140 }
@@ -1538,18 +1559,12 @@ export default {
       this.exporting.pztj = true;
       try {
         const res = await getTjVarInfo({ page: 1, size: 9999 });
-        const headers = ['品种编码', '品种名称', '规格型号', '单位', '单价', '注册证号', '生产企业', '供应商'];
-        const rows = (res.result || []).map((r) => [
-          r.VARIETIE_CODE_NEW,
-          r.VARIETIE_NAME,
-          r.SPECIFICATION_OR_TYPE,
-          r.UNIT,
-          r.PRICE,
-          r.APPROVAL_NUMBER,
-          r.MANUFACTURING_ENT_NAME,
-          r.SUPPLIER_NAME
-        ]);
-        writeFile(this.sheetFromRows(headers, rows), '导出8.xlsx');
+        const columns = this.tjVarColumns.filter((column) => column.prop);
+        const headers = columns.map((column) => column.label);
+        const rows = (res.result || []).map((row) =>
+          columns.map((column) => row[column.prop])
+        );
+        writeFile(this.sheetFromRows(headers, rows), '已调价品种.xlsx');
       } catch (e) {
         Message.error(e.message || '导出失败');
       } finally {

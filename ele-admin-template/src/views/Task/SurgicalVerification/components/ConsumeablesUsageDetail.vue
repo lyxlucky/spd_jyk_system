@@ -15,6 +15,7 @@
       @selection-change="onSelectionChange"
       @current-change="onCurrentChange"
       :row-class-name="getRowClassName"
+      :default-sort="{ prop: 'VARIETIE_NAME', order: 'ascending' }"
       cache-key="ConsumeablesUsageDetailCacheKey"
     >
       <template v-slot:toolbar>
@@ -285,6 +286,7 @@
             label: '品种名称',
             align: 'center',
             minWidth: 192,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -292,6 +294,7 @@
             label: '规格型号',
             align: 'center',
             minWidth: 160,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           {
@@ -306,19 +309,22 @@
             prop: 'UNIT',
             label: '单位',
             align: 'center',
-            width: 76, showOverflowTooltip: true
+            width: 76, showOverflowTooltip: true,
+            sortable: 'custom'
           },
           {
             prop: 'PRICE',
             label: '单价',
             align: 'center',
-            width: 80
+            width: 80,
+            sortable: 'custom'
           },
           {
             prop: 'BATCH',
             label: '批号',
             align: 'center',
-            width: 130
+            width: 130,
+            sortable: 'custom'
           },
           {
             // prop: 'DEPT_TWO_QTY',
@@ -332,6 +338,7 @@
             label: '生产日期',
             align: 'center',
             width: 130,
+            sortable: 'custom',
             showOverflowTooltip: true,
             formatter: (row, column, cellValue) => {
               return this.$util.toDateString(cellValue, 'YYYY-MM-DD');
@@ -342,6 +349,7 @@
             label: '有效日期',
             align: 'center',
             width: 130,
+            sortable: 'custom',
             showOverflowTooltip: true,
             formatter: (row, column, cellValue) => {
               return this.$util.toDateString(cellValue, 'YYYY-MM-DD');
@@ -352,6 +360,7 @@
             label: '生产企业',
             align: 'center',
             minWidth: 208,
+            sortable: 'custom',
             showOverflowTooltip: true
           },
           // {
@@ -369,13 +378,15 @@
             prop: 'DEF_NO_PKG_CODE',
             label: '定数码',
             align: 'center',
-            width: 130
+            width: 130,
+            sortable: 'custom'
           },
           {
             prop: 'VARIETIE_CODE_NEW',
             label: '品种编码',
             align: 'center',
-            width: 130
+            width: 130,
+            sortable: 'custom'
           },
           {
             slot: 'ACTION',
