@@ -37,7 +37,7 @@
           :columns="columns"
           :datasource="datasource"
           :selection.sync="selection"
-          cache-key="ApplyTempDetailTable"
+          cache-key="ApplyTempDetailTableV2"
           @selection-change="onSelectionChange"
         >
           <!-- 操作列 -->
@@ -167,6 +167,13 @@
             minWidth: 140
           },
           {
+            prop: 'VarName',
+            label: '品种全称',
+            align: 'center',
+            showOverflowTooltip: true,
+            minWidth: 192
+          },
+          {
             prop: 'GG',
             label: '型号/规格',
             align: 'center',
@@ -215,13 +222,6 @@
             align: 'center',
             showOverflowTooltip: true,
             minWidth: 110
-          },
-          {
-            prop: 'VarName',
-            label: '品种全称',
-            align: 'center',
-            showOverflowTooltip: true,
-            minWidth: 192
           },
           {
             prop: 'Used_Name',
@@ -586,7 +586,7 @@
       }
     },
     created() {
-      localStorage.setItem('ApplyTempDetailTableSize', JSON.stringify('mini'));
+      localStorage.setItem('ApplyTempDetailTableV2Size', JSON.stringify('mini'));
       // this.getdatasource();
       this.checkHideManufacturingColumn();
     }

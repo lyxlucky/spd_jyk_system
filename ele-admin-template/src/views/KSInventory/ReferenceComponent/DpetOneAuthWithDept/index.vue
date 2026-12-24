@@ -54,6 +54,16 @@ import {
   KeeptListDeta
 } from '@/api/KSInventory/IntroduceUserDefinedTemp';
 import liftFrontDialog from '@/views/KSInventory/KSDepartmentalPlan/liftFrontDialog';
+
+const deviceManagementLevels = new Map([
+  ['一类', '1级'],
+  ['二类', '2级'],
+  ['三类', '3级'],
+  ['I类', '1级'],
+  ['II类', '2级'],
+  ['III类', '3级']
+]);
+
 export default {
   name: 'dpetOneAuthWithDept',
   mixins: [liftFrontDialog],
@@ -106,21 +116,15 @@ export default {
           minWidth: 120
         },
         {
-          prop: 'CLINICAL_USE_SAFETY_LEVEL',
+          prop: 'DEVICE_MGMT_CAT_NAME',
           label: '临床使用安全级别',
           sortable: 'custom',
           align: 'center',
           showOverflowTooltip: true,
-          minWidth: 180,
-          formatter: (row, column, cellValue) => {
-            if(cellValue == '1'){
-              cellValue = '一级';
-            }else if(cellValue == '2'){
-              cellValue = '二级';
-            }else if(cellValue == '3'){
-              cellValue = '三级';
-            }
-            return cellValue;
+          width: 150,
+          formatter: (_row, _column, cellValue) => {
+            const category = (cellValue || '').normalize('NFKC').trim().replace(/^第|医疗器械$/g, '');
+            return deviceManagementLevels.get(category) || '';
           }
         },
         {
