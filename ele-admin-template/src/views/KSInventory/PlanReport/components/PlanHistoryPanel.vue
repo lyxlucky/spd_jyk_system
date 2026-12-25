@@ -69,7 +69,7 @@
           </div>
         </div>
 
-        <div class="plan-filter-row">
+        <div class="plan-filter-row plan-filter-row--search">
           <el-input
             v-model="filters.varietieName"
             size="mini"
@@ -84,8 +84,6 @@
             placeholder="搜索品种编码"
             @keyup.enter.native="search"
           />
-        </div>
-        <div class="plan-filter-row">
           <el-input
             v-model="filters.manEnt"
             size="mini"
@@ -155,7 +153,7 @@
           :row-click-checked="false"
           :init-load="false"
           :need-page="true"
-          :height="286"
+          height="100%"
           :pageSize="pageSize"
           :pageSizes="pageSizes"
           :pagerCount="5"
@@ -475,7 +473,7 @@ $head-bg: #f5f7fa;
   background: #fff;
   border: 1px solid $border;
   border-radius: 4px;
-  overflow: hidden;
+  overflow: visible;
   box-sizing: border-box;
 }
 
@@ -490,6 +488,7 @@ $head-bg: #f5f7fa;
   color: #303133;
   background: $head-bg;
   border-bottom: 1px solid $border;
+  border-radius: 4px 4px 0 0;
 }
 
 .plan-history-panel__body {
@@ -497,6 +496,7 @@ $head-bg: #f5f7fa;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   padding: 6px 8px 4px;
   box-sizing: border-box;
 }
@@ -508,14 +508,17 @@ $head-bg: #f5f7fa;
 
 .plan-filter-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
   gap: 5px;
   margin-bottom: 4px;
 }
 
 .plan-filter-row--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
+}
+
+.plan-filter-row--search :deep(.el-input) {
+  min-width: 0;
 }
 
 .plan-filter-field {
@@ -539,7 +542,7 @@ $head-bg: #f5f7fa;
 
 .plan-history-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   margin-bottom: 2px;
@@ -551,12 +554,22 @@ $head-bg: #f5f7fa;
 }
 
 .plan-history-table {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0;
+  height: 0;
+  min-height: 180px;
+  min-width: 0;
 }
 
 .plan-history-table :deep(.ele-pro-table) {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+}
+
+.plan-history-table :deep(.el-table) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
 }
 
 .plan-history-table :deep(.el-table th .cell) {
@@ -564,6 +577,15 @@ $head-bg: #f5f7fa;
 }
 
 .plan-history-table :deep(.el-pagination) {
-  padding-top: 3px;
+  flex: none;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.plan-history-table :deep(.el-pagination > *) {
+  margin-top: 0 !important;
 }
 </style>

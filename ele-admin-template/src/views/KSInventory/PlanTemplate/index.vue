@@ -1,33 +1,28 @@
 <template>
-  <ScaleFrame class="plan-template-scale" :design-width="1600" :design-height="900">
-    <div class="plan-template-page">
-      <div class="plan-template-layout">
-        <aside class="plan-template-left">
-          <TemplateListPanel
-            :dept-code="deptCode"
-            :staff="staff"
-            @select="onTemplateSelected"
-          />
-          <AuthVarPanel
-            :dept-code="deptCode"
-            :selected-template="selectedTemplate"
-            @added="onAuthVarAdded"
-          />
-        </aside>
-        <div class="plan-template-right">
-          <TemplateDetailPanel
-            ref="detail"
-            :dept-code="deptCode"
-            :template="selectedTemplate"
-          />
-        </div>
-      </div>
+  <div class="plan-template-page">
+    <aside class="plan-template-left">
+      <TemplateListPanel
+        :dept-code="deptCode"
+        :staff="staff"
+        @select="onTemplateSelected"
+      />
+      <AuthVarPanel
+        :dept-code="deptCode"
+        :selected-template="selectedTemplate"
+        @added="onAuthVarAdded"
+      />
+    </aside>
+    <div class="plan-template-right">
+      <TemplateDetailPanel
+        ref="detail"
+        :dept-code="deptCode"
+        :template="selectedTemplate"
+      />
     </div>
-  </ScaleFrame>
+  </div>
 </template>
 
 <script>
-import ScaleFrame from '@/components/ScaleFrame/index.vue';
 import TemplateListPanel from './components/TemplateListPanel.vue';
 import AuthVarPanel from './components/AuthVarPanel.vue';
 import TemplateDetailPanel from './components/TemplateDetailPanel.vue';
@@ -35,7 +30,6 @@ import TemplateDetailPanel from './components/TemplateDetailPanel.vue';
 export default {
   name: 'KSPlanTemplate',
   components: {
-    ScaleFrame,
     TemplateListPanel,
     AuthVarPanel,
     TemplateDetailPanel
@@ -77,34 +71,24 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.plan-template-scale {
-  background: #f2f4f8;
-}
-
 .plan-template-page {
+  display: flex;
+  gap: 10px;
   width: 100%;
   height: 100%;
-  min-width: 0;
+  min-width: 1280px;
+  min-height: 600px;
+  padding: 10px;
   background: #f2f4f8;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-.plan-template-layout {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-  overflow: hidden;
 }
 
 .plan-template-left {
   flex: 0 0 39%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   height: 100%;
 }

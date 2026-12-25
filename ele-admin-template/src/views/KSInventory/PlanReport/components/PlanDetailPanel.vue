@@ -6,7 +6,7 @@
         <template v-if="hasOrder">
           {{ orderNumber }} · {{ planStateLabel(orderState) }}
         </template>
-        <template v-else>请先在左侧选择采购计划单</template>
+        <template v-else>请先在上方选择采购计划单</template>
       </span>
     </header>
 
@@ -153,162 +153,164 @@
         </el-button>
       </div>
 
-      <el-table
-        v-if="hasOrder && (loading || rows.length)"
-        ref="table"
-        v-loading="loading"
-        :data="rows"
-        size="mini"
-        border
-        stripe
-        height="714"
-        class="data-table plan-detail-table"
-        empty-text="暂无申报明细"
-        @selection-change="onSelectionChange"
-      >
-        <el-table-column type="selection" width="44" align="center" />
-        <el-table-column
-          prop="Varietie_Code_New"
-          label="品种编码"
-          min-width="130"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="Varietie_Name"
-          label="品种名称"
-          min-width="150"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="Specification_Or_Type"
-          label="型号/规格"
-          min-width="140"
-          show-overflow-tooltip
-        />
-        <el-table-column prop="Unit" label="单位" width="55" align="center" />
-        <el-table-column
-          prop="Manufacturing_Ent_Name"
-          label="生产企业"
-          min-width="170"
-          show-overflow-tooltip
-        />
-        <el-table-column label="消耗价" width="80" align="right">
-          <template slot-scope="{ row }">
-            {{ formatAmount(row.Supply_Price) }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          prop="Purchase_Qty"
-          label="模板申报数量"
-          width="100"
-          align="center"
-        />
-        <el-table-column label="库存(当前|保存)" width="112" align="center">
-          <template slot-scope="{ row }">
-            {{ row.STOCK_DEF_NOW_QTY || 0 }}|{{ row.STOCK_DEF_NOW_QTY_SAVE || 0 }}
-          </template>
-        </el-table-column>
-        <el-table-column label="散货库存数" width="100" align="center">
-          <template slot-scope="{ row }">
-            <el-input
-              v-model="row.STOCK_SH_NOW_QTY"
-              size="mini"
-              class="plan-detail-table__qty"
-              :disabled="!canEdit || !isRowSelected(row)"
-              @focus="rememberQty(row, 'STOCK_SH_NOW_QTY')"
-              @change="normalizeQty(row, 'STOCK_SH_NOW_QTY', '散货库存数')"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="合计库存" width="78" align="center">
-          <template slot-scope="{ row }">
-            {{ calcStockTotal(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="实际申报数量" width="108" align="center">
-          <template slot-scope="{ row }">
-            <el-input
-              v-model="row.Purchase_Qty"
-              size="mini"
-              class="plan-detail-table__qty"
-              :disabled="!canEdit || !isRowSelected(row)"
-              @focus="rememberQty(row, 'Purchase_Qty')"
-              @change="normalizeQty(row, 'Purchase_Qty', '实际申报数量')"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column label="月计划量" width="80" align="center">
-          <template slot-scope="{ row }">
-            {{ calcMonthPlan(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="使用周期/天" width="95" align="center">
-          <template slot-scope="{ row }">
-            {{ calcUseCycle(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="平均用量/天" width="95" align="center">
-          <template slot-scope="{ row }">
-            {{ calcAvgDay(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="平均用量/周" width="95" align="center">
-          <template slot-scope="{ row }">
-            {{ calcAvgWeek(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="平均用量/月" width="95" align="center">
-          <template slot-scope="{ row }">
-            {{ calcAvgMonth(row) }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          :label="`${monthLabels.one}用量`"
-          min-width="95"
-          align="center"
-          show-overflow-tooltip
+      <div class="plan-detail-table-wrap">
+        <el-table
+          v-if="hasOrder && (loading || rows.length)"
+          ref="table"
+          v-loading="loading"
+          :data="rows"
+          size="mini"
+          border
+          stripe
+          height="100%"
+          class="data-table plan-detail-table"
+          empty-text="暂无申报明细"
+          @selection-change="onSelectionChange"
         >
-          <template slot-scope="{ row }">
-            {{ row.His_Last_Month_Qty }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          :label="`${monthLabels.two}用量`"
-          min-width="95"
-          align="center"
-          show-overflow-tooltip
-        >
-          <template slot-scope="{ row }">
-            {{ row.His_Last_Two_Month_Qty }}
-          </template>
-        </el-table-column>
-        <el-table-column
-          :label="`${monthLabels.three}用量`"
-          min-width="95"
-          align="center"
-          show-overflow-tooltip
-        >
-          <template slot-scope="{ row }">
-            {{ row.His_Last_Three_Month_Qty }}
-          </template>
-        </el-table-column>
-      </el-table>
-      <div v-else-if="hasOrder" class="plan-detail-empty">
-        <div class="plan-detail-empty__icon">
-          <i class="el-icon-document-add"></i>
+          <el-table-column type="selection" width="44" align="center" />
+          <el-table-column
+            prop="Varietie_Code_New"
+            label="品种编码"
+            min-width="130"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="Varietie_Name"
+            label="品种名称"
+            min-width="150"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="Specification_Or_Type"
+            label="型号/规格"
+            min-width="140"
+            show-overflow-tooltip
+          />
+          <el-table-column prop="Unit" label="单位" width="55" align="center" />
+          <el-table-column
+            prop="Manufacturing_Ent_Name"
+            label="生产企业"
+            min-width="170"
+            show-overflow-tooltip
+          />
+          <el-table-column label="消耗价" width="80" align="right">
+            <template slot-scope="{ row }">
+              {{ formatAmount(row.Supply_Price) }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            prop="Purchase_Qty"
+            label="模板申报数量"
+            width="100"
+            align="center"
+          />
+          <el-table-column label="库存(当前|保存)" width="112" align="center">
+            <template slot-scope="{ row }">
+              {{ row.STOCK_DEF_NOW_QTY || 0 }}|{{ row.STOCK_DEF_NOW_QTY_SAVE || 0 }}
+            </template>
+          </el-table-column>
+          <el-table-column label="散货库存数" width="100" align="center">
+            <template slot-scope="{ row }">
+              <el-input
+                v-model="row.STOCK_SH_NOW_QTY"
+                size="mini"
+                class="plan-detail-table__qty"
+                :disabled="!canEdit || !isRowSelected(row)"
+                @focus="rememberQty(row, 'STOCK_SH_NOW_QTY')"
+                @change="normalizeQty(row, 'STOCK_SH_NOW_QTY', '散货库存数')"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="合计库存" width="78" align="center">
+            <template slot-scope="{ row }">
+              {{ calcStockTotal(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="实际申报数量" width="108" align="center">
+            <template slot-scope="{ row }">
+              <el-input
+                v-model="row.Purchase_Qty"
+                size="mini"
+                class="plan-detail-table__qty"
+                :disabled="!canEdit || !isRowSelected(row)"
+                @focus="rememberQty(row, 'Purchase_Qty')"
+                @change="normalizeQty(row, 'Purchase_Qty', '实际申报数量')"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="月计划量" width="80" align="center">
+            <template slot-scope="{ row }">
+              {{ calcMonthPlan(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="使用周期/天" width="95" align="center">
+            <template slot-scope="{ row }">
+              {{ calcUseCycle(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="平均用量/天" width="95" align="center">
+            <template slot-scope="{ row }">
+              {{ calcAvgDay(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="平均用量/周" width="95" align="center">
+            <template slot-scope="{ row }">
+              {{ calcAvgWeek(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="平均用量/月" width="95" align="center">
+            <template slot-scope="{ row }">
+              {{ calcAvgMonth(row) }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="`${monthLabels.one}用量`"
+            min-width="95"
+            align="center"
+            show-overflow-tooltip
+          >
+            <template slot-scope="{ row }">
+              {{ row.His_Last_Month_Qty }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="`${monthLabels.two}用量`"
+            min-width="95"
+            align="center"
+            show-overflow-tooltip
+          >
+            <template slot-scope="{ row }">
+              {{ row.His_Last_Two_Month_Qty }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="`${monthLabels.three}用量`"
+            min-width="95"
+            align="center"
+            show-overflow-tooltip
+          >
+            <template slot-scope="{ row }">
+              {{ row.His_Last_Three_Month_Qty }}
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-else-if="hasOrder" class="plan-detail-empty">
+          <div class="plan-detail-empty__icon">
+            <i class="el-icon-document-add"></i>
+          </div>
+          <div class="plan-detail-empty__title">当前申报单暂无耗材明细</div>
+          <div class="plan-detail-empty__desc">
+            可使用上方按钮自定义新增明细，或引用模板、上月申领/消耗
+          </div>
         </div>
-        <div class="plan-detail-empty__title">当前申报单暂无耗材明细</div>
-        <div class="plan-detail-empty__desc">
-          可使用上方按钮自定义新增明细，或引用模板、上月申领/消耗
-        </div>
-      </div>
-      <div v-else class="plan-detail-empty">
-        <div class="plan-detail-empty__icon">
-          <i class="el-icon-document"></i>
-        </div>
-        <div class="plan-detail-empty__title">请先在左侧选择采购计划单</div>
-        <div class="plan-detail-empty__desc">
-          选择后即可查看、编辑并提交申报耗材明细
+        <div v-else class="plan-detail-empty">
+          <div class="plan-detail-empty__icon">
+            <i class="el-icon-document"></i>
+          </div>
+          <div class="plan-detail-empty__title">请先在上方选择采购计划单</div>
+          <div class="plan-detail-empty__desc">
+            选择后即可查看、编辑并提交申报耗材明细
+          </div>
         </div>
       </div>
 
@@ -800,7 +802,6 @@ $head-bg: #f5f7fa;
 .plan-detail-panel {
   display: flex;
   flex-direction: column;
-  height: 100%;
   min-height: 0;
   background: #fff;
   border: 1px solid $border;
@@ -825,6 +826,7 @@ $head-bg: #f5f7fa;
 }
 
 .plan-panel-head__sub {
+  min-width: 0;
   max-width: 65%;
   overflow: hidden;
   font-size: 12px;
@@ -835,10 +837,11 @@ $head-bg: #f5f7fa;
 }
 
 .plan-detail-panel__body {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   padding: 6px 8px;
   box-sizing: border-box;
 }
@@ -846,13 +849,14 @@ $head-bg: #f5f7fa;
 .plan-detail-search {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   margin-bottom: 6px;
 }
 
 .plan-detail-search :deep(.el-input) {
-  flex: 1;
+  flex: 1 1 150px;
   min-width: 0;
 }
 
@@ -866,7 +870,6 @@ $head-bg: #f5f7fa;
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 4px;
-  min-height: 60px;
   margin-bottom: 6px;
 }
 
@@ -875,17 +878,19 @@ $head-bg: #f5f7fa;
   margin-left: 0 !important;
 }
 
-.plan-detail-table {
-  flex: none;
+.plan-detail-table-wrap {
+  flex: 1 0 200px;
+  height: 0;
+  min-height: 200px;
+  min-width: 0;
 }
 
 .plan-detail-empty {
-  flex: none;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 714px;
   background: linear-gradient(180deg, #fbfdff 0%, #fff 100%);
   border: 1px solid #ebeef5;
   border-radius: 4px;
@@ -913,7 +918,9 @@ $head-bg: #f5f7fa;
 
 .plan-detail-empty__desc {
   margin-top: 8px;
+  padding: 0 8px;
   font-size: 12px;
+  text-align: center;
   color: #909399;
 }
 
@@ -941,7 +948,11 @@ $head-bg: #f5f7fa;
   padding-top: 4px;
   font-size: 13px;
   color: #606266;
-  white-space: nowrap;
+}
+
+.plan-detail-footer__item {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .plan-detail-footer__item b {

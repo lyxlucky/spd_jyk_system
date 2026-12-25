@@ -66,7 +66,7 @@
           size="mini"
           border
           stripe
-          height="792"
+          height="100%"
           class="data-table"
           @selection-change="onSelectionChange"
         >

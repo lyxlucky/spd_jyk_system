@@ -68,6 +68,17 @@
           </div>
         </template>
 
+        <template v-slot:quali="{ row }">
+          <el-link
+            type="primary"
+            :underline="false"
+            icon="el-icon-document"
+            @click.stop="openQuali(row)"
+          >
+            查看
+          </el-link>
+        </template>
+
         <template v-slot:action="{ row }">
           <el-link
             type="primary"
@@ -93,6 +104,8 @@
     <!-- 编辑弹窗 -->
     <user-edit :visible.sync="showEdit" :data="current" @done="reload" />
     <user-edit2 :visible.sync="showEdit2" :data="current2" @done="reload" />
+    <!-- 所有资质文件弹窗 -->
+    <variety-quali-dialog :visible.sync="showQuali" :row="currentQuali" />
     <!-- 导入弹窗 -->
     <!-- <user-import :visible.sync="showImport" @done="reload" /> -->
   </div>
@@ -105,6 +118,7 @@
   import UserSearch from './components/user-search.vue';
   import UserEdit from './components/user-edit.vue';
   import userEdit2 from './components/user-edit2.vue';
+  import VarietyQualiDialog from './components/variety-quali-dialog.vue';
   import {
     pageUsers,
     removeUser,
@@ -121,7 +135,8 @@
     components: {
       UserSearch,
       UserEdit,
-      userEdit2
+      userEdit2,
+      VarietyQualiDialog
       // UserImport
     },
     data() {
@@ -154,6 +169,14 @@
             label: '品种图片',
             align: 'center',
             minWidth: 120
+          },
+          {
+            columnKey: 'quali',
+            label: '所有资质文件',
+            width: 120,
+            align: 'center',
+            resizable: false,
+            slot: 'quali'
           },
           // {
           //   label: '上限 / 下限',
@@ -364,6 +387,9 @@
         // 是否显示编辑弹窗
         showEdit: false,
         showEdit2: false,
+        // 是否显示所有资质文件弹窗
+        showQuali: false,
+        currentQuali: null,
         // 是否显示导入弹窗
         showImport: false,
         // datasource: [],
@@ -413,6 +439,11 @@
       openEdit(row) {
         this.current = row;
         this.showEdit = true;
+      },
+      /* 打开所有资质文件弹窗 */
+      openQuali(row) {
+        this.currentQuali = row;
+        this.showQuali = true;
       },
       // openEdit2(row) {
       //   this.current2 = row;

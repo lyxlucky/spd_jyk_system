@@ -218,30 +218,23 @@
     </div>
 
     <div>
-      <el-card v-loading="top20Loading">
+      <el-card v-loading="top10Loading">
         <div style="display: flex; gap: 10px">
           <el-date-picker
             v-model="varTopTime"
-            @change="getTop20"
+            @change="getTop10"
             type="month"
             value-format="yyyy-MM"
             placeholder="请选择时间"
+            :clearable="false"
           >
           </el-date-picker>
-          <el-button
-            type="primary"
-            size="mini"
-            icon="el-icon-open"
-            @click="getTop20"
-          >
-            切换
-          </el-button>
         </div>
 
-        <ele-chart
-          :option="isVarOrUsed ? varTopOption : usedTopOption"
-          style="height: 500px"
-        />
+        <div class="consume-ranking-charts">
+          <ele-chart :option="varTopOption" class="consume-ranking-chart" />
+          <ele-chart :option="usedTopOption" class="consume-ranking-chart" />
+        </div>
       </el-card>
     </div>
 
@@ -343,9 +336,8 @@
         varTopTime: this.$moment().format('YYYY-MM'),
         dataLoading: true,
         lineLoading: true,
-        top20Loading: true,
-        // 为true时调用品种前三十为false时调用盒数前三十
-        isVarOrUsed: true,
+        top10Loading: true,
+        top10RequestId: 0,
         BidListShowEdit: false,
         VarietyDataLzhLookShow: false,
         DpetOneAuthWithDeptShow: false,
@@ -437,35 +429,37 @@
         window.open(url.replace('/undefined', ''));
         this.guideDialogVisible = false;
       },
-      getTop20() {
-        this.isVarOrUsed = !this.isVarOrUsed;
-        if (this.isVarOrUsed) {
-          this.$nextTick(() => {
-            this.top20Loading = true;
-            getCurrentDeptVarTop20({ time: this.varTopTime })
-              .then((res) => {
-                this.top20Loading = false;
-                this.varData = res.result;
-              })
-              .catch((err) => {
-                this.$message.error(err);
-                this.top20Loading = false;
-              });
-          });
-        } else {
-          this.$nextTick(() => {
-            this.top20Loading = true;
-            getJykUsedQty({ time: this.varTopTime })
-              .then((res) => {
-                this.top20Loading = false;
-                this.usedData = res.data;
-              })
-              .catch((err) => {
-                this.$message.error(err);
-                this.top20Loading = false;
-              });
-          });
+      async getTop10() {
+        const requestId = ++this.top10RequestId;
+        const params = { time: this.varTopTime };
+        this.top10Loading = true;
+        this.varData = [];
+        this.usedData = [];
+
+        const [amountResult, quantityResult] = await Promise.allSettled([
+          getCurrentDeptVarTop20(params),
+          getJykUsedQty(params)
+        ]);
+
+        // 月份或科室连续切换时，只显示最后一次请求的结果。
+        if (requestId !== this.top10RequestId) {
+          return;
         }
+        if (amountResult.status === 'fulfilled') {
+          this.varData = (amountResult.value.result || []).slice(0, 10);
+        } else {
+          this.$message.error(
+            amountResult.reason?.message || String(amountResult.reason)
+          );
+        }
+        if (quantityResult.status === 'fulfilled') {
+          this.usedData = (quantityResult.value.data || []).slice(0, 10);
+        } else {
+          this.$message.error(
+            quantityResult.reason?.message || String(quantityResult.reason)
+          );
+        }
+        this.top10Loading = false;
       },
       /* 获取数据 */
       getSaleroomData() {
@@ -539,7 +533,7 @@
         this.selectMenuGroup(hit);
       }
     },
-    // 看板按需加载：只在首次展开时请求，后续由年份/切换控件自行刷新
+    // 看板按需加载：只在首次展开时请求，后续由年份/月筛选控件自行刷新
     toggleDashboard() {
       this.showDashboard = !this.showDashboard;
       if (this.showDashboard && !this.dashboardLoaded) {
@@ -552,7 +546,7 @@
       this.getTableListTotal();
       this.getSaleroomData();
       this.getLineChartData();
-      this.getTop20();
+      this.getTop10();
     },
     // 按 permission_group 的 PID 把叶子菜单归到一级目录，供 tab / 侧栏 / 主区共用
     buildMenuGroups(allMenus, tiledMenus) {
@@ -850,8 +844,9 @@
       varTopOption() {
         return {
           title: {
-            text: `${this.$store.state.user.info.DeptNow.Dept_Two_Name}-金额消耗排名Top 20`,
-            left: 'right',
+            text: `${this.$store.state.user.info.DeptNow.Dept_Two_Name}-消耗金额排名Top 10`,
+            left: 'center',
+            textStyle: { fontSize: 16 },
             top: 'top'
           },
           tooltip: {
@@ -867,37 +862,49 @@
               return `
                 品种编码:${varItem.VARIETIE_CODE_NEW} <br/>
                 品种名称: ${item.name}<br/>
-                消耗金额: ${Number(item.value).toFixed(2)} 万元
+                消耗金额: ${Number(item.value).toLocaleString('zh-CN', {
+                  maximumFractionDigits: 6
+                })} 万元
               `;
             }.bind(this)
           },
           xAxis: {
             type: 'value',
-            name: '消耗金额 (万元)'
+            name: '消耗金额 (万元)',
+            nameLocation: 'middle',
+            nameGap: 30
           },
           yAxis: {
             type: 'category',
             interval: 0,
             axisLabel: {
-              color: 'black' // 设置 y 轴标签颜色为红色
+              color: 'black',
+              width: 150,
+              overflow: 'truncate'
             },
             data: this.varData.map((item) => item.VARIETIE_NAME),
             inverse: true // 降序排列
           },
           grid: {
-            // 添加 grid 属性
+            left: 8,
+            right: 100,
+            top: 45,
+            bottom: 48,
             containLabel: true
           },
           series: [
             {
               type: 'bar',
               data: this.varData.map((item) =>
-                (Number(item.TOTALMONEY) / 10000).toFixed(2)
+                Number(item.TOTALMONEY) / 10000
               ),
               label: {
                 show: true,
                 position: 'right',
-                formatter: '{c} 万元' // 显示数值 + 单位
+                formatter: ({ value }) =>
+                  `${Number(value).toLocaleString('zh-CN', {
+                    maximumFractionDigits: 6
+                  })} 万元`
               }
             }
           ]
@@ -906,8 +913,9 @@
       usedTopOption() {
         return {
           title: {
-            text: `${this.$store.state.user.info.DeptNow.Dept_Two_Name}-盒数消耗排名Top 20`,
-            left: 'right',
+            text: `${this.$store.state.user.info.DeptNow.Dept_Two_Name}-消耗数量排名Top 10`,
+            left: 'center',
+            textStyle: { fontSize: 16 },
             top: 'top'
           },
           tooltip: {
@@ -929,19 +937,26 @@
           },
           xAxis: {
             type: 'value',
-            name: '消耗数量 (盒)'
+            name: '消耗数量 (盒)',
+            nameLocation: 'middle',
+            nameGap: 30
           },
           yAxis: {
             type: 'category',
             axisLabel: {
-              color: 'black' // 设置 y 轴标签颜色为红色
+              color: 'black',
+              width: 150,
+              overflow: 'truncate'
             },
             interval: 0,
             data: this.usedData.map((item) => item.VARIETIE_NAME),
             inverse: true // 降序排列
           },
           grid: {
-            // 添加 grid 属性
+            left: 8,
+            right: 60,
+            top: 45,
+            bottom: 48,
             containLabel: true
           },
           series: [
@@ -1087,6 +1102,17 @@
     padding: 0 4px 2px;
     color: #909399;
     font-size: 12px;
+  }
+  .consume-ranking-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .consume-ranking-chart {
+    height: 500px;
+    min-width: 0;
+    width: 100%;
   }
   .menu-group-section {
     padding: 14px 16px 18px;

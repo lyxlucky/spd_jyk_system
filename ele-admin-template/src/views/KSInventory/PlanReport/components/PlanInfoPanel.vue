@@ -403,8 +403,7 @@ $text: #303133;
 .plan-info-panel {
   display: flex;
   flex-direction: column;
-  height: 372px;
-  min-height: 0;
+  flex: none;
   background: #fff;
   border: 1px solid $border;
   border-radius: 4px;
@@ -438,15 +437,13 @@ $text: #303133;
 }
 
 .plan-info-panel__body {
-  flex: 1;
-  min-height: 0;
   padding: 7px 10px 8px;
   box-sizing: border-box;
 }
 
 .plan-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr));
   gap: 6px;
   margin-bottom: 6px;
 }
@@ -482,6 +479,7 @@ $text: #303133;
 
 .plan-create-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin-bottom: 4px;
@@ -490,7 +488,7 @@ $text: #303133;
 .plan-field {
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: 1 1 136px;
   min-width: 0;
   gap: 4px;
 }
@@ -519,15 +517,16 @@ $text: #303133;
 }
 
 .plan-status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px 8px;
 }
 
 .plan-status-item {
   display: flex;
   align-items: center;
-  min-width: 0;
+  flex: 1 1 calc(50% - 4px);
+  min-width: min(100%, 180px);
   height: 22px;
   font-size: 12px;
   line-height: 22px;

@@ -70,7 +70,7 @@
           border
           stripe
           highlight-current-row
-          height="252"
+          height="100%"
           class="data-table plan-template-table"
           :row-class-name="rowClassName"
           @row-click="onRowClick"
@@ -290,8 +290,7 @@ $head-bg: #f5f7fa;
 .plan-template-list-panel {
   display: flex;
   flex-direction: column;
-  flex: none;
-  height: 360px;
+  flex: 0 0 40%;
   min-height: 0;
   background: #fff;
   border: 1px solid $border;

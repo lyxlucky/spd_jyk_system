@@ -2,6 +2,7 @@
   <!-- 顶部面包屑导航（主页 / 所属目录 / 当前页面） -->
   <ele-pro-layout
     ref="proLayout"
+    :class="{ 'plan-report-responsive': isPlanReportPage }"
     :menus="menus"
     :tabs="theme.tabs"
     :collapse="theme.collapse"
@@ -22,7 +23,7 @@
     :logo-auto-size="theme.logoAutoSize"
     :colorful-icon="theme.colorfulIcon"
     :side-unique-open="theme.sideUniqueOpen"
-    :style-responsive="theme.styleResponsive"
+    :style-responsive="theme.styleResponsive || isPlanReportPage"
     :project-name="''"
     :hide-footers="HIDE_FOOTERS"
     :hide-sidebars="HIDE_SIDEBARS"
@@ -204,6 +205,9 @@
       },
       isHomePage() {
         return this.$route.path === HOME_PATH;
+      },
+      isPlanReportPage() {
+        return this.$route.path === '/KSInventory/PlanReport';
       },
       // 主题状态
       ...mapGetters(['theme'])
@@ -512,6 +516,10 @@
 </script>
 
 <style lang="scss">
+  body.ele-body-limit-width:has(.plan-report-responsive) {
+    min-width: 0;
+  }
+
   // 菜单 svg 图标与字体图标同一尺寸（间距交给下方 gap，这里不再加 margin）
   .ele-admin-sidebar-menus .menu-svg-icon.svg-icon,
   .ele-admin-sidebar-nav-menu .menu-svg-icon.svg-icon,
