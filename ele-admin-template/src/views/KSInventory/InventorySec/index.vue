@@ -123,12 +123,27 @@
             "
             >引用二级库库存</el-button
           >
-          <el-button
-            size="mini"
-            :disabled="!editable"
-            @click="$refs.file.click()"
-            >导入</el-button
+          <el-dropdown
+            :key="order && order.STATE"
+            :disabled="!order"
+            trigger="click"
+            placement="bottom-start"
           >
+            <el-button size="mini" :disabled="!order">
+              导入/导出<i class="el-icon-arrow-down el-icon--right"></i>
+            </el-button>
+            <el-dropdown-menu slot="dropdown">
+              <el-dropdown-item
+                :disabled="!editable"
+                @click.native="editable && $refs.file.click()"
+              >
+                导入
+              </el-dropdown-item>
+              <el-dropdown-item @click.native="order && download()">
+                导出 Excel
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </el-dropdown>
           <input
             ref="file"
             hidden
@@ -136,9 +151,6 @@
             accept=".xls,.xlsx"
             @change="upload"
           />
-          <el-button size="mini" :disabled="!order" @click="download"
-            >导出 Excel</el-button
-          >
           <el-button
             size="mini"
             :disabled="!editable || !selected.length"
@@ -245,7 +257,8 @@
   import { getStaticBaseUrl } from '@/config/setting';
 
   function detailAlign(prop) {
-    if (['UNIT', 'matchesStock'].includes(prop)) return 'center';
+    if (['INVENTORYSEC_ID', 'UNIT', 'matchesStock'].includes(prop))
+      return 'center';
     if (
       [
         'MATERIAL_CODE',
@@ -335,19 +348,25 @@
             width: 45,
             align: 'center'
           },
-          ...detailColumns.map(([prop, label]) => ({
-            prop,
-            label,
-            align: detailAlign(prop),
-            showOverflowTooltip: true,
-            minWidth: Math.max(
-              90,
-              label.length * 14 + 30,
-              ['CONSUMABLENAME', 'MANUFACTUR_ENTERPRISE'].includes(prop)
-                ? 168
-                : 0
-            )
-          })),
+          ...detailColumns.map(([prop, label]) => {
+            const column = {
+              prop,
+              label,
+              align: detailAlign(prop),
+              showOverflowTooltip: true
+            };
+            if (prop === 'INVENTORYSEC_ID') return { ...column, width: 80 };
+            return {
+              ...column,
+              minWidth: Math.max(
+                90,
+                label.length * 14 + 30,
+                ['CONSUMABLENAME', 'MANUFACTUR_ENTERPRISE'].includes(prop)
+                  ? 168
+                  : 0
+              )
+            };
+          }),
           {
             columnKey: 'action',
             slot: 'action',

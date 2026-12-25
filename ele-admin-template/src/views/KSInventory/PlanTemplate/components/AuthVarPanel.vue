@@ -62,7 +62,7 @@
           size="mini"
           border
           stripe
-          height="340"
+          height="100%"
           class="data-table"
           @selection-change="onSelectionChange"
         >
@@ -126,6 +126,7 @@
         :total="total"
         :current-page="page"
         :page-size="limit"
+        :pager-count="5"
         :page-sizes="[100, 200, 300, 500, 1000]"
         @size-change="onSizeChange"
         @current-change="onPageChange"

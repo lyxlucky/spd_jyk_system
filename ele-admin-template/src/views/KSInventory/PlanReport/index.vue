@@ -1,39 +1,35 @@
 <template>
-  <ScaleFrame class="plan-report-scale" :design-width="1600" :design-height="900">
-    <div class="plan-report-page">
-      <div class="plan-report-layout">
-        <aside class="plan-report-left">
-          <PlanInfoPanel
-            :dept-code="deptCode"
-            :dept-name="deptName"
-            :order="currentOrder"
-            :staff="staff"
-            @created="onOrderCreated"
-          />
-          <PlanHistoryPanel
-            ref="history"
-            :dept-code="deptCode"
-            :staff="staff"
-            @select="onOrderSelected"
-          />
-        </aside>
-        <div class="plan-report-right">
-          <PlanDetailPanel
-            :dept-code="deptCode"
-            :order="currentOrder"
-            :staff="staff"
-            :user-dept-codes="userDeptCodes"
-            @details-changed="refreshCurrentOrder"
-            @order-state-changed="onOrderStateChanged"
-          />
-        </div>
-      </div>
+  <div class="plan-report-page">
+    <div class="plan-report-top">
+      <PlanInfoPanel
+        class="plan-report-info"
+        :dept-code="deptCode"
+        :dept-name="deptName"
+        :order="currentOrder"
+        :staff="staff"
+        @created="onOrderCreated"
+      />
+      <PlanHistoryPanel
+        ref="history"
+        class="plan-report-history"
+        :dept-code="deptCode"
+        :staff="staff"
+        @select="onOrderSelected"
+      />
     </div>
-  </ScaleFrame>
+    <PlanDetailPanel
+      class="plan-report-detail"
+      :dept-code="deptCode"
+      :order="currentOrder"
+      :staff="staff"
+      :user-dept-codes="userDeptCodes"
+      @details-changed="refreshCurrentOrder"
+      @order-state-changed="onOrderStateChanged"
+    />
+  </div>
 </template>
 
 <script>
-import ScaleFrame from '@/components/ScaleFrame/index.vue';
 import PlanInfoPanel from './components/PlanInfoPanel.vue';
 import PlanHistoryPanel from './components/PlanHistoryPanel.vue';
 import PlanDetailPanel from './components/PlanDetailPanel.vue';
@@ -41,7 +37,6 @@ import PlanDetailPanel from './components/PlanDetailPanel.vue';
 export default {
   name: 'KSPlanReport',
   components: {
-    ScaleFrame,
     PlanInfoPanel,
     PlanHistoryPanel,
     PlanDetailPanel
@@ -111,41 +106,41 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.plan-report-scale {
-  background: #f2f4f8;
-}
-
 .plan-report-page {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  background: #f2f4f8;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.plan-report-layout {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  height: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.plan-report-left {
-  flex: 0 0 32%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+  gap: 10px;
+  width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  background: #f2f4f8;
+  overflow: auto;
+  box-sizing: border-box;
 }
 
-.plan-report-right {
-  flex: 1 1 auto;
+.plan-report-top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   min-width: 0;
-  height: 100%;
+}
+
+// 两栏最小宽度加上页面内边距、区块间距，约 1050px 时自动换行。
+.plan-report-top > .plan-report-info {
+  flex: 4 1 0;
+  min-width: min(100%, 408px);
+}
+
+.plan-report-top > .plan-report-history {
+  flex: 6 1 0;
+  min-width: min(100%, 612px);
+}
+
+.plan-report-page > .plan-report-detail {
+  flex: 1 0 auto;
+  min-width: 0;
 }
 </style>
