@@ -6,6 +6,7 @@
     top="5vh"
     append-to-body
     :close-on-click-modal="false"
+    @opened="handleDialogOpened"
     @close="handleClose"
   >
     <el-form
@@ -69,129 +70,132 @@
       </el-form-item>
     </el-form>
 
-    <vxe-table
-      ref="logTable"
-      :data="tableData"
-      :loading="loading"
-      border
-      stripe
-      size="mini"
-      height="55vh"
-      resizable
-    >
-      <vxe-column
-        field="OPER_TIME"
-        title="操作时间"
-        width="165"
-        align="center"
-        :formatter="formatDateTime"
-      />
-      <vxe-column
-        field="ACTION_TYPE"
-        title="操作类型"
-        width="130"
-        align="center"
+    <div class="log-table-wrapper">
+      <vxe-table
+        ref="logTable"
+        :data="tableData"
+        :loading="loading"
+        border
+        stripe
+        size="mini"
+        height="100%"
+        auto-resize
+        resizable
       >
-        <template v-slot="{ row }">
-          <el-tag :type="getActionTagType(row.ACTION_TYPE)" size="mini">
-            {{ getActionLabel(row.ACTION_TYPE) }}
-          </el-tag>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="BATCH_NO"
-        title="批次号"
-        width="110"
-        align="center"
-      >
-        <template v-slot="{ row }">
-          <span v-if="row.BATCH_NO" :title="row.BATCH_NO" class="batch-no-text">
-            {{ formatBatchShort(row.BATCH_NO) }}
-          </span>
-          <span v-else>-</span>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="SOURCE_TYPE"
-        title="登记来源"
-        width="95"
-        align="center"
-      >
-        <template v-slot="{ row }">
-          <el-tag :type="getSourceTagType(row.SOURCE_TYPE)" size="mini">
-            {{ formatSourceType(row.SOURCE_TYPE) }}
-          </el-tag>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="LABEL_BARCODE"
-        title="标签条码"
-        min-width="140"
-        show-overflow
-      />
-      <vxe-column
-        field="VARIETIE_CODE_NEW"
-        title="品种编码"
-        width="130"
-        show-overflow
-      />
-      <vxe-column
-        field="VARIETIE_NAME"
-        title="品种名称"
-        min-width="170"
-        show-overflow
-      />
-      <vxe-column
-        field="SPECIFICATION_OR_TYPE"
-        title="规格型号"
-        min-width="140"
-        show-overflow
-      />
-      <vxe-column
-        field="FIELD_NAME"
-        title="变更字段"
-        width="110"
-        align="center"
-        show-overflow
-      />
-      <vxe-column
-        field="OLD_VALUE"
-        title="修改前"
-        min-width="140"
-        show-overflow
-      >
-        <template v-slot="{ row }">
-          <span>{{ formatLabelAndCode(row.OLD_VALUE, row.OLD_CODE) }}</span>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="NEW_VALUE"
-        title="修改后"
-        min-width="140"
-        show-overflow
-      >
-        <template v-slot="{ row }">
-          <span>{{ formatLabelAndCode(row.NEW_VALUE, row.NEW_CODE) }}</span>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="OPER_NAME"
-        title="操作人"
-        min-width="140"
-        align="center"
-        show-overflow
-      >
-        <template v-slot="{ row }">
-          <span>{{ formatLabelAndCode(row.OPER_NAME, row.OPER_USER) }}</span>
-        </template>
-      </vxe-column>
-      <vxe-column
-        field="REMARK"
-        title="备注"
-        min-width="160"
-        show-overflow
-      />
-    </vxe-table>
+        <vxe-column
+          field="OPER_TIME"
+          title="操作时间"
+          width="165"
+          align="center"
+          :formatter="formatDateTime"
+        />
+        <vxe-column
+          field="ACTION_TYPE"
+          title="操作类型"
+          width="130"
+          align="center"
+        >
+          <template v-slot="{ row }">
+            <el-tag :type="getActionTagType(row.ACTION_TYPE)" size="mini">
+              {{ getActionLabel(row.ACTION_TYPE) }}
+            </el-tag>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="BATCH_NO"
+          title="批次号"
+          width="110"
+          align="center"
+        >
+          <template v-slot="{ row }">
+            <span v-if="row.BATCH_NO" :title="row.BATCH_NO" class="batch-no-text">
+              {{ formatBatchShort(row.BATCH_NO) }}
+            </span>
+            <span v-else>-</span>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="SOURCE_TYPE"
+          title="登记来源"
+          width="95"
+          align="center"
+        >
+          <template v-slot="{ row }">
+            <el-tag :type="getSourceTagType(row.SOURCE_TYPE)" size="mini">
+              {{ formatSourceType(row.SOURCE_TYPE) }}
+            </el-tag>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="LABEL_BARCODE"
+          title="标签条码"
+          min-width="140"
+          show-overflow
+        />
+        <vxe-column
+          field="VARIETIE_CODE_NEW"
+          title="品种编码"
+          width="130"
+          show-overflow
+        />
+        <vxe-column
+          field="VARIETIE_NAME"
+          title="品种名称"
+          min-width="170"
+          show-overflow
+        />
+        <vxe-column
+          field="SPECIFICATION_OR_TYPE"
+          title="规格型号"
+          min-width="140"
+          show-overflow
+        />
+        <vxe-column
+          field="FIELD_NAME"
+          title="变更字段"
+          width="110"
+          align="center"
+          show-overflow
+        />
+        <vxe-column
+          field="OLD_VALUE"
+          title="修改前"
+          min-width="140"
+          show-overflow
+        >
+          <template v-slot="{ row }">
+            <span>{{ formatLabelAndCode(row.OLD_VALUE, row.OLD_CODE) }}</span>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="NEW_VALUE"
+          title="修改后"
+          min-width="140"
+          show-overflow
+        >
+          <template v-slot="{ row }">
+            <span>{{ formatLabelAndCode(row.NEW_VALUE, row.NEW_CODE) }}</span>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="OPER_NAME"
+          title="操作人"
+          min-width="140"
+          align="center"
+          show-overflow
+        >
+          <template v-slot="{ row }">
+            <span>{{ formatLabelAndCode(row.OPER_NAME, row.OPER_USER) }}</span>
+          </template>
+        </vxe-column>
+        <vxe-column
+          field="REMARK"
+          title="备注"
+          min-width="160"
+          show-overflow
+        />
+      </vxe-table>
+    </div>
 
     <vxe-pager
       :current-page="pagination.page"
@@ -359,6 +363,14 @@ export default {
       this.pagination.size = pageSize;
       this.loadLogs();
     },
+    handleDialogOpened() {
+      this.$nextTick(() => {
+        const table = this.$refs.logTable;
+        if (table && typeof table.recalculate === 'function') {
+          table.recalculate(true);
+        }
+      });
+    },
     handleClose() {
       this.resetState();
       this.$emit('update:visible', false);
@@ -411,6 +423,10 @@ export default {
 <style scoped>
 .log-filter-form {
   margin-bottom: 8px;
+}
+
+.log-table-wrapper {
+  height: 55vh;
 }
 
 .batch-no-text {

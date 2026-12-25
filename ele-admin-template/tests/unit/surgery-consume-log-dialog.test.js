@@ -167,19 +167,35 @@ Vue.component('el-dialog', {
   }
 });
 Vue.component('vxe-table', {
-  props: ['data'],
+  props: ['data', 'height', 'autoResize'],
   provide() {
     return { vxeTableData: () => this.data || [] };
+  },
+  data() {
+    return { recalculateCalls: [] };
   },
   methods: {
     clearCheckboxRow() {},
     getCheckboxRecords() {
       return [];
     },
-    setCurrentRow() {}
+    setCurrentRow() {},
+    recalculate(reFull) {
+      this.recalculateCalls.push(reFull);
+    }
   },
   render(h) {
-    return h('div', { class: 'vxe-table-mock' }, this.$slots.default);
+    return h(
+      'div',
+      {
+        class: 'vxe-table-mock',
+        attrs: {
+          'data-height': this.height == null ? '' : String(this.height),
+          'data-auto-resize': String(this.autoResize === '' || Boolean(this.autoResize))
+        }
+      },
+      this.$slots.default
+    );
   }
 });
 Vue.component('vxe-column', {
@@ -335,11 +351,34 @@ async function run() {
   assert.strictEqual(pagerEl.getAttribute('data-total'), '42');
   assert.strictEqual(pagerEl.getAttribute('data-sizes'), '[10,20,50,100]');
 
-  // 4. 分页切换 + 全部 5 类操作类型中文映射 + 无效时间兜底
+  // 3.1 检查日志表格外层容器高度自适应配置及打开后重算布局
+  const tableWrapperEl = dialogEl.querySelector('.log-table-wrapper');
+  assert.ok(tableWrapperEl, '日志表格应包裹在 .log-table-wrapper 固定高度容器中');
+  const logTableEl = tableWrapperEl.querySelector('.vxe-table-mock');
+  assert.ok(logTableEl, '.log-table-wrapper 内应包含 vxe-table');
+  assert.strictEqual(
+    logTableEl.getAttribute('data-height'),
+    '100%',
+    'vxe-table height 应为 100%，避免 vh 被解析为像素'
+  );
+  assert.strictEqual(
+    logTableEl.getAttribute('data-auto-resize'),
+    'true',
+    'vxe-table 应启用 auto-resize'
+  );
+
+  // 4. 分页切换 + 弹窗打开后触发 recalculate + 全部 5 类操作类型中文映射 + 无效时间兜底
   const dialogVm = page.$children.find(
     (child) => child.$options && child.$options.name === 'SurgeryConsumeLogDialog'
   );
   assert.ok(dialogVm, '存在 SurgeryConsumeLogDialog 子组件');
+  dialogVm.handleDialogOpened();
+  await flush();
+  assert.deepStrictEqual(
+    dialogVm.$refs.logTable.recalculateCalls,
+    [true],
+    '弹窗打开后应调用 vxe-table.recalculate(true) 刷新高度'
+  );
   assert.strictEqual(dialogVm.getActionLabel('REGISTER'), '登记消耗');
   assert.strictEqual(dialogVm.getActionLabel('DELETE'), '删除');
   assert.strictEqual(dialogVm.getActionLabel('UPDATE_EXECUTE_DEPT'), '修改执行科室');
